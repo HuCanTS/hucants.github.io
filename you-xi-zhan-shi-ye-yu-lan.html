@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>HuCanTS 的游戏角落</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eefc; --surface:#ffffff; --surface2:#f4f6ff; --ink:#151a30; --muted:#5b6484;
+    --line:#d4dbf2; --shadow:0 10px 0 rgba(21,26,48,.08),0 22px 40px rgba(21,26,48,.10);
+    --btn:#151a30; --btn-ink:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1124; --surface:#171d3a; --surface2:#1e2647; --ink:#f2f4ff; --muted:#a9b1d4;
+      --line:#2c3560; --shadow:0 10px 0 rgba(0,0,0,.25),0 22px 40px rgba(0,0,0,.35);
+      --btn:#f2f4ff; --btn-ink:#151a30;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{overflow-x:clip}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button{min-height:44px;font:inherit;cursor:pointer}
+  a{color:inherit}
+  .wrap{width:100%;max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+  /* top bar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 4px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.02em}
+  .brand .mark{width:38px;height:38px;border-radius:11px;background:#151a30;color:#ffd23f;display:grid;place-items:center;font-family:"ZCOOL KuaiLe",sans-serif;font-size:20px;transform:rotate(-6deg)}
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.14em}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:44px 0 34px}
+  .hero h1{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;font-size:clamp(44px,7vw,76px);line-height:1.12;margin:0 0 18px;letter-spacing:.01em}
+  .hero h1 .hl{color:#ff5a3c}
+  .hero h1 .hl2{color:#0e9f8a}
+  .hero p.lead{font-size:17px;line-height:1.75;color:var(--muted);margin:0 0 26px;max-width:34em}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .cta-main{display:inline-flex;align-items:center;gap:8px;background:#ff5a3c;color:#fff;font-weight:900;text-decoration:none;border-radius:999px;padding:13px 26px;box-shadow:0 5px 0 #c93a22;transition:transform .15s,box-shadow .15s}
+  .cta-main:active{transform:translateY(3px);box-shadow:0 2px 0 #c93a22}
+  .hero-stats{display:flex;gap:28px;margin-top:32px;flex-wrap:wrap}
+  .hero-stats div b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+  .hero-stats div span{font-size:13px;color:var(--muted)}
+
+  .collage{position:relative;min-height:340px}
+  .tile{position:absolute;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:3px solid var(--surface)}
+  .tile svg{display:block;width:100%;height:100%}
+  .tile.t1{width:62%;aspect-ratio:16/10;left:0;top:0;transform:rotate(-3deg);z-index:2}
+  .tile.t2{width:48%;aspect-ratio:16/11;right:0;top:34%;transform:rotate(3deg);z-index:3}
+  .tile.t3{width:44%;aspect-ratio:16/11;left:6%;bottom:0;transform:rotate(2deg);z-index:1}
+  .tile .cap{position:absolute;left:10px;bottom:10px;background:rgba(13,17,36,.82);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px}
+
+  /* marquee strip */
+  .strip-wrap{overflow:hidden;padding:16px 0 10px}
+  .strip{background:#151a30;color:#fff;transform:rotate(-1.2deg);width:104%;margin-left:-2%;overflow:hidden}
+  .strip-inner{display:flex;gap:0;white-space:nowrap;padding:11px 0;font-family:"ZCOOL KuaiLe",sans-serif;font-size:18px;letter-spacing:.06em;animation:slide 26s linear infinite;width:max-content}
+  .strip-inner span{padding:0 18px}
+  .strip-inner i{font-style:normal;color:#ffd23f}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* section head + filters */
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:40px 0 6px}
+  .section-head h2{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:clamp(30px,4.5vw,42px);margin:0}
+  .section-head p{margin:6px 0 0;color:var(--muted);font-size:15px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0 22px}
+  .filter{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 20px;font-weight:700;font-size:15px;transition:all .15s}
+  .filter:hover{border-color:var(--ink)}
+  .filter[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+
+  /* game cards */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-bottom:8px}
+  .card{min-width:0;background:var(--surface);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .18s}
+  .card:hover{transform:translateY(-4px)}
+  .card.featured{grid-column:1/-1;flex-direction:row}
+  .card.featured .art{flex:1.15;min-height:300px}
+  .card.featured .body{flex:1;justify-content:center;padding:34px}
+  .card.featured h3{font-size:34px}
+  .art{position:relative;aspect-ratio:16/8.6;flex:none}
+  .art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .art .badge{position:absolute;top:14px;left:14px;background:#ffd23f;color:#151a30;font-weight:900;font-size:13px;border-radius:999px;padding:5px 13px;transform:rotate(-2deg)}
+  .body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .meta .tag{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 11px}
+  .meta .when{font-size:12.5px;color:var(--muted);margin-left:auto}
+  .card h3{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:27px;margin:0;line-height:1.25}
+  .card p.desc{margin:0;color:var(--muted);line-height:1.7;font-size:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+  .chips span{font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+  .card-foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .play-btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:999px;color:#fff;font-weight:900;padding:13px 30px;font-size:16.5px;text-decoration:none;box-shadow:0 5px 0 rgba(21,26,48,.28);transition:transform .15s,filter .15s,box-shadow .15s}
+  .play-btn:hover{filter:brightness(1.08)}
+  .play-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(21,26,48,.28)}
+  .how-btn{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;font-weight:700;padding:10px 20px;font-size:14.5px;transition:border-color .15s}
+  .how-btn:hover{border-color:var(--ink)}
+  .foot-note{font-size:13px;color:var(--muted)}
+  .card[hidden]{display:none}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 0;font-size:15px}
+
+  /* daily rhythm */
+  .daily{margin:52px 0 10px;background:var(--surface);border-radius:24px;box-shadow:var(--shadow);padding:30px 32px}
+  .daily h2{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:30px;margin:0 0 6px}
+  .daily>p{color:var(--muted);margin:0 0 24px;line-height:1.7;font-size:15px}
+  .timeline{display:grid;grid-template-columns:minmax(0,560px);gap:18px}
+  .slot{display:flex;gap:16px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  .slot .time{font-family:"ZCOOL KuaiLe",sans-serif;font-size:26px;line-height:1;padding-top:2px;flex:none}
+  .slot h3{margin:0 0 5px;font-size:16.5px}
+  .slot p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+
+  footer{padding:44px 0 40px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.9}
+  footer .fname{font-family:"ZCOOL KuaiLe",sans-serif;font-size:19px;color:var(--ink)}
+
+  /* dialog */
+  dialog{border:none;border-radius:24px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.35)}
+  dialog::backdrop{background:rgba(10,13,30,.55);backdrop-filter:blur(3px)}
+  .dlg-art{aspect-ratio:16/7.5;position:relative}
+  .dlg-art svg{position:absolute;inset:0;width:100%;height:100%}
+  .dlg-body{padding:24px 28px 28px}
+  .dlg-body h3{font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:30px;margin:0 0 8px}
+  .dlg-body p{color:var(--muted);line-height:1.75;margin:0 0 16px;font-size:15px}
+  .dlg-body h4{margin:0 0 10px;font-size:15px}
+  .steps{margin:0 0 20px;padding:0;list-style:none;counter-reset:step;display:grid;gap:10px}
+  .steps li{counter-increment:step;display:flex;gap:12px;line-height:1.65;font-size:14.5px}
+  .steps li::before{content:counter(step);flex:none;width:24px;height:24px;border-radius:50%;background:var(--btn);color:var(--btn-ink);font-weight:900;font-size:13px;display:grid;place-items:center;margin-top:1px}
+  .dlg-close{width:100%;border:none;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:900;padding:13px;font-size:15px}
+  .dlg-x{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;border-radius:50%;border:none;background:rgba(13,17,36,.75);color:#fff;font-size:18px;line-height:1;z-index:2}
+
+  /* 电脑宽屏：内容居中限宽，避免在大屏上被拉得过散 */
+  @media (min-width:1280px){
+    .hero{padding-top:56px;padding-bottom:44px}
+    .collage{min-height:380px}
+  }
+  /* 平板 / 窄窗口电脑：双栏收紧，卡片仍保持两列 */
+  @media (max-width:1024px){
+    .hero{gap:26px}
+    .hero h1{font-size:clamp(42px,6vw,60px)}
+    .collage{min-height:300px}
+    .grid{gap:18px}
+    .card.featured .art{min-height:260px}
+    .card.featured .body{padding:28px}
+    .daily{padding:26px}
+  }
+  /* 手机竖屏 / 小平板：全部改单列堆叠 */
+  @media (max-width:820px){
+    .hero{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:30px}
+    .collage{min-height:290px}
+    .grid{grid-template-columns:minmax(0,1fr)}
+    .card.featured{flex-direction:column}
+    .card.featured .art{min-height:0}
+    .card.featured .body{padding:22px 24px 24px}
+    .card.featured h3{font-size:28px}
+    .timeline{grid-template-columns:minmax(0,1fr)}
+    .daily{padding:24px 20px}
+    .hero-stats{gap:22px}
+  }
+  /* 手机：缩小边距与字号，按钮保证好点按 */
+  @media (max-width:560px){
+    .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+    .topbar{padding-top:16px}
+    .hero{gap:22px;padding:26px 0 28px}
+    .hero h1{font-size:clamp(38px,11.5vw,48px);margin-bottom:14px}
+    .hero p.lead{font-size:16px;line-height:1.7;margin-bottom:22px}
+    .cta-main{padding:13px 24px}
+    .hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+    .hero-stats div b{font-size:23px}
+    .hero-stats div span{font-size:12px;line-height:1.45;display:block}
+    .collage{min-height:252px}
+    .tile{border-radius:16px}
+    .tile.t1{width:66%}
+    .tile.t2{width:52%;top:36%}
+    .tile.t3{width:48%;left:2%}
+    .tile .cap{left:8px;bottom:8px;font-size:12px;padding:3px 10px}
+    .strip-inner{font-size:16px;padding:10px 0}
+    .section-head{padding-top:32px}
+    .filters{gap:7px;padding:16px 0 20px}
+    .filter{flex:1 1 auto;padding:8px 14px;font-size:14.5px}
+    .card{border-radius:20px}
+    .card:hover{transform:none}
+    .art{aspect-ratio:16/9}
+    .body,.card.featured .body{padding:20px}
+    .card h3{font-size:25px}
+    .card.featured h3{font-size:27px}
+    .meta .when{margin-left:0}
+    .card-foot{flex-wrap:wrap;gap:10px 14px}
+    .play-btn{padding:13px 28px}
+    .how-btn{padding:10px 18px}
+    .daily{margin-top:40px;border-radius:20px;padding:22px 18px}
+    .daily h2{font-size:27px}
+    .slot{gap:13px;padding:16px}
+    .slot .time{font-size:23px}
+    footer{padding:36px 0 32px}
+    dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:20px}
+    .dlg-art{aspect-ratio:16/8.5}
+    .dlg-body{padding:20px 20px 22px}
+    .dlg-body h3{font-size:27px}
+  }
+  /* 小屏手机 */
+  @media (max-width:380px){
+    .hero h1{font-size:37px}
+    .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+    .collage{min-height:224px}
+    .filter{flex-basis:30%}
+    .slot{flex-direction:column;gap:8px}
+  }
+  /* 手机横屏：压低首屏高度，避免一屏只剩标题 */
+  @media (max-height:480px) and (orientation:landscape){
+    .hero{padding:20px 0 24px}
+    .collage{min-height:220px}
+    .hero-stats{margin-top:20px}
+  }
+  @media (hover:none){
+    .card:hover{transform:none}
+  }
+  button:focus-visible,a:focus-visible{outline:3px solid #ff5a3c;outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){
+    .strip-inner{animation:none}
+    html{scroll-behavior:auto}
+    .card,.cta-main,.play-btn,.how-btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">游</span>
+      <span>HuCanTS<small>GAMES</small></span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>不写博客了，<br><span class="hl">来玩</span><span class="hl2">游戏</span>吧。</h1>
+      <p class="lead">这里收着我做的四款小游戏：开 3D 赛车、组小丑牌牌组、猜歌词、填字。手机和电脑上打开都能玩，点「开始玩」直接开局。</p>
+      <div class="hero-cta">
+        <a class="cta-main" href="#games">看看都有什么 ↓</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>4</b><span>款游戏</span></div>
+        <div><b>1</b><span>款每日更新</span></div>
+        <div><b>68</b><span>张小丑牌</span></div>
+        <div><b>8</b><span>台车同场竞速</span></div>
+      </div>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <div class="tile t1" data-art="racing"><span class="cap">赛车游戏</span></div>
+      <div class="tile t2" data-art="balatro"><span class="cap">小丑牌</span></div>
+      <div class="tile t3" data-art="music"><span class="cap">猜歌词 · 猜歌名</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="strip-wrap" aria-hidden="true"><div class="strip">
+  <div class="strip-inner" id="strip"></div>
+</div></div>
+
+<div class="wrap">
+  <section id="games">
+    <div class="section-head">
+      <div>
+        <h2>全部游戏</h2>
+        <p>点「开始玩」直接开局，想先看规则就点「看看玩法」。</p>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="按类型筛选游戏">
+      <button class="filter" data-filter="all" aria-pressed="true">全部</button>
+      <button class="filter" data-filter="daily" aria-pressed="false">每日更新</button>
+      <button class="filter" data-filter="cards" aria-pressed="false">卡牌</button>
+      <button class="filter" data-filter="music" aria-pressed="false">音乐</button>
+      <button class="filter" data-filter="racing" aria-pressed="false">竞速</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="daily">
+    <h2>每天都有新题</h2>
+    <p>每日填字按天更新，早上醒来刷一局，进度会存好，往期的也能翻回去补。</p>
+    <div class="timeline">
+      <div class="slot">
+        <div class="time" style="color:#d99a00">07:00</div>
+        <div>
+          <h3>每日填字游戏</h3>
+          <p>新一天的填字谜题准时上线，题目围着电子游戏和卡牌游戏转。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fname">HuCanTS 的游戏角落</div>
+    <div>赛车、小丑牌、猜歌词、填字——挑一款开始吧。</div>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-art" id="dlg-art">
+    <button class="dlg-x" id="dlg-x" aria-label="关闭">✕</button>
+  </div>
+  <div class="dlg-body">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-desc"></p>
+    <h4>怎么玩</h4>
+    <ol class="steps" id="dlg-steps"></ol>
+    <button class="dlg-close" id="dlg-close">知道了</button>
+  </div>
+</dialog>
+
+<script>
+/* ---------- 游戏插画（内嵌 SVG） ---------- */
+var ART = {
+racing:
+'<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="赛车在夕阳下的赛道上疾驰">' +
+'<rect width="400" height="220" fill="#1b2a52"/>' +
+'<circle cx="316" cy="56" r="30" fill="#ffb03a"/><circle cx="316" cy="56" r="44" fill="#ffb03a" opacity=".25"/>' +
+'<path d="M0 118 L70 66 L130 104 L196 58 L262 102 L400 70 L400 220 L0 220 Z" fill="#24355f"/>' +
+'<path d="M0 140 L400 124 L400 220 L0 220 Z" fill="#14213f"/>' +
+'<path d="M150 220 L196 132 L224 132 L286 220 Z" fill="#2e3350"/>' +
+'<path d="M150 220 L196 132 L202 132 L168 220 Z" fill="#ff5a3c"/>' +
+'<path d="M286 220 L224 132 L218 132 L268 220 Z" fill="#f2f4ff"/>' +
+'<path d="M212 146 L214 146 L216 160 L211 160 Z M210 172 L217 172 L220 192 L207 192 Z" fill="#ffd23f"/>' +
+'<g><rect x="172" y="168" width="72" height="26" rx="9" fill="#ff5a3c"/>' +
+'<path d="M186 170 L196 152 L224 152 L234 170 Z" fill="#c93a22"/>' +
+'<rect x="198" y="156" width="24" height="12" rx="3" fill="#9fd8ef"/>' +
+'<rect x="166" y="160" width="84" height="7" rx="3.5" fill="#151a30"/>' +
+'<rect x="178" y="184" width="16" height="7" rx="3" fill="#ffd23f"/><rect x="222" y="184" width="16" height="7" rx="3" fill="#ffd23f"/>' +
+'<circle cx="182" cy="196" r="9" fill="#151a30"/><circle cx="234" cy="196" r="9" fill="#151a30"/></g>' +
+'<g stroke="#9fd8ef" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M52 160 H104"/><path d="M34 182 H96"/><path d="M300 176 H356"/><path d="M312 196 H366"/></g>' +
+'</svg>',
+
+balatro:
+'<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="小丑牌和扑克牌扇形展开">' +
+'<rect width="400" height="220" fill="#0b5e50"/>' +
+'<circle cx="200" cy="118" r="104" fill="#0e9f8a" opacity=".45"/>' +
+'<g transform="rotate(-16 140 150)"><rect x="96" y="52" width="88" height="126" rx="12" fill="#f2f4ff"/><text x="112" y="86" font-size="30" font-weight="900" fill="#151a30" font-family="sans-serif">A</text><text x="112" y="118" font-size="30" fill="#151a30">♠</text></g>' +
+'<g transform="rotate(16 264 150)"><rect x="220" y="52" width="88" height="126" rx="12" fill="#f2f4ff"/><text x="236" y="86" font-size="30" font-weight="900" fill="#e63b4e" font-family="sans-serif">K</text><text x="236" y="118" font-size="30" fill="#e63b4e">♥</text></g>' +
+'<g><rect x="156" y="38" width="88" height="130" rx="12" fill="#fff7e0" stroke="#ffd23f" stroke-width="4"/>' +
+'<path d="M168 66 Q200 34 232 66 L224 78 Q200 60 176 78 Z" fill="#e63b4e"/>' +
+'<circle cx="176" cy="64" r="8" fill="#ffd23f"/><circle cx="200" cy="50" r="8" fill="#0e9f8a"/><circle cx="224" cy="64" r="8" fill="#7c4dff"/>' +
+'<circle cx="186" cy="98" r="5" fill="#151a30"/><circle cx="214" cy="98" r="5" fill="#151a30"/>' +
+'<circle cx="200" cy="110" r="8" fill="#e63b4e"/>' +
+'<path d="M182 128 Q200 144 218 128" stroke="#151a30" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+'<circle cx="172" cy="118" r="7" fill="#ffb3c2"/><circle cx="228" cy="118" r="7" fill="#ffb3c2"/></g>' +
+'<g><circle cx="66" cy="182" r="17" fill="#ffd23f"/><circle cx="66" cy="182" r="11" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/>' +
+'<circle cx="334" cy="182" r="17" fill="#e63b4e"/><circle cx="334" cy="182" r="11" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/></g>' +
+'</svg>',
+
+music:
+'<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="黑胶唱片和飘出的音符">' +
+'<rect width="400" height="220" fill="#2a1a5e"/>' +
+'<circle cx="128" cy="112" r="82" fill="#15102e"/><circle cx="128" cy="112" r="82" fill="none" stroke="#4a3791" stroke-width="3"/>' +
+'<circle cx="128" cy="112" r="62" fill="none" stroke="#33256e" stroke-width="8"/><circle cx="128" cy="112" r="44" fill="none" stroke="#33256e" stroke-width="8"/>' +
+'<circle cx="128" cy="112" r="27" fill="#ff7ab6"/><circle cx="128" cy="112" r="6" fill="#f2f4ff"/>' +
+'<path d="M78 58 A82 82 0 0 1 150 34" stroke="#cdbffa" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>' +
+'<g fill="#ffd23f"><text x="238" y="76" font-size="44">♪</text><text x="300" y="118" font-size="34" fill="#9fd8ef">♫</text><text x="252" y="152" font-size="28" fill="#ff7ab6">♪</text></g>' +
+'<g><rect x="232" y="168" width="140" height="14" rx="7" fill="#4a3791"/><rect x="232" y="168" width="58" height="14" rx="7" fill="#ffd23f"/><rect x="302" y="168" width="34" height="14" rx="7" fill="#f2f4ff"/></g>' +
+'</svg>',
+
+crossword:
+'<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="填字游戏的方格">' +
+'<rect width="400" height="220" fill="#f7c948"/>' +
+'<g font-family="sans-serif" font-weight="900" font-size="26" text-anchor="middle">' +
+'<g fill="#fffdf4"><rect x="92" y="22" width="52" height="52" rx="7"/><rect x="148" y="22" width="52" height="52" rx="7"/><rect x="204" y="22" width="52" height="52" rx="7"/>' +
+'<rect x="92" y="78" width="52" height="52" rx="7"/><rect x="204" y="78" width="52" height="52" rx="7"/><rect x="260" y="78" width="52" height="52" rx="7"/>' +
+'<rect x="92" y="134" width="52" height="52" rx="7"/><rect x="148" y="134" width="52" height="52" rx="7"/><rect x="204" y="134" width="52" height="52" rx="7"/><rect x="260" y="134" width="52" height="52" rx="7"/></g>' +
+'<rect x="260" y="22" width="52" height="52" rx="7" fill="#151a30"/><rect x="148" y="78" width="52" height="52" rx="7" fill="#151a30"/>' +
+'<text x="118" y="59" fill="#151a30">游</text><text x="174" y="59" fill="#151a30">戏</text><text x="230" y="59" fill="#e63b4e">?</text>' +
+'<text x="118" y="115" fill="#151a30">牌</text><text x="230" y="115" fill="#151a30">谜</text><text x="286" y="115" fill="#151a30">题</text>' +
+'<text x="118" y="171" fill="#0e9f8a">每</text><text x="174" y="171" fill="#0e9f8a">日</text><text x="230" y="171" fill="#151a30">一</text><text x="286" y="171" fill="#151a30">局</text></g>' +
+'<g transform="rotate(24 338 168)"><rect x="330" y="112" width="15" height="84" rx="4" fill="#ff5a3c"/><path d="M330 196 L337.5 214 L345 196 Z" fill="#f2d5a0"/><path d="M335 206 L337.5 214 L340 206 Z" fill="#151a30"/></g>' +
+'</svg>'
+};
+
+/* ---------- 游戏数据 ---------- */
+var GAMES = [
+{
+  id:"racing", url:"https://muse.ai/s/sai-che-you-xi-xlk6xv8hxf2xxsp/dXfiWlZ4GL2iTyRZ2mABNt-1LzeCA5j9YPtqYoHbR6Y", art:"racing", cat:"racing", featured:true, badge:"最新",
+  tag:"3D 竞速", tagBg:"#ffe3db", tagInk:"#b23a20", when:"想飙一局的时候",
+  title:"赛车游戏", color:"#ff5a3c",
+  desc:"真 3D 赛道竞速：8 台车同场，你从最后一名出发往前超。海岸公路、山地弯道、夜幕都市三条赛道，圈数和对手强度都能选。",
+  chips:["3 条赛道","8 车同场","氮气冲刺","小地图","对手会卡位"],
+  note:"手机横屏更爽",
+  steps:["选赛道、圈数和对手强度，倒计时后出发。","按住屏幕左右转向，过弯提前刹车，别一头撞上护栏。","高速行驶和超车都能攒氮气，攒够了点火冲刺；不够的时候按了只会提示「氮气不足」。","盯着顶部小地图看对手位置，跑完所有圈数，按名次结算。"]
+},
+{
+  id:"balatro", url:"https://muse.ai/s/xiao-chou-pai-you-xi-pxr6xv8hxhixoxyxl/cKKUkTCdUoORLvfz28aUbraxNrHhbVlH7FRrex500sw", art:"balatro", cat:"cards",
+  tag:"卡牌构筑", tagBg:"#d8f3ec", tagInk:"#0a6b5c", when:"一局能玩很久",
+  title:"小丑牌", color:"#0e9f8a",
+  desc:"扑克牌组 × 小丑牌的构筑玩法：打出牌型得分，靠小丑牌把筹码和倍率滚雪球一样叠高，一路闯过大小盲注和 Boss 盲注。",
+  chips:["68 张小丑牌","16 张塔罗牌","8 个底注","商店构筑","通关后无尽模式"],
+  note:"竖屏单手玩",
+  steps:["每回合从手牌里挑出牌型打出，得分 = 筹码 × 倍率。","过关拿钱去商店，买小丑牌、塔罗牌和牌包，慢慢把牌组养成怪物。","每个底注要过小盲注、大盲注，最后是带特殊规则的 Boss 盲注。","闯过 8 个底注算通关，之后可以继续无尽模式冲更高分。进度会自动保存。"]
+},
+{
+  id:"music", url:"https://muse.ai/s/cai-ge-ci-cai-ge-ming-gong-kai-ban-xhxn6xv8mr117xl/8CIXcX4U7ywj3MeIeLGELCZ19JrJSORJ8Kknhvj5SGg", art:"music", cat:"music",
+  tag:"音乐竞猜", tagBg:"#e6defc", tagInk:"#5330b8", when:"歌单听腻了来测测",
+  title:"猜歌词 · 猜歌名", color:"#7c4dff",
+  desc:"看歌词猜歌名、给歌词填空、副歌接龙，还有 Olivia Rodrigo、Taylor Swift、Billie Eilish、Ariana Grande 四位歌手的专场。",
+  chips:["四位歌手专场","整首歌填空","副歌接龙","歌词填空","不限时"],
+  note:"答不上来能放弃",
+  steps:["选模式和范围：常规曲库，或某位歌手的专场。","看歌词片段猜歌名，或把缺掉的歌词填上；整首歌填空会一段一段往下推进。","没有时间限制，想不起来随时点「放弃」看答案。","同一专场里歌曲不重复出现，直到题库出完为止。"]
+},
+{
+  id:"crossword", url:"https://muse.ai/s/mei-ri-tian-zi-gong-kai-ban-xut6xv8nbgdk2/b3BBm2-J3ADCXnpVj66AUWEpfaSN671ms_9iDYrJqNg", art:"crossword", cat:"daily",
+  tag:"每日更新", tagBg:"#fdf0cd", tagInk:"#8a6200", when:"每天 07:00 更新",
+  title:"每日填字游戏", color:"#d99a00",
+  desc:"每天一道新的填字谜题，线索都围着电子游戏和卡牌游戏转。填对一格是一格，进度自动保存，往期的谜题也能翻回去补。",
+  chips:["游戏主题线索","每日新题","进度保存","往期存档"],
+  note:"配早餐食用",
+  steps:["早上七点新题上线，点开当天的谜题。","看横向和纵向的线索，在方格里填字，交叉处会互相验证。","填不完没关系，进度会存好，回来接着填。","错过哪天也没事，存档里随时补做。"]
+}
+];
+
+/* ---------- 渲染 ---------- */
+document.querySelectorAll("[data-art]").forEach(function(el){
+  el.insertAdjacentHTML("afterbegin", ART[el.getAttribute("data-art")]);
+});
+
+var stripItems = ["赛车游戏","小丑牌","猜歌词 · 猜歌名","每日填字"];
+var stripHTML = "";
+for (var r = 0; r < 2; r++) {
+  stripItems.forEach(function(name){ stripHTML += "<span>" + name + "</span><i>★</i>"; });
+  stripItems.forEach(function(name){ stripHTML += "<span>" + name + "</span><i>★</i>"; });
+}
+document.getElementById("strip").innerHTML = stripHTML;
+
+var grid = document.getElementById("grid");
+grid.innerHTML = GAMES.map(function(g, i){
+  return '<article class="card' + (g.featured ? " featured" : "") + '" data-cat="' + g.cat + '">' +
+    '<div class="art">' + ART[g.art] + (g.badge ? '<span class="badge">' + g.badge + '</span>' : "") + '</div>' +
+    '<div class="body">' +
+      '<div class="meta"><span class="tag" style="background:' + g.tagBg + ';color:' + g.tagInk + '">' + g.tag + '</span>' +
+      '<span class="when">' + g.when + '</span></div>' +
+      '<h3>' + g.title + '</h3>' +
+      '<p class="desc">' + g.desc + '</p>' +
+      '<div class="chips">' + g.chips.map(function(c){ return "<span>" + c + "</span>"; }).join("") + '</div>' +
+      '<div class="card-foot"><a class="play-btn" style="background:' + g.color + '" href="' + g.url + '" target="_blank" rel="noopener noreferrer" aria-label="开始玩' + g.title + '（新窗口打开）">▶ 开始玩</a>' +
+      '<button class="how-btn" data-game="' + i + '">看看玩法</button>' +
+      '<span class="foot-note">' + g.note + '</span></div>' +
+    '</div></article>';
+}).join("") + '<p class="empty" id="empty" hidden>这个分类下暂时没有游戏。</p>';
+
+/* ---------- 筛选 ---------- */
+var filters = document.querySelectorAll(".filter");
+filters.forEach(function(btn){
+  btn.addEventListener("click", function(){
+    filters.forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+    btn.setAttribute("aria-pressed", "true");
+    var f = btn.getAttribute("data-filter"), visible = 0;
+    document.querySelectorAll(".card").forEach(function(card){
+      var show = f === "all" || card.getAttribute("data-cat") === f;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    document.getElementById("empty").hidden = visible > 0;
+  });
+});
+
+/* ---------- 玩法弹窗 ---------- */
+var dlg = document.getElementById("dlg");
+document.querySelectorAll(".how-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var g = GAMES[Number(btn.getAttribute("data-game"))];
+    var artBox = document.getElementById("dlg-art");
+    artBox.querySelectorAll("svg").forEach(function(s){ s.remove(); });
+    artBox.insertAdjacentHTML("afterbegin", ART[g.art]);
+    document.getElementById("dlg-title").textContent = g.title;
+    document.getElementById("dlg-desc").textContent = g.desc;
+    document.getElementById("dlg-steps").innerHTML =
+      g.steps.map(function(s){ return "<li><span>" + s + "</span></li>"; }).join("");
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");
+  });
+});
+function closeDlg(){ if (dlg.open) dlg.close(); }
+document.getElementById("dlg-close").addEventListener("click", closeDlg);
+document.getElementById("dlg-x").addEventListener("click", closeDlg);
+dlg.addEventListener("click", function(e){ if (e.target === dlg) closeDlg(); });
+</script>
+</body>
+</html>
