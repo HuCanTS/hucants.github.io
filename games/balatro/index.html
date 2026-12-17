@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Balatro 小丑牌</title>
 <style>
   :root {
@@ -1629,14 +1629,16 @@
 
   /* ===== Mobile portrait （竖版手机） ===== */
   @media (max-width: 600px) {
-    :root { --card-w: 56px; --card-h: 82px; --joker-w: 52px; --joker-h: 74px; }
-    html, body { height: 100dvh; overscroll-behavior: none; }
+    :root { --card-w: 56px; --card-h: 80px; --joker-w: 50px; --joker-h: 70px; --vvh: 100svh; }
+    html, body { height: 100svh; height: var(--vvh); overscroll-behavior: none; }
+    #bg-canvas, #crt-overlay { height: var(--vvh); }
+    #title-screen, .modal-backdrop { height: var(--vvh); bottom: auto; }
     body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     button, .pcard, .jcard, .deck-choice, .challenge-card, #deck-pile-wrap { touch-action: manipulation; }
     #game007-back-btn { font-size: 12px !important; padding: 7px 10px !important; opacity: .94; }
 
     /* Title / menu / deck select: scrollable, clear of back button */
-    #title-screen { justify-content: flex-start; overflow-y: auto; padding: calc(52px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom)); }
+    #title-screen { justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(46px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)); }
     .title-view { justify-content: flex-start; padding-top: 6px; }
     #deck-select-view .title-logo { line-height: 1.25; margin-bottom: 10px; }
     .title-logo { font-size: 44px; letter-spacing: 3px; }
@@ -1655,45 +1657,45 @@
     .stake-chip { padding: 7px 10px; }
 
     /* App frame */
-    #app { flex-direction: column; padding: calc(46px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom)); gap: 6px; height: 100dvh; }
+    #app { flex-direction: column; padding: calc(40px + env(safe-area-inset-top)) 6px calc(5px + env(safe-area-inset-bottom)); gap: 4px; height: 100svh; height: var(--vvh); }
 
     /* Compact HUD */
     #sidebar {
       width: 100%; max-width: none; min-width: 0; flex-shrink: 0;
-      display: grid; grid-template-columns: 1.25fr .85fr; gap: 5px; padding: 6px; overflow: visible;
+      display: grid; grid-template-columns: 1.25fr .85fr; gap: 4px; padding: 5px; overflow: visible;
     }
     .mode-hud-badge { display: none; }
-    #blind-banner { padding: 4px 8px; text-align: left; }
-    #blind-name { font-size: 14px; display: inline-block; }
+    #blind-banner { padding: 3px 7px; text-align: left; }
+    #blind-name { font-size: 13px; display: inline-block; line-height: 1.15; }
     #blind-desc { display: none; }
     .blind-target-row { margin-top: 2px; padding: 2px 6px; }
     .blind-chip-icon { width: 20px; height: 20px; font-size: 9px; border-width: 2px; }
     .blind-target-label { display: none; }
-    #blind-target-score { font-size: 17px; display: inline-block; margin-right: 6px; }
+    #blind-target-score { font-size: 16px; display: inline-block; margin-right: 6px; }
     #blind-reward { display: inline-block; font-size: 10px; }
-    #round-score-box { padding: 4px 8px; }
+    #round-score-box { padding: 3px 8px; }
     .round-score-label { font-size: 11px; }
-    #round-score-val { font-size: 19px; }
-    #hand-calc-box { padding: 4px 6px; }
-    #hand-name-row { min-height: 18px; margin-bottom: 2px; }
+    #round-score-val { font-size: 18px; }
+    #hand-calc-box { padding: 3px 6px; }
+    #hand-name-row { min-height: 16px; margin-bottom: 1px; }
     #hand-name { font-size: 13px; }
-    .calc-pill { font-size: 16px; padding: 3px 6px; }
+    .calc-pill { font-size: 15px; padding: 2px 6px; line-height: 1.15; }
     .calc-x { font-size: 15px; }
-    .sidebar-mid { flex-direction: column; gap: 5px; min-width: 0; }
+    .sidebar-mid { flex-direction: column; gap: 4px; min-width: 0; }
     .side-btn-col { flex-direction: row; width: 100%; gap: 5px; }
-    .side-btn-col .bal-btn { padding: 7px 2px; font-size: 12px; }
+    .side-btn-col .bal-btn { padding: 5px 2px; font-size: 12px; }
     .stats-grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; }
     .stat-cell { padding: 2px 1px; }
     .stat-label { font-size: 9px; }
-    .stat-val { font-size: 15px; }
+    .stat-val { font-size: 14px; line-height: 1.1; }
     .money-bar { grid-column: span 1; padding: 2px 1px; }
-    #money-val { font-size: 15px; }
+    #money-val { font-size: 14px; }
     .sidebar-footer { display: none; }
 
     /* Joker / consumable trays */
-    #stage { gap: 5px; min-height: 0; }
-    #top-row { height: 92px; gap: 6px; }
-    .slot-tray { padding: 5px 6px 16px; gap: 0; overflow-x: auto; overflow-y: hidden; }
+    #stage { gap: 4px; min-height: 0; flex: 1 1 auto; }
+    #top-row { height: 84px; gap: 6px; }
+    .slot-tray { padding: 4px 6px 15px; gap: 0; overflow-x: auto; overflow-y: hidden; }
     #joker-tray .jcard { margin-left: -12px; }
     #joker-tray .jcard:first-of-type { margin-left: 0; }
     #consumable-tray { width: 116px; }
@@ -1704,15 +1706,16 @@
     .tray-counter { font-size: 10px; left: 6px; }
 
     /* Play zone + hand */
-    #play-zone { min-height: 96px; }
-    #played-cards-row { gap: 4px; min-height: 92px; padding: 4px 2px; }
-    #played-cards-row .pcard { width: 60px; height: 86px; }
+    #center-area { min-height: 0; }
+    #play-zone { min-height: 0; flex: 1 1 auto; }
+    #played-cards-row { gap: 4px; min-height: 0; padding: 2px; }
+    #played-cards-row .pcard { width: 54px; height: 78px; }
     #scoring-banner { font-size: 12px; padding: 3px 10px; max-width: 96vw; text-align: center; }
     #bottom-area { gap: 0; padding-bottom: 0; }
     #deck-pile-wrap { display: none; }
-    #hand-section { gap: 6px; width: 100%; }
+    #hand-section { gap: 4px; width: 100%; }
     #hand-cards {
-      min-height: 108px; padding: 22px 4px 6px; gap: 0;
+      min-height: 102px; padding: 20px 4px 4px; gap: 0;
       overflow-x: auto; overflow-y: visible; justify-content: center;
       scrollbar-width: none;
     }
@@ -1724,8 +1727,8 @@
     .card-rank { font-size: 15px; }
     .card-center-suit { font-size: 26px; }
     #hand-controls { width: 100%; flex-wrap: nowrap; gap: 6px; }
-    #hand-controls .bal-btn { min-width: 0; flex: 1; padding: 13px 4px; font-size: 16px; }
-    .sort-group { flex: 1.15; padding: 3px 5px; }
+    #hand-controls .bal-btn { min-width: 0; flex: 1; padding: 11px 4px; font-size: 16px; }
+    .sort-group { flex: 1.15; padding: 2px 5px; }
     .sort-btns { width: 100%; }
     .sort-btns .bal-btn { flex: 1; padding: 8px 2px !important; font-size: 13px !important; }
 
@@ -1750,8 +1753,8 @@
     .cashout-card { padding: 14px; }
 
     /* Modals / popovers / tooltip */
-    .modal-backdrop { padding: calc(52px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); align-items: flex-start; }
-    .modal-box, .collection-box { max-width: 100%; max-height: calc(100dvh - 16px); }
+    .modal-backdrop { padding: calc(46px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); align-items: flex-start; }
+    .modal-box, .collection-box { max-width: 100%; max-height: calc(var(--vvh) - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
     .modal-head { padding: 10px 12px; }
     .modal-title { font-size: 15px; }
     .modal-body { padding: 10px; -webkit-overflow-scrolling: touch; }
@@ -1766,7 +1769,28 @@
     #tooltip { max-width: calc(100vw - 16px); }
     .card-action-bar { max-width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; }
     .card-action-bar .bal-btn { padding: 10px 14px; font-size: 14px; }
-    #toast { max-width: calc(100vw - 24px); text-align: center; top: calc(48px + env(safe-area-inset-top)); }
+    #toast { max-width: calc(100vw - 24px); text-align: center; top: calc(44px + env(safe-area-inset-top)); }
+  }
+  @media (max-width: 600px) and (max-height: 680px) {
+    :root { --card-w: 52px; --card-h: 74px; --joker-w: 46px; --joker-h: 64px; }
+    #app { padding-top: calc(38px + env(safe-area-inset-top)); gap: 3px; }
+    .title-logo { font-size: 36px; }
+    .menu-hero-card { width: 64px; height: 90px; margin: 4px 0 10px; }
+    .menu-bar .bal-btn { padding: 11px 6px; }
+    #blind-name { font-size: 12px; }
+    #blind-target-score { font-size: 15px; }
+    #round-score-val { font-size: 16px; }
+    .calc-pill { font-size: 14px; }
+    .side-btn-col .bal-btn { padding: 4px 2px; }
+    .stat-label { display: none; }
+    .stat-val, #money-val { font-size: 13px; }
+    #top-row { height: 76px; }
+    #played-cards-row .pcard { width: 50px; height: 72px; }
+    #hand-cards { min-height: 94px; padding-top: 18px; }
+    .pcard.selected { transform: translateY(-13px) scale(1.05); }
+    #hand-controls .bal-btn { padding: 9px 4px; font-size: 15px; }
+    .sort-label { display: none; }
+    .shop-shelf { min-height: 104px; }
   }
 </style>
 </head>
@@ -4930,12 +4954,23 @@
     btn.href='../../';
     btn.id='game007-back-btn';
     btn.setAttribute('aria-label','返回游戏角落');
-    btn.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));z-index:99999;background:rgba(20,24,32,.88);color:#fff;text-decoration:none;font:700 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;';
+    btn.style.cssText='position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));z-index:99999;background:rgba(20,24,32,.88);color:#fff;text-decoration:none;font:700 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;';
     btn.addEventListener('click',function(e){
       var inRun = state && state.phase && state.phase!=='title' && state.phase!=='gameover';
       if(inRun && !window.confirm('返回游戏角落？当前这一局没有存档，进度会丢失。')) e.preventDefault();
     });
     document.body.appendChild(btn);
+    function fitVisibleHeight(){
+      var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      if(h) document.documentElement.style.setProperty('--vvh', Math.round(h) + 'px');
+    }
+    fitVisibleHeight();
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize', fitVisibleHeight);
+      window.visualViewport.addEventListener('scroll', fitVisibleHeight);
+    }
+    window.addEventListener('resize', fitVisibleHeight);
+    window.addEventListener('orientationchange', function(){ setTimeout(fitVisibleHeight, 60); setTimeout(fitVisibleHeight, 350); });
     document.addEventListener('click',function(e){
       if(!e.target.closest || !e.target.closest('.pcard,.jcard')){
         var tt=document.getElementById('tooltip'); if(tt) tt.classList.remove('show');
