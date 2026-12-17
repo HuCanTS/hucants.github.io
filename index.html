@@ -231,6 +231,10 @@
     .card,.cta-main,.play-btn,.how-btn{transition:none}
   }
 </style>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="theme-color" content="#ff6b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div class="wrap">
@@ -516,5 +520,6 @@ document.getElementById("dlg-close").addEventListener("click", closeDlg);
 document.getElementById("dlg-x").addEventListener("click", closeDlg);
 dlg.addEventListener("click", function(e){ if (e.target === dlg) closeDlg(); });
 </script>
+<script src="/site-enhance.js" defer></script>
 </body>
 </html>
