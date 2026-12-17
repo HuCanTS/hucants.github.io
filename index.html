@@ -385,7 +385,7 @@ crossword:
 /* ---------- 游戏数据 ---------- */
 var GAMES = [
 {
-  id:"racing", url:"https://muse.ai/s/sai-che-you-xi-xlk6xv8hxf2xxsp/dXfiWlZ4GL2iTyRZ2mABNt-1LzeCA5j9YPtqYoHbR6Y", art:"racing", cat:"racing", featured:true, badge:"最新",
+  id:"racing", url:"games/racing/", art:"racing", cat:"racing", featured:true, badge:"最新",
   tag:"3D 竞速", tagBg:"#ffe3db", tagInk:"#b23a20", when:"想飙一局的时候",
   title:"赛车游戏", color:"#ff5a3c",
   desc:"真 3D 赛道竞速：8 台车同场，你从最后一名出发往前超。海岸公路、山地弯道、夜幕都市三条赛道，圈数和对手强度都能选。",
@@ -394,7 +394,7 @@ var GAMES = [
   steps:["选赛道、圈数和对手强度，倒计时后出发。","按住屏幕左右转向，过弯提前刹车，别一头撞上护栏。","高速行驶和超车都能攒氮气，攒够了点火冲刺；不够的时候按了只会提示「氮气不足」。","盯着顶部小地图看对手位置，跑完所有圈数，按名次结算。"]
 },
 {
-  id:"balatro", url:"https://muse.ai/s/xiao-chou-pai-you-xi-pxr6xv8hxhixoxyxl/cKKUkTCdUoORLvfz28aUbraxNrHhbVlH7FRrex500sw", art:"balatro", cat:"cards",
+  id:"balatro", url:"games/balatro/", art:"balatro", cat:"cards",
   tag:"卡牌构筑", tagBg:"#d8f3ec", tagInk:"#0a6b5c", when:"一局能玩很久",
   title:"小丑牌", color:"#0e9f8a",
   desc:"扑克牌组 × 小丑牌的构筑玩法：打出牌型得分，靠小丑牌把筹码和倍率滚雪球一样叠高，一路闯过大小盲注和 Boss 盲注。",
@@ -403,7 +403,7 @@ var GAMES = [
   steps:["每回合从手牌里挑出牌型打出，得分 = 筹码 × 倍率。","过关拿钱去商店，买小丑牌、塔罗牌和牌包，慢慢把牌组养成怪物。","每个底注要过小盲注、大盲注，最后是带特殊规则的 Boss 盲注。","闯过 8 个底注算通关，之后可以继续无尽模式冲更高分。进度会自动保存。"]
 },
 {
-  id:"music", url:"https://muse.ai/s/cai-ge-ci-cai-ge-ming-gong-kai-ban-xhxn6xv8mr117xl/8CIXcX4U7ywj3MeIeLGELCZ19JrJSORJ8Kknhvj5SGg", art:"music", cat:"music",
+  id:"music", url:"games/guess-song/", art:"music", cat:"music",
   tag:"音乐竞猜", tagBg:"#e6defc", tagInk:"#5330b8", when:"歌单听腻了来测测",
   title:"猜歌词 · 猜歌名", color:"#7c4dff",
   desc:"看歌词猜歌名、给歌词填空、副歌接龙，还有 Olivia Rodrigo、Taylor Swift、Billie Eilish、Ariana Grande 四位歌手的专场。",
@@ -412,7 +412,7 @@ var GAMES = [
   steps:["选模式和范围：常规曲库，或某位歌手的专场。","看歌词片段猜歌名，或把缺掉的歌词填上；整首歌填空会一段一段往下推进。","没有时间限制，想不起来随时点「放弃」看答案。","同一专场里歌曲不重复出现，直到题库出完为止。"]
 },
 {
-  id:"crossword", url:"https://muse.ai/s/mei-ri-tian-zi-gong-kai-ban-xut6xv8nbgdk2/b3BBm2-J3ADCXnpVj66AUWEpfaSN671ms_9iDYrJqNg", art:"crossword", cat:"daily",
+  id:"crossword", url:"games/crossword/", art:"crossword", cat:"daily",
   tag:"每日更新", tagBg:"#fdf0cd", tagInk:"#8a6200", when:"每天 07:00 更新",
   title:"每日填字游戏", color:"#d99a00",
   desc:"每天一道新的填字谜题，线索都围着电子游戏和卡牌游戏转。填对一格是一格，进度自动保存，往期的谜题也能翻回去补。",
@@ -445,7 +445,7 @@ grid.innerHTML = GAMES.map(function(g, i){
       '<h3>' + g.title + '</h3>' +
       '<p class="desc">' + g.desc + '</p>' +
       '<div class="chips">' + g.chips.map(function(c){ return "<span>" + c + "</span>"; }).join("") + '</div>' +
-      '<div class="card-foot"><a class="play-btn" style="background:' + g.color + '" href="' + g.url + '" target="_blank" rel="noopener noreferrer" aria-label="开始玩' + g.title + '（新窗口打开）">▶ 开始玩</a>' +
+      '<div class="card-foot"><a class="play-btn" style="background:' + g.color + '" href="' + g.url + '" aria-label="开始玩' + g.title + '">▶ 开始玩</a>' +
       '<button class="how-btn" data-game="' + i + '">看看玩法</button>' +
       '<span class="foot-note">' + g.note + '</span></div>' +
     '</div></article>';
