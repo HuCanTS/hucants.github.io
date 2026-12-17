@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Balatro 小丑牌</title>
 <style>
   :root {
@@ -1936,13 +1936,6 @@
     }
   }
 
-  /* game007.top: reserve top-left space for back button */
-  #app { padding-top: calc(52px + env(safe-area-inset-top)) !important; }
-  #title-screen { padding-top: calc(56px + env(safe-area-inset-top)) !important; }
-  body.portrait-mode #app { padding-top: calc(44px + env(safe-area-inset-top)) !important; }
-  @media (max-width: 600px) {
-    #game007-back-btn { font-size: 12px !important; padding: 7px 10px !important; opacity: .94; }
-  }
 </style>
 </head>
 <body>
@@ -5150,11 +5143,11 @@
   /* ===== game007.top integration: back button + best records ===== */
   (function(){
     var btn=document.createElement('a');
-    btn.textContent='← 返回游戏角落';
+    btn.textContent='← 游戏角落';
     btn.href='../../';
     btn.id='game007-back-btn';
     btn.setAttribute('aria-label','返回游戏角落');
-    btn.style.cssText='position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));z-index:99999;background:rgba(20,24,32,.88);color:#fff;text-decoration:none;font:700 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;';
+    btn.style.cssText='position:fixed;top:6px;left:6px;z-index:99999;background:rgba(20,24,32,.72);color:#fff;text-decoration:none;font:700 11px/1 system-ui,sans-serif;padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3);box-shadow:0 2px 8px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;';
     btn.addEventListener('click',function(e){
       var inRun = state && state.phase && state.phase!=='title' && state.phase!=='gameover';
       if(inRun && !window.confirm('返回游戏角落？当前这一局没有存档，进度会丢失。')) e.preventDefault();
