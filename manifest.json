@@ -1,0 +1,19 @@
+{
+  "name": "HuCanTS 的游戏角落",
+  "short_name": "游戏角落",
+  "description": "不写博客了，来玩游戏吧：3D 赛车、小丑牌、猜歌词、每日填字。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf8f4",
+  "theme_color": "#ff6b35",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
