@@ -4482,6 +4482,7 @@
 
   function openJokerPopover(anchorEl, idx) {
     closePopover();
+    hideTooltip(); // popover already shows the info; don't leave tooltip stuck over it
     const j = state.jokers[idx];
     const def = JOKER_MAP[j.id];
     const bar = document.createElement('div');
@@ -4544,6 +4545,7 @@
 
   function openConsumablePopover(anchorEl, idx) {
     closePopover();
+    hideTooltip();
     const item = state.consumables[idx];
     const bar = document.createElement('div');
     bar.className = 'card-action-bar';
@@ -4607,20 +4609,50 @@
 
   /* ======================== TOOLTIP SYSTEM ======================== */
   const tooltipEl = document.getElementById('tooltip');
-  function attachTooltip(el, getData) {
-    el.addEventListener('mouseenter', (e) => {
-      const d = getData();
-      tooltipEl.innerHTML = `
-        <div class="tt-title">${d.title}</div>
-        <div class="tt-sub" style="background:${d.subBg};color:#fff;">${d.sub}</div>
-        <div class="tt-body">${d.body}</div>
-      `;
-      tooltipEl.classList.add('show');
-      moveTooltip(e);
-    });
-    el.addEventListener('mousemove', moveTooltip);
-    el.addEventListener('mouseleave', () => tooltipEl.classList.remove('show'));
+  let tooltipOwner = null;
+  let lastTouchAt = 0;
+  function hideTooltip() {
+    tooltipOwner = null;
+    tooltipEl.classList.remove('show');
   }
+  function showTooltip(el, getData, e) {
+    const d = getData();
+    tooltipEl.innerHTML = `
+      <div class="tt-title">${d.title}</div>
+      <div class="tt-sub" style="background:${d.subBg};color:#fff;">${d.sub}</div>
+      <div class="tt-body">${d.body}</div>
+    `;
+    tooltipOwner = el;
+    tooltipEl.classList.add('show');
+    moveTooltip(e);
+    // No auto-hide: stays until the user taps elsewhere / another card / an action.
+  }
+  function attachTooltip(el, getData) {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      lastTouchAt = Date.now();
+      if (tooltipOwner === el && tooltipEl.classList.contains('show')) { hideTooltip(); return; }
+      showTooltip(el, getData, e);
+    });
+    el.addEventListener('mouseenter', (e) => {
+      if (Date.now() - lastTouchAt < 1000) return; // emulated mouse event after a tap
+      showTooltip(el, getData, e);
+    });
+    el.addEventListener('mousemove', (e) => {
+      if (Date.now() - lastTouchAt < 1000) return;
+      if (tooltipOwner === el) moveTooltip(e);
+    });
+    el.addEventListener('mouseleave', () => { if (tooltipOwner === el) hideTooltip(); });
+  }
+  // Touch: tapping anywhere else, scrolling, or pressing any action button dismisses it.
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') lastTouchAt = Date.now();
+    if (tooltipOwner && e.target !== tooltipOwner && !tooltipOwner.contains(e.target)) hideTooltip();
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('button')) hideTooltip();
+  }, true);
+  window.addEventListener('scroll', hideTooltip, true);
   function moveTooltip(e) {
     const pad = 14;
     let x = e.clientX + pad;
