@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>每日填字游戏</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #e9e7e1; --surface: #fdfcf8; --text: #111111; --dim: #6b6b66;
+    --border: #d8d5cc; --accent: #c8102e; --word-bg: #f7e3e3;
+  }
+  html { background: var(--bg); }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: Georgia, "Times New Roman", "Songti SC", "STSong", "SimSun", serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; min-height: 2rem; }
+  main {
+    max-width: 1100px; margin: 0 auto; background: var(--surface);
+    padding: 0 12px 40px; box-shadow: 0 2px 24px rgba(0,0,0,.18);
+  }
+  @media (min-width: 640px) { main { padding-left: 24px; padding-right: 24px; } }
+
+  .back-row { padding-top: 12px; }
+  .back-link {
+    display: inline-flex; align-items: center; min-height: 40px;
+    border: 1px solid #000; background: #fff; color: var(--text);
+    padding: 6px 12px; font-size: 14px; font-weight: 700; text-decoration: none;
+  }
+  .back-link:active { background: #e5e5e5; }
+  .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .kicker { padding-top: 10px; text-align: center; font-size: 11px; letter-spacing: .35em; color: var(--dim); margin: 0; }
+  h1 { margin: 0; padding: 4px 0; text-align: center; font-size: 36px; font-weight: 900; letter-spacing: .12em; }
+  @media (min-width: 640px) { h1 { font-size: 48px; } }
+  .rule-thick { border-top: 4px solid #000; }
+  .rule-thin { border-top: 1px solid #000; margin-top: 3px; }
+  .dateline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 0; font-size: 14px; align-items: baseline; }
+  .dateline .issue { font-weight: 700; }
+  .dateline .dim, .dim { color: var(--dim); }
+  .theme-line { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 8px 0; text-align: center; }
+  .theme-line .t { font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+  .theme-line .s { margin-left: 12px; font-size: 14px; font-style: italic; color: var(--dim); }
+  .record-line { margin: 0; padding-top: 8px; text-align: center; font-size: 13px; letter-spacing: .08em; color: var(--dim); }
+  .record-line strong { color: var(--accent); }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+  .diff-group { display: flex; align-items: center; gap: 8px; }
+  .diff-btn { border: 1px solid #000; background: #fff; padding: 6px 12px; font-size: 14px; }
+  .diff-btn:active { background: #e5e5e5; }
+  .diff-btn.on { background: #000; color: #fff; font-weight: 700; }
+  .diff-hint { font-size: 12px; color: var(--dim); }
+  .today-btn { border: 1px solid var(--accent); color: var(--accent); font-weight: 700; padding: 6px 12px; font-size: 14px; background: #fff; }
+
+  .progress-row { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+  .progress-track { flex: 1; height: 8px; border: 1px solid #000; background: #fff; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width .3s; }
+  .progress-text { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .layout { display: block; }
+  @media (min-width: 1024px) {
+    .layout { display: grid; grid-template-columns: minmax(0,600px) minmax(0,1fr); gap: 32px; }
+  }
+
+  .board-wrap { position: relative; }
+  .board { display: grid; grid-template-columns: repeat(15, minmax(0,1fr)); border: 2px solid #000; background: #000; }
+  .cell {
+    position: relative; aspect-ratio: 1; min-height: 0; padding: 0;
+    border: .5px solid #a3a3a3; background: #fff; font-weight: 700;
+    text-transform: uppercase; line-height: 1; font-size: clamp(11px, 4.4vw, 24px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cell.black { background: #000; border-color: #000; cursor: default; }
+  .cell.in-word { background: var(--word-bg); }
+  .cell.cursor { background: var(--accent); color: #fff; }
+  .cell.revealed { color: var(--accent); }
+  .cell.cursor.revealed { color: #fff; }
+  .cell .num { position: absolute; left: 1px; top: 1px; font-size: 8px; font-weight: 400; line-height: 1; }
+  @media (min-width: 640px) { .cell .num { font-size: 9px; } }
+  .cell .wrong { text-decoration: underline wavy var(--accent) 2px; text-underline-offset: 2px; }
+  .stamp {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+  .stamp[hidden] { display: none; }
+  .stamp span {
+    transform: rotate(-8deg); border: 4px solid var(--accent); background: rgba(255,255,255,.75);
+    padding: 2px 20px; font-size: 30px; font-weight: 900; letter-spacing: .2em; color: var(--accent);
+  }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; align-items: center; }
+  .tool-btn { border: 1px solid #000; background: #fff; padding: 6px 10px; font-size: 14px; line-height: 1.25; }
+  .tool-btn:active { background: #e5e5e5; }
+  .tool-btn:disabled { opacity: .4; cursor: default; }
+  .tool-btn.danger { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; padding: 6px 12px; }
+  .confirm-text { font-size: 14px; font-weight: 700; }
+  .notice { min-height: 24px; padding-bottom: 8px; font-size: 14px; color: var(--accent); margin: 0; }
+
+  .sticky-bar {
+    position: sticky; bottom: 0; background: var(--surface);
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  @media (min-width: 1024px) { .sticky-bar { position: static; padding-bottom: 0; } }
+  /* Keep scrolled-to cells/tools clear of the sticky clue+keyboard bar. */
+  @media (max-width: 1023px) { .cell, .tool-btn { scroll-margin-bottom: 260px; } }
+  .clue-bar { display: flex; align-items: stretch; background: #000; color: #fff; }
+  .clue-bar .step { min-height: 0; padding: 0 14px; font-size: 20px; color: #fff; }
+  .clue-bar .step:active { background: #262626; }
+  .clue-bar p { flex: 1; margin: 0; padding: 8px 4px; text-align: center; font-size: 15px; line-height: 1.35; align-self: center; }
+  .clue-bar .tag { margin-right: 8px; font-weight: 900; color: #ff8fa3; }
+  .clue-bar .len { margin-left: 8px; color: #a3a3a3; }
+  .keyboard { padding: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+  .key-row { display: flex; gap: 6px; }
+  .key { flex: 1; height: 44px; min-height: 44px; border: 1px solid #a3a3a3; background: #fff; font-size: 16px; font-weight: 700; padding: 0; }
+  .key:active { background: #e5e5e5; }
+  .key.wide { flex: 1.6; border-color: #000; background: #f5f5f5; font-size: 14px; }
+  .key.wide:active { background: #d4d4d4; }
+  .howto { padding-bottom: 8px; text-align: center; font-size: 12px; color: var(--dim); margin: 0; }
+
+  aside { padding-top: 16px; }
+  @media (min-width: 1024px) { aside { padding-top: 0; } }
+  .clue-cols { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 480px) { .clue-cols { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1024px) { .clue-cols { grid-template-columns: 1fr; } }
+  @media (min-width: 1280px) { .clue-cols { grid-template-columns: 1fr 1fr; } }
+  .col-title { border-bottom: 2px solid #000; padding-bottom: 4px; font-size: 18px; font-weight: 900; letter-spacing: .04em; margin: 0; }
+  .col-title .sub { margin-left: 8px; font-size: 12px; font-weight: 400; font-style: italic; color: var(--dim); }
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  .clue-item {
+    display: flex; gap: 8px; width: 100%; text-align: left; padding: 6px 4px;
+    font-size: 15px; line-height: 1.35; min-height: 36px; align-items: baseline;
+  }
+  .clue-item:active { background: #f5f5f5; }
+  .clue-item.current { background: var(--word-bg); }
+  .clue-item.filled { color: var(--dim); }
+  .clue-item .n { width: 24px; flex-shrink: 0; text-align: right; font-weight: 900; }
+  .clue-item .len { margin-left: 6px; font-size: 12px; color: var(--dim); }
+
+  .archive { padding-top: 32px; }
+  .archive li { border-bottom: 1px solid var(--border); }
+  .archive-item {
+    display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 8px 4px; text-align: left; min-height: 44px;
+  }
+  .archive-item:active { background: #f5f5f5; }
+  .archive-item.current { background: var(--word-bg); }
+  .archive-item .issue { font-weight: 700; }
+  .archive-item .theme { margin-left: 8px; }
+  .archive-item .badge { margin-left: 8px; background: var(--accent); color: #fff; padding: 2px 6px; font-size: 11px; font-weight: 700; }
+  .archive-item .date { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .archive-item .stat { flex-shrink: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .archive-item .stat.done { font-weight: 700; color: var(--accent); }
+  .archive-item .stat.none { color: var(--dim); }
+
+  .yesterday { padding-top: 32px; }
+  .yesterday .answers {
+    transform: rotate(180deg); border: 1px solid #000; padding: 8px 12px;
+    text-align: center; font-size: 14px; line-height: 1.6;
+  }
+  .yesterday .locked {
+    border: 1px dashed #a3a3a3; padding: 8px 12px; text-align: center; font-size: 12px; color: var(--dim); margin: 0;
+  }
+
+  footer { margin-top: 40px; border-top: 1px solid #000; padding-top: 8px; text-align: center; font-size: 12px; color: var(--dim); }
+  footer .rule-thick { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="back-row"><a class="back-link" href="../../">← 返回游戏角落</a></div>
+    <p class="kicker">游戏与纸牌 · GAMES &amp; CARDS</p>
+    <h1>每日填字游戏</h1>
+    <div class="rule-thick"></div>
+    <div class="rule-thin"></div>
+    <div class="dateline">
+      <span id="date-line"></span>
+      <span class="issue" id="issue-line"></span>
+      <span class="dim">每日 7:00 出刊</span>
+    </div>
+    <div class="theme-line"><span class="t" id="theme-title"></span><span class="s" id="theme-subtitle"></span></div>
+    <p class="record-line" id="record-line" aria-live="polite"></p>
+  </header>
+
+  <div class="controls">
+    <div class="diff-group" role="group" aria-label="提示难度" id="diff-group"></div>
+    <button type="button" class="today-btn" id="today-btn" hidden>回到今日</button>
+  </div>
+  <div class="progress-row">
+    <div class="progress-track" role="progressbar" aria-label="填写进度" aria-valuemin="0" aria-valuemax="100" id="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <span class="progress-text" id="progress-text"></span>
+  </div>
+
+  <div class="layout">
+    <section aria-label="填字棋盘">
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="15乘15填字棋盘"></div>
+        <div class="stamp" id="stamp" hidden><span>完成！</span></div>
+      </div>
+      <div class="tools" id="tools" aria-label="检查与揭示工具"></div>
+      <p class="notice" id="notice" aria-live="polite"></p>
+      <div class="sticky-bar">
+        <div class="clue-bar">
+          <button type="button" class="step" id="clue-prev" aria-label="上一条提示">‹</button>
+          <p id="clue-now" aria-live="polite"></p>
+          <button type="button" class="step" id="clue-next" aria-label="下一条提示">›</button>
+        </div>
+        <div class="keyboard" id="keyboard" aria-label="字母键盘"></div>
+        <p class="howto">点格子填写，再点一次切换横竖；也可以直接用键盘打字。</p>
+      </div>
+    </section>
+
+    <aside>
+      <div class="clue-cols">
+        <section aria-label="横向提示">
+          <h2 class="col-title">横向<span class="sub">ACROSS</span></h2>
+          <ul class="plain" id="clues-across"></ul>
+        </section>
+        <section aria-label="纵向提示">
+          <h2 class="col-title">纵向<span class="sub">DOWN</span></h2>
+          <ul class="plain" id="clues-down"></ul>
+        </section>
+      </div>
+
+      <section class="archive" aria-label="往期存档">
+        <h2 class="col-title">往期存档<span class="sub">THE ARCHIVE</span></h2>
+        <ul class="plain" id="archive-list"></ul>
+      </section>
+
+      <section class="yesterday" id="yesterday" aria-label="昨日答案"></section>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="rule-thick"></div>
+    每日填字游戏 · 主题：电子游戏与纸牌 · 明日 7:00 准时出刊 · 进度保存在本机浏览器
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* Crossword engine ported from the original 每日填字游戏: same word bank,
+   same seeded generator, so every visitor gets the same daily puzzle.
+   Progress and difficulty live in this browser's localStorage. */
+var GRID_SIZE = 15;
+var THEMED_ROWS = [
+  ["BALATRO", "小丑牌：那款扑克 Roguelike", "Poker roguelike built around jokers", "Its jokers turn poker hands into runaway scores"],
+  ["JOKER", "小丑牌，万能牌", "Wild card in the deck", "The wild one a whole roguelike is built around"],
+  ["POKER", "扑克", "Card game of hands and bluffs", "Bluffs, raises and full houses"],
+  ["CHIPS", "筹码", "Casino tokens; Balatro's base score", "They get multiplied by Mult"],
+  ["BLIND", "盲注", "Forced bet placed before the cards", "Small, Big or Boss, in Balatro"],
+  ["ANTE", "底注", "Stake put up before a hand", "It rises every three blinds"],
+  ["TAROT", "塔罗牌", "Fortune-telling cards", "Consumables that bend your deck"],
+  ["FLUSH", "同花", "Five cards of one suit", "All hearts, say"],
+  ["STRAIGHT", "顺子", "Five cards in sequence", "5-6-7-8-9, for example"],
+  ["ROYAL", "皇家同花顺的“皇家”", "___ flush, poker's best hand", "Fit for a king, before flush"],
+  ["ACE", "王牌 A", "Highest card in the deck", "One, or eleven, at blackjack"],
+  ["KING", "国王 K", "Face card below the ace", "He sits beside the queen"],
+  ["QUEEN", "王后 Q", "Face card with a crown", "She outranks the jack"],
+  ["DECK", "一副牌", "A full set of cards", "Shuffle it before dealing"],
+  ["SHUFFLE", "洗牌", "Mix the cards up", "What you do before dealing"],
+  ["DEALER", "发牌员", "Person who deals the cards", "Casino worker across the table"],
+  ["CASINO", "赌场", "House of slots and tables", "The house always wins there"],
+  ["VEGAS", "拉斯维加斯", "Nevada gambling city", "What happens there stays there"],
+  ["HEIST", "抢劫行动", "Big robbery, GTA-style", "The crew plans one for weeks"],
+  ["VICE", "罪恶都市的 Vice", "___ City, a GTA setting", "Miami-flavoured GTA locale"],
+  ["SANTOS", "洛圣都的 Santos", "Los ___, GTA V's city", "Second word of GTA V's sprawling city"],
+  ["LEONIDA", "GTA VI 的莱昂尼达州", "Fictional state of GTA VI", "GTA VI's Florida-inspired state"],
+  ["ROCKSTAR", "R 星工作室", "Studio behind GTA", "GTA's maker, also a stage star"],
+  ["OPENWORLD", "开放世界", "Go-anywhere game design", "No rails: roam the whole map"],
+  ["SANDBOX", "沙盒游戏", "Free-form play style", "Build, break, repeat"],
+  ["MISSION", "任务", "Story job in a game", "Accept it, drive there, survive"],
+  ["WANTED", "被通缉", "The police are after you", "Five stars means this"],
+  ["GARAGE", "车库", "Where you store your cars", "Park the getaway car here"],
+  ["ARCADE", "街机厅", "Hall of coin-op cabinets", "Insert coin to continue"],
+  ["PIXEL", "像素", "Tiny square of a sprite", "One dot of retro art"],
+  ["QUEST", "探险任务", "Heroic journey or task", "Side ones fill open worlds"],
+  ["LEVEL", "关卡 / 等级", "Stage, or your character's rank", "Grind to raise it"],
+  ["BOSS", "Boss 头目", "Big enemy at a stage's end", "The third blind, in Balatro"],
+  ["LOOT", "战利品", "Gear dropped by enemies", "Shiny stuff after a fight"],
+  ["SPAWN", "出生点 / 刷新", "Where characters appear", "Respawn point, minus the re-"],
+  ["RESPAWN", "复活重生", "Come back after dying", "Death is only temporary here"],
+  ["CONSOLE", "游戏机", "PlayStation or Xbox, say", "It sits under the TV"],
+  ["JOYSTICK", "摇杆", "Arcade control stick", "Waggle it to steer"],
+  ["SPEEDRUN", "速通", "Beating a game fast, on purpose", "Any% is a category of it"],
+  ["ROGUELIKE", "肉鸽游戏", "Run-based, permadeath genre", "Die, learn, run again"],
+  ["DUNGEON", "地牢 / 副本", "Underground maze of monsters", "Loot and traps below ground"],
+  ["AVATAR", "游戏化身", "Your in-game self", "The face you wear online"],
+  ["COMBO", "连击", "Chained hits in a row", "Keep the chain alive"],
+  ["STREAK", "连胜", "A winning run", "Hot hand, several in a row"],
+  ["TOKEN", "代币", "Arcade coin substitute", "One credit, in metal"],
+  ["VOUCHER", "兑换券", "Balatro shop upgrade card", "Redeem it for a permanent perk"],
+  ["PLANET", "星球牌", "Balatro card that levels a hand", "Mercury boosts pairs there"],
+  ["SPECTRAL", "幻灵牌", "Balatro's spooky consumable", "Ghostly pack, ghostly cards"],
+  ["EDITION", "卡牌版本（闪箔等）", "Foil or holographic, e.g.", "Foil, hologram or polychrome"],
+  ["MULTIPLIER", "倍率", "The × number beside chips", "Chips times this, in Balatro"],
+  ["SCORE", "分数", "Points on the board", "Beat the blind's target ___"],
+  ["RACER", "赛车手", "Street ___ in Los Santos", "Midnight driver"],
+  ["TUNER", "改装车玩家", "Car customiser", "They tweak engines for fun"],
+  ["GAMER", "玩家", "Person who plays games", "Controller in hand, headset on"],
+  ["SAVE", "存档", "___ point before the boss", "Don't forget to ___ your game"],
+  ["JACKPOT", "头奖", "Biggest slot-machine prize", "Three sevens, lights flashing"],
+  ["SLOT", "老虎机", "One-armed bandit machine", "Pull the lever, pray"],
+  ["ROULETTE", "轮盘赌", "Wheel with red and black", "Bet on red, spin the wheel"],
+  ["BLACKJACK", "21 点", "Card game aiming for 21", "Hit or stand?"],
+  ["BACCARAT", "百家乐", "Casino card game, banker vs player", "James Bond's card game"],
+  ["DOMINO", "多米诺骨牌", "Tile that falls in a line", "Tip one, watch them fall"],
+  ["CHECKERS", "跳棋", "Board game of jumping pieces", "Kings me!"],
+  ["CHESS", "国际象棋", "Kings, queens and rooks", "Checkmate ends it"],
+  ["DICE", "骰子", "Roll them for luck", "Snake eyes are two ones"],
+];
+var EVERYDAY_ROWS = [
+  ["COFFEE", "咖啡", "Morning brew", "Beans, brewed"],
+  ["MORNING", "早晨", "Start of the day", "Coffee time, roughly"],
+  ["RIVER", "河流", "It flows to the sea", "Banks, but no money"],
+  ["OCEAN", "海洋", "Vast salt water", "Pacific, for one"],
+  ["MOUNTAIN", "山", "Everest, for one", "It has a peak and slopes"],
+  ["GARDEN", "花园", "Where flowers grow", "Tend it in spring"],
+  ["WINDOW", "窗户", "Glass you look through", "It frames the view"],
+  ["KITCHEN", "厨房", "Room for cooking", "The stove lives here"],
+  ["BICYCLE", "自行车", "Two wheels and pedals", "Tour de France ride"],
+  ["LIBRARY", "图书馆", "Borrow books here", "Quiet, please, among the shelves"],
+  ["MARKET", "市场", "Buy vegetables here", "Bull or bear, in finance"],
+  ["TRAVEL", "旅行", "Go places", "Pack a bag and ___"],
+  ["SUMMER", "夏天", "Hottest season", "Ice-cream season"],
+  ["WINTER", "冬天", "Coldest season", "Snowman season"],
+  ["AUTUMN", "秋天", "Fall, in Britain", "Leaves turn gold then"],
+  ["SPRING", "春天 / 弹簧", "Season after winter", "It also bounces back"],
+  ["BANANA", "香蕉", "Yellow curved fruit", "Monkeys peel it"],
+  ["ORANGE", "橙子 / 橙色", "Citrus fruit and a colour", "No rhyme for it, famously"],
+  ["LEMON", "柠檬", "Sour yellow citrus", "When life gives you one..."],
+  ["APPLE", "苹果", "Fruit that keeps doctors away", "Newton saw one fall"],
+  ["BREAD", "面包", "Loaf for sandwiches", "Toast starts as this"],
+  ["CHEESE", "奶酪", "Say it for the camera", "Mice dream of it"],
+  ["BUTTER", "黄油", "Spread on toast", "Churned from cream"],
+  ["SUGAR", "糖", "Sweetens tea", "A spoonful helps the medicine..."],
+  ["PEPPER", "胡椒 / 辣椒", "Salt's partner", "It makes you sneeze"],
+  ["TABLE", "桌子", "Eat dinner at it", "It has legs but never walks"],
+  ["CHAIR", "椅子", "Sit on it", "Musical ones at parties"],
+  ["CLOCK", "时钟", "Tells the time", "It has hands but no arms"],
+  ["WATCH", "手表", "Wrist timepiece", "It ticks on your wrist"],
+  ["PHONE", "手机 / 电话", "Call me on it", "It rings, buzzes, glows"],
+  ["CAMERA", "相机", "Takes photos", "Say cheese for it"],
+  ["MUSIC", "音乐", "Songs and symphonies", "Food of love, to Shakespeare"],
+  ["PIANO", "钢琴", "Instrument with 88 keys", "Grand or upright"],
+  ["GUITAR", "吉他", "Six-string instrument", "Strum it around a campfire"],
+  ["VIOLIN", "小提琴", "Bowed string instrument", "Fiddle, formally"],
+  ["DANCE", "跳舞", "Move to the music", "Tango takes two to ___"],
+  ["MOVIE", "电影", "Film at the cinema", "Popcorn goes with it"],
+  ["STORY", "故事", "Tale with a beginning", "Bedtime one for kids"],
+  ["POETRY", "诗歌", "Verses and rhymes", "Haiku is a form of it"],
+  ["PAINT", "油漆 / 绘画", "Colour on canvas or walls", "It dries, eventually"],
+  ["RAINBOW", "彩虹", "Arc after rain", "Seven colours in the sky"],
+  ["THUNDER", "雷声", "Lightning's loud partner", "It rumbles after the flash"],
+  ["BREEZE", "微风", "Gentle wind", "Shoot it, meaning chat"],
+  ["FOREST", "森林", "Dense woods", "Trees, trees, trees"],
+  ["DESERT", "沙漠", "Dry sandy land", "Sahara, for one"],
+  ["ISLAND", "岛屿", "Land surrounded by water", "No man is one"],
+  ["BRIDGE", "桥", "Cross the river on it", "London's is falling down, in song"],
+  ["CASTLE", "城堡", "King's fortified home", "Moat and drawbridge included"],
+  ["VILLAGE", "村庄", "Smaller than a town", "It takes one to raise a child"],
+  ["HARBOR", "港口", "Ships dock here", "Safe haven for boats"],
+  ["AIRPORT", "机场", "Planes take off here", "Departures and arrivals"],
+  ["STATION", "车站", "Trains stop here", "Mind the gap at the ___"],
+  ["TRAIN", "火车", "It runs on rails", "Choo-choo, for kids"],
+  ["LETTER", "信 / 字母", "A, B or C; also mail", "Dear ___ writer"],
+  ["PAPER", "纸", "Write on it", "It covers rock"],
+  ["PENCIL", "铅笔", "Erasable writer", "No. 2, in school"],
+  ["NOTEBOOK", "笔记本", "Spiral-bound pad", "Jot it down in one"],
+  ["UMBRELLA", "雨伞", "Keeps the rain off", "Rihanna sang under one"],
+  ["JACKET", "夹克", "Light coat", "Denim or leather"],
+  ["ARTIST", "艺术家", "Painter or sculptor", "Starving, stereotypically"],
+  ["SINGER", "歌手", "Vocalist", "Lead ___ of the band"],
+  ["WRITER", "作家", "Author of books", "Pen for hire"],
+  ["TEACHER", "老师", "Classroom leader", "Apple for the ___"],
+  ["DOCTOR", "医生", "See one when ill", "An apple a day keeps one away"],
+  ["BAKER", "面包师", "Makes loaves", "Early riser with flour"],
+  ["FARMER", "农民", "Grows crops", "Old MacDonald was one"],
+  ["BEACH", "海滩", "Sandy shore", "Towel, umbrella, sea"],
+  ["PICNIC", "野餐", "Outdoor meal", "Ants crash it"],
+  ["BIRTHDAY", "生日", "Cake and candles day", "Another year older"],
+  ["HOLIDAY", "假期", "Vacation, in Britain", "Pack and switch off"],
+  ["WEEKEND", "周末", "Saturday and Sunday", "Two days of freedom"],
+  ["EVENING", "傍晚", "End of the day", "Sunset hours"],
+  ["MIDNIGHT", "午夜", "Twelve at night", "Cinderella's deadline"],
+  ["SUNSHINE", "阳光", "Bright daylight", "Bottled, in a song"],
+  ["MOONLIGHT", "月光", "Glow after dark", "Sonata, by Beethoven"],
+  ["STARLIGHT", "星光", "Twinkle from above", "Distant suns' glow"],
+];
+var THEMES = [
+  { title: "小丑牌之夜", subtitle: "Jokers & Blinds" },
+  { title: "洛圣都来信", subtitle: "Greetings from Los Santos" },
+  { title: "筹码与倍率", subtitle: "Chips × Mult" },
+  { title: "开放世界漫游", subtitle: "Open-World Wanderings" },
+  { title: "王牌与鬼牌", subtitle: "Aces & Jokers" },
+  { title: "街机厅午后", subtitle: "Afternoon at the Arcade" },
+  { title: "盲注已下", subtitle: "The Blind Is Posted" },
+  { title: "莱昂尼达的风", subtitle: "Leonida Breezes" },
+  { title: "存档点", subtitle: "Save Point" },
+  { title: "同花顺", subtitle: "Straight Flush" },
+  { title: "通缉五星", subtitle: "Five-Star Wanted" },
+  { title: "洗牌之后", subtitle: "After the Shuffle" },
+];
+
+function toBank(rows, themed) {
+  return rows.map(function (r) {
+    return { answer: r[0], themed: themed, clues: { easy: r[1], medium: r[2], hard: r[3] } };
+  });
+}
+var THEMED_BANK = toBank(THEMED_ROWS, true);
+var EVERYDAY_BANK = toBank(EVERYDAY_ROWS, false);
+
+function hashSeed(text) {
+  var h = 2166136261;
+  for (var i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function makeRng(seed) {
+  var s = seed >>> 0;
+  return function () {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+function shuffled(items, rng) {
+  var arr = items.slice();
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function placementCrossings(grid, word, row, col, direction) {
+  var dr = direction === "down" ? 1 : 0;
+  var dc = direction === "across" ? 1 : 0;
+  var endRow = row + dr * (word.length - 1);
+  var endCol = col + dc * (word.length - 1);
+  if (row < 0 || col < 0 || endRow >= GRID_SIZE || endCol >= GRID_SIZE) return -1;
+  var beforeRow = row - dr, beforeCol = col - dc;
+  var afterRow = endRow + dr, afterCol = endCol + dc;
+  if (beforeRow >= 0 && beforeCol >= 0 && grid[beforeRow][beforeCol]) return -1;
+  if (afterRow < GRID_SIZE && afterCol < GRID_SIZE && grid[afterRow][afterCol]) return -1;
+  var crossings = 0;
+  for (var i = 0; i < word.length; i++) {
+    var r = row + dr * i, c = col + dc * i;
+    var cell = grid[r][c];
+    if (cell) {
+      if (cell !== word[i]) return -1;
+      crossings++;
+    } else {
+      if (grid[r + dc] && grid[r + dc][c + dr]) return -1;
+      if (r - dc >= 0 && c - dr >= 0 && grid[r - dc][c - dr]) return -1;
+    }
+  }
+  return crossings;
+}
+
+function attemptGenerate(rng, exclude, themedQuota, everydayQuota) {
+  var grid = [];
+  for (var gi = 0; gi < GRID_SIZE; gi++) grid.push(new Array(GRID_SIZE).fill(""));
+  var placed = [];
+  var used = {};
+  var themed = shuffled(THEMED_BANK.filter(function (e) { return !exclude[e.answer]; }), rng);
+  var everyday = shuffled(EVERYDAY_BANK.filter(function (e) { return !exclude[e.answer]; }), rng);
+  var themedLong = null, everydayLong = null, i;
+  for (i = 0; i < themed.length; i++) if (themed[i].answer.length >= 7) { themedLong = themed[i]; break; }
+  for (i = 0; i < everyday.length; i++) if (everyday[i].answer.length >= 7) { everydayLong = everyday[i]; break; }
+  var pool = [];
+  if (themedLong) pool.push(themedLong);
+  if (everydayLong) pool.push(everydayLong);
+  var themedRest = themed.filter(function (e) { return e !== themedLong; });
+  var everydayRest = everyday.filter(function (e) { return e !== everydayLong; });
+  for (i = 0; i < Math.max(themedRest.length, everydayRest.length); i++) {
+    if (themedRest[i]) pool.push(themedRest[i]);
+    if (everydayRest[i]) pool.push(everydayRest[i]);
+  }
+  var themedCount = 0, everydayCount = 0;
+  for (var p = 0; p < pool.length; p++) {
+    var entry = pool[p];
+    if (themedCount >= themedQuota && everydayCount >= everydayQuota) break;
+    if (entry.themed && themedCount >= themedQuota) continue;
+    if (!entry.themed && everydayCount >= everydayQuota) continue;
+    if (used[entry.answer]) continue;
+    var word = entry.answer;
+    var candidates = [];
+    if (placed.length === 0) {
+      candidates.push({ row: 7, col: Math.floor((GRID_SIZE - word.length) / 2), direction: "across", score: 0 });
+    } else {
+      for (var wi = 0; wi < word.length; wi++) {
+        for (var r = 0; r < GRID_SIZE; r++) {
+          for (var c = 0; c < GRID_SIZE; c++) {
+            if (grid[r][c] !== word[wi]) continue;
+            var dirs = ["across", "down"];
+            for (var di = 0; di < 2; di++) {
+              var direction = dirs[di];
+              var row = direction === "down" ? r - wi : r;
+              var col = direction === "across" ? c - wi : c;
+              var crossings = placementCrossings(grid, word, row, col, direction);
+              if (crossings > 0) {
+                var centerDist =
+                  Math.abs(row + (direction === "down" ? word.length / 2 : 0) - 7) +
+                  Math.abs(col + (direction === "across" ? word.length / 2 : 0) - 7);
+                candidates.push({ row: row, col: col, direction: direction, score: crossings * 10 - centerDist * 0.4 + rng() * 4 });
+              }
+            }
+          }
+        }
+      }
+    }
+    if (candidates.length === 0) continue;
+    candidates.sort(function (a, b) { return b.score - a.score; });
+    var top = candidates.slice(0, Math.min(5, candidates.length));
+    var pick = top[Math.floor(rng() * top.length)] || top[0];
+    var dr = pick.direction === "down" ? 1 : 0;
+    var dc = pick.direction === "across" ? 1 : 0;
+    for (i = 0; i < word.length; i++) grid[pick.row + dr * i][pick.col + dc * i] = word[i];
+    placed.push({ entry: entry, row: pick.row, col: pick.col, direction: pick.direction });
+    used[word] = true;
+    if (entry.themed) themedCount++; else everydayCount++;
+  }
+  return placed;
+}
+
+function numberEntries(drafts) {
+  var starts = {};
+  var startCells = drafts.map(function (d) { return { row: d.row, col: d.col }; })
+    .sort(function (a, b) { return a.row - b.row || a.col - b.col; });
+  var next = 1;
+  startCells.forEach(function (cell) {
+    var key = cell.row + "," + cell.col;
+    if (!starts[key]) starts[key] = next++;
+  });
+  return drafts.map(function (d) {
+    return {
+      number: starts[d.row + "," + d.col] || 0,
+      direction: d.direction, row: d.row, col: d.col,
+      answer: d.entry.answer, themed: d.entry.themed, clues: d.entry.clues
+    };
+  }).sort(function (a, b) {
+    return a.number - b.number || (a.direction === "across" ? -1 : 1);
+  });
+}
+
+function validatePuzzle(entries) {
+  var errors = [];
+  if (entries.length < 10 || entries.length > 16) errors.push("count");
+  var themedCount = entries.filter(function (e) { return e.themed; }).length;
+  if (Math.abs(themedCount - entries.length / 2) > 1.5) errors.push("themed");
+  if (entries.filter(function (e) { return e.answer.length >= 7; }).length < 2) errors.push("long");
+  var seen = {};
+  entries.forEach(function (e) {
+    if (!/^[A-Z]{3,15}$/.test(e.answer)) errors.push("bad");
+    if (seen[e.answer]) errors.push("dup");
+    seen[e.answer] = true;
+  });
+  var grid = [], i;
+  for (i = 0; i < GRID_SIZE; i++) grid.push(new Array(GRID_SIZE).fill(""));
+  var cellOwners = {};
+  entries.forEach(function (e, idx) {
+    var dr = e.direction === "down" ? 1 : 0;
+    var dc = e.direction === "across" ? 1 : 0;
+    for (var k = 0; k < e.answer.length; k++) {
+      var r = e.row + dr * k, c = e.col + dc * k;
+      if (r < 0 || c < 0 || r >= GRID_SIZE || c >= GRID_SIZE) { errors.push("out"); continue; }
+      if (grid[r][c] && grid[r][c] !== e.answer[k]) errors.push("conflict");
+      grid[r][c] = e.answer[k];
+      var key = r + "," + c;
+      (cellOwners[key] = cellOwners[key] || []).push(idx);
+    }
+  });
+  var runKeys = {};
+  ["across", "down"].forEach(function (direction) {
+    for (var a = 0; a < GRID_SIZE; a++) {
+      var runStart = -1;
+      for (var b = 0; b <= GRID_SIZE; b++) {
+        var filled = b < GRID_SIZE && (direction === "across" ? grid[a][b] : grid[b][a]) !== "";
+        if (filled && runStart < 0) runStart = b;
+        if (!filled && runStart >= 0) {
+          if (b - runStart >= 2) {
+            var row = direction === "across" ? a : runStart;
+            var col = direction === "across" ? runStart : a;
+            runKeys[direction + ":" + row + "," + col + ":" + (b - runStart)] = true;
+          }
+          runStart = -1;
+        }
+      }
+    }
+  });
+  var entryKeys = {};
+  entries.forEach(function (e) { entryKeys[e.direction + ":" + e.row + "," + e.col + ":" + e.answer.length] = true; });
+  Object.keys(runKeys).forEach(function (k) { if (!entryKeys[k]) errors.push("run"); });
+  Object.keys(entryKeys).forEach(function (k) { if (!runKeys[k]) errors.push("entry"); });
+  if (entries.length > 0) {
+    var adjacency = {};
+    Object.keys(cellOwners).forEach(function (key) {
+      cellOwners[key].forEach(function (a) {
+        cellOwners[key].forEach(function (b) {
+          if (a !== b) (adjacency[a] = adjacency[a] || {})[b] = true;
+        });
+      });
+    });
+    var visited = { 0: true }, queue = [0], count = 1;
+    while (queue.length) {
+      var cur = queue.pop();
+      Object.keys(adjacency[cur] || {}).forEach(function (n) {
+        if (!visited[n]) { visited[n] = true; count++; queue.push(Number(n)); }
+      });
+    }
+    if (count !== entries.length) errors.push("connected");
+  }
+  var expected = {}, counter = 1;
+  for (var r2 = 0; r2 < GRID_SIZE; r2++) {
+    for (var c2 = 0; c2 < GRID_SIZE; c2++) {
+      if (!grid[r2][c2]) continue;
+      var startsAcross = (c2 === 0 || !grid[r2][c2 - 1]) && c2 + 1 < GRID_SIZE && !!grid[r2][c2 + 1];
+      var startsDown = (r2 === 0 || !grid[r2 - 1][c2]) && r2 + 1 < GRID_SIZE && !!grid[r2 + 1][c2];
+      if (startsAcross || startsDown) expected[r2 + "," + c2] = counter++;
+    }
+  }
+  entries.forEach(function (e) {
+    if (expected[e.row + "," + e.col] !== e.number) errors.push("numbering");
+  });
+  return errors.length === 0;
+}
+
+function generatePuzzle(date, exclude) {
+  var rng = makeRng(hashSeed("crossword:" + date));
+  var best = null;
+  for (var attempt = 0; attempt < 600; attempt++) {
+    var quota = attempt < 250 ? 7 : 6;
+    var drafts = attemptGenerate(rng, exclude, quota, quota);
+    if (drafts.length < 10) continue;
+    var entries = numberEntries(drafts);
+    if (!validatePuzzle(entries)) continue;
+    if (entries.length >= 14) return entries;
+    if (!best || entries.length > best.length) best = entries;
+    if (attempt > 250 && entries.length >= 12) return entries;
+  }
+  if (best) return best;
+  throw new Error("Could not generate a valid crossword for " + date);
+}
+
+/* ---- dates (Asia/Shanghai calendar, same as the original) ---- */
+var EPOCH = "2026-12-01";       // puzzle No. 1
+var CHAIN_START = "2026-12-10"; // first archived issue; generation chain starts here
+function todayInShanghai() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
+}
+function addDays(date, days) {
+  var p = date.split("-").map(Number);
+  return new Date(Date.UTC(p[0], p[1] - 1, p[2] + days)).toISOString().slice(0, 10);
+}
+function daysBetween(from, to) {
+  function parse(s) { var p = s.split("-").map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+  return Math.round((parse(to) - parse(from)) / 86400000);
+}
+function puzzleNumber(date) { return Math.max(1, daysBetween(EPOCH, date) + 1); }
+function themeFor(date) {
+  return THEMES[Math.abs(daysBetween(EPOCH, date)) % THEMES.length] || THEMES[0];
+}
+var WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+function formatDate(date) {
+  var p = date.split("-").map(Number);
+  return p[0] + "年" + p[1] + "月" + p[2] + "日 " + WEEKDAYS[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+}
+
+/* ---- local storage ---- */
+function loadJSON(key, fallback) {
+  try {
+    var raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode etc. */ }
+}
+
+/* Puzzles for [archiveStart-1 .. today], generated as a chain (each day
+   excludes the previous day's answers), cached in localStorage. */
+var TODAY = todayInShanghai();
+var ARCHIVE_DAYS = 14;
+var archiveStart = addDays(TODAY, -(ARCHIVE_DAYS - 1));
+if (archiveStart < CHAIN_START) archiveStart = CHAIN_START;
+var PUZZLES = {}; // date -> entries
+(function buildPuzzles() {
+  var cache = loadJSON("xw-puzzles-v1", {});
+  // Keep every cached puzzle reachable so completion stats can count
+  // issues older than the visible archive window.
+  Object.keys(cache).forEach(function (d) {
+    if (d >= CHAIN_START && d <= TODAY && Array.isArray(cache[d])) PUZZLES[d] = cache[d];
+  });
+  var neededStart = addDays(archiveStart, -1);
+  if (neededStart < CHAIN_START) neededStart = CHAIN_START;
+  var start = CHAIN_START, exclude = {};
+  // Resume the chain from the latest cached day at or before neededStart.
+  var cachedDates = Object.keys(cache).filter(function (d) { return d >= CHAIN_START && d <= neededStart; }).sort();
+  if (cachedDates.length) {
+    var resume = cachedDates[cachedDates.length - 1];
+    PUZZLES[resume] = cache[resume];
+    if (resume === neededStart) {
+      start = addDays(resume, 1);
+    } else {
+      start = addDays(resume, 1);
+    }
+    exclude = {};
+    cache[resume].forEach(function (e) { exclude[e.answer] = true; });
+  }
+  for (var d = start; d <= TODAY; d = addDays(d, 1)) {
+    if (cache[d] && d >= neededStart) {
+      PUZZLES[d] = cache[d];
+    } else {
+      PUZZLES[d] = generatePuzzle(d, exclude);
+      cache[d] = PUZZLES[d];
+    }
+    exclude = {};
+    PUZZLES[d].forEach(function (e) { exclude[e.answer] = true; });
+  }
+  // Prune cache older than 60 days.
+  var cutoff = addDays(TODAY, -60);
+  Object.keys(cache).forEach(function (d) { if (d < cutoff) delete cache[d]; });
+  saveJSON("xw-puzzles-v1", cache);
+})();
+
+/* ---- game state ---- */
+var DIFFICULTIES = [
+  { value: "easy", label: "简单", hint: "中文提示" },
+  { value: "medium", label: "中等", hint: "英文提示" },
+  { value: "hard", label: "困难", hint: "绕弯提示" }
+];
+var KEY_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+
+var allProgress = loadJSON("xw-progress-v1", {}); // date -> {cells, revealed, wrong}
+var difficulty = loadJSON("xw-difficulty-v1", "medium");
+if (["easy", "medium", "hard"].indexOf(difficulty) < 0) difficulty = "medium";
+
+var selectedDate = TODAY;
+var cells = {}, revealed = [], wrong = [];
+var cursor = { row: 0, col: 0 };
+var direction = "across";
+var notice = "";
+var confirmAction = null;
+
+function entries() { return PUZZLES[selectedDate] || []; }
+function keyOf(row, col) { return row + "," + col; }
+function entryCells(entry) {
+  var dr = entry.direction === "down" ? 1 : 0;
+  var dc = entry.direction === "across" ? 1 : 0;
+  var out = [];
+  for (var i = 0; i < entry.answer.length; i++) out.push(keyOf(entry.row + dr * i, entry.col + dc * i));
+  return out;
+}
+function solutionMap(date) {
+  var map = {};
+  (PUZZLES[date] || []).forEach(function (entry) {
+    entryCells(entry).forEach(function (key, i) { map[key] = entry.answer[i]; });
+  });
+  return map;
+}
+var solution = {};
+var numbers = {};
+function refreshDerived() {
+  solution = solutionMap(selectedDate);
+  numbers = {};
+  entries().forEach(function (e) { numbers[keyOf(e.row, e.col)] = e.number; });
+}
+function entryAt(row, col, dir) {
+  var key = keyOf(row, col), found = null;
+  entries().forEach(function (e) {
+    if (e.direction === dir && entryCells(e).indexOf(key) >= 0) found = e;
+  });
+  return found;
+}
+function currentEntry() {
+  return entryAt(cursor.row, cursor.col, direction) ||
+    entryAt(cursor.row, cursor.col, direction === "across" ? "down" : "across");
+}
+function isSolved() {
+  var keys = Object.keys(solution);
+  return keys.length > 0 && keys.every(function (k) { return cells[k] === solution[k]; });
+}
+function filledCount() {
+  return Object.keys(cells).filter(function (k) { return solution[k]; }).length;
+}
+function persist() {
+  allProgress[selectedDate] = { cells: cells, revealed: revealed, wrong: wrong, done: isSolved() };
+  saveJSON("xw-progress-v1", allProgress);
+  updateBestRecord();
+}
+
+/* ---- best record shared with the game-corner homepage ----
+   game007_best_records_v1 holds one string per game; this game only
+   writes its own "crossword" field and preserves the others. */
+var BEST_RECORDS_KEY = "game007_best_records_v1";
+function isDateSolved(date) {
+  var sol = solutionMap(date);
+  var saved = allProgress[date];
+  var savedCells = (saved && saved.cells) || {};
+  var keys = Object.keys(sol);
+  return keys.length > 0 && keys.every(function (k) { return savedCells[k] === sol[k]; });
+}
+/* Backfill the done flag for progress saved before it existed, for every
+   issue whose puzzle is still known. Older issues keep their last flag,
+   so the completed count survives past the archive window. */
+function syncCompletionFlags() {
+  var changed = false;
+  Object.keys(allProgress).forEach(function (date) {
+    if (!PUZZLES[date] || !allProgress[date] || typeof allProgress[date] !== "object") return;
+    var done = isDateSolved(date);
+    if (!!allProgress[date].done !== done) { allProgress[date].done = done; changed = true; }
+  });
+  if (changed) saveJSON("xw-progress-v1", allProgress);
+}
+function bestRecordText() {
+  var count = Object.keys(allProgress).filter(function (date) {
+    return allProgress[date] && allProgress[date].done;
+  }).length;
+  var todayDone = !!(allProgress[TODAY] && allProgress[TODAY].done);
+  return "已完成 " + count + " 期 · 今日" + (todayDone ? "已完成" : "未完成");
+}
+function updateBestRecord() {
+  var records = loadJSON(BEST_RECORDS_KEY, {});
+  if (!records || typeof records !== "object" || Array.isArray(records)) records = {};
+  records.crossword = bestRecordText();
+  saveJSON(BEST_RECORDS_KEY, records);
+}
+function applyChange(nextCells, nextRevealed, nextWrong) {
+  cells = nextCells; revealed = nextRevealed; wrong = nextWrong;
+  persist();
+  render();
+}
+function openPuzzle(date) {
+  selectedDate = date;
+  refreshDerived();
+  var saved = allProgress[date] || { cells: {}, revealed: [], wrong: [] };
+  cells = {};
+  Object.keys(saved.cells || {}).forEach(function (k) { if (solution[k]) cells[k] = saved.cells[k]; });
+  revealed = (saved.revealed || []).filter(function (k) { return solution[k]; });
+  wrong = (saved.wrong || []).filter(function (k) { return solution[k] && cells[k]; });
+  notice = ""; confirmAction = null;
+  syncCompletionFlags();
+  updateBestRecord();
+  var first = null;
+  entries().forEach(function (e) { if (!first && e.direction === "across") first = e; });
+  if (!first) first = entries()[0];
+  if (first) {
+    direction = first.direction;
+    var list = entryCells(first);
+    var target = null;
+    for (var i = 0; i < list.length; i++) if (!cells[list[i]]) { target = list[i]; break; }
+    if (!target) target = keyOf(first.row, first.col);
+    var p = target.split(",").map(Number);
+    cursor = { row: p[0], col: p[1] };
+  }
+  render();
+}
+
+/* ---- actions ---- */
+function moveWithin(entry, fromKey, step) {
+  var list = entryCells(entry);
+  var target = list[list.indexOf(fromKey) + step];
+  if (!target) return false;
+  var p = target.split(",").map(Number);
+  cursor = { row: p[0], col: p[1] };
+  return true;
+}
+function typeLetter(letter) {
+  var key = keyOf(cursor.row, cursor.col);
+  if (!solution[key]) return;
+  var nextCells = Object.assign({}, cells); nextCells[key] = letter;
+  var entry = currentEntry();
+  notice = "";
+  applyChange(nextCells,
+    revealed.filter(function (k) { return k !== key; }),
+    wrong.filter(function (k) { return k !== key; }));
+  if (entry && moveWithin(entry, key, 1)) render();
+}
+function backspace() {
+  var key = keyOf(cursor.row, cursor.col);
+  if (cells[key]) {
+    var nextCells = Object.assign({}, cells); delete nextCells[key];
+    applyChange(nextCells,
+      revealed.filter(function (k) { return k !== key; }),
+      wrong.filter(function (k) { return k !== key; }));
+    return;
+  }
+  var entry = currentEntry();
+  if (!entry) return;
+  var list = entryCells(entry);
+  var prev = list[list.indexOf(key) - 1];
+  if (!prev) return;
+  var p = prev.split(",").map(Number);
+  cursor = { row: p[0], col: p[1] };
+  if (cells[prev]) {
+    var nc = Object.assign({}, cells); delete nc[prev];
+    applyChange(nc,
+      revealed.filter(function (k) { return k !== prev; }),
+      wrong.filter(function (k) { return k !== prev; }));
+  } else {
+    render();
+  }
+}
+function selectCell(row, col) {
+  if (!solution[keyOf(row, col)]) return;
+  if (cursor.row === row && cursor.col === col) {
+    var other = direction === "across" ? "down" : "across";
+    if (entryAt(row, col, other)) direction = other;
+    render();
+    return;
+  }
+  cursor = { row: row, col: col };
+  if (!entryAt(row, col, direction)) direction = direction === "across" ? "down" : "across";
+  render();
+}
+function selectEntry(entry) {
+  direction = entry.direction;
+  var list = entryCells(entry), target = null;
+  for (var i = 0; i < list.length; i++) if (!cells[list[i]]) { target = list[i]; break; }
+  if (!target) target = keyOf(entry.row, entry.col);
+  var p = target.split(",").map(Number);
+  cursor = { row: p[0], col: p[1] };
+  render();
+}
+function orderedEntries() {
+  return entries().filter(function (e) { return e.direction === "across"; })
+    .concat(entries().filter(function (e) { return e.direction === "down"; }));
+}
+function stepClue(step) {
+  var cur = currentEntry(), ordered = orderedEntries();
+  if (!cur || !ordered.length) return;
+  var idx = -1;
+  ordered.forEach(function (e, i) {
+    if (e.number === cur.number && e.direction === cur.direction) idx = i;
+  });
+  selectEntry(ordered[(idx + step + ordered.length) % ordered.length]);
+}
+function dirLabel(entry) { return entry.number + (entry.direction === "across" ? "横" : "纵"); }
+function checkScope(scope, label) {
+  var wrongInScope = scope.filter(function (k) { return cells[k] && cells[k] !== solution[k]; });
+  var unfilled = scope.filter(function (k) { return !cells[k]; }).length;
+  var nextWrong = wrong.filter(function (k) { return scope.indexOf(k) < 0; }).concat(wrongInScope);
+  if (wrongInScope.length > 0) notice = label + "：有 " + wrongInScope.length + " 格不对，已用红线标出。";
+  else if (unfilled > 0) notice = label + "：已填的都对，还空着 " + unfilled + " 格。";
+  else notice = label + "：全对！";
+  applyChange(cells, revealed, nextWrong);
+}
+function revealScope(scope, label) {
+  var nextCells = Object.assign({}, cells);
+  scope.forEach(function (key) { if (solution[key]) nextCells[key] = solution[key]; });
+  var nextRevealed = revealed.slice();
+  scope.forEach(function (key) { if (nextRevealed.indexOf(key) < 0) nextRevealed.push(key); });
+  notice = label + "已揭示（红字）。";
+  applyChange(nextCells, nextRevealed, wrong.filter(function (k) { return scope.indexOf(k) < 0; }));
+}
+
+/* ---- rendering ---- */
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function render() {
+  var isToday = selectedDate === TODAY;
+  var theme = themeFor(selectedDate);
+  el("date-line").textContent = formatDate(selectedDate);
+  el("issue-line").textContent = "第 " + puzzleNumber(selectedDate) + " 期" + (isToday ? "" : "（往期）");
+  el("theme-title").textContent = theme.title;
+  el("theme-subtitle").textContent = theme.subtitle;
+  el("record-line").innerHTML = "我的战绩 · <strong>" + esc(bestRecordText()) + "</strong>";
+  el("today-btn").hidden = isToday;
+
+  el("diff-group").innerHTML = DIFFICULTIES.map(function (d) {
+    return '<button type="button" class="diff-btn' + (difficulty === d.value ? " on" : "") +
+      '" data-diff="' + d.value + '" aria-pressed="' + (difficulty === d.value) +
+      '" aria-label="' + d.label + '难度，' + d.hint + '">' + d.label + "</button>";
+  }).join("") + '<span class="diff-hint">' +
+    DIFFICULTIES.filter(function (d) { return d.value === difficulty; })[0].hint + "</span>";
+
+  var total = Object.keys(solution).length;
+  var filled = filledCount();
+  var solved = isSolved();
+  var pct = total ? Math.round(filled / total * 100) : 0;
+  el("progress-fill").style.width = pct + "%";
+  el("progress-track").setAttribute("aria-valuenow", pct);
+  el("progress-text").textContent = "已填 " + filled + "/" + total + (solved ? " · 已完成" : "");
+
+  var cur = currentEntry();
+  var wordCells = {};
+  if (cur) entryCells(cur).forEach(function (k) { wordCells[k] = true; });
+
+  var boardHtml = "";
+  for (var i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+    var row = Math.floor(i / GRID_SIZE), col = i % GRID_SIZE;
+    var key = keyOf(row, col);
+    if (!solution[key]) { boardHtml += '<div class="cell black" aria-hidden="true"></div>'; continue; }
+    var isCursor = cursor.row === row && cursor.col === col;
+    var cls = "cell" + (isCursor ? " cursor" : wordCells[key] ? " in-word" : "") +
+      (revealed.indexOf(key) >= 0 ? " revealed" : "");
+    var letter = cells[key] || "";
+    boardHtml += '<button type="button" role="gridcell" class="' + cls + '" data-cell="' + key + '"' +
+      ' aria-label="第' + (row + 1) + "行第" + (col + 1) + "列" + (letter ? "，已填 " + letter : "") +
+      (numbers[key] ? "，编号 " + numbers[key] : "") + '"' +
+      (isCursor ? ' aria-current="true"' : "") + ">" +
+      (numbers[key] ? '<span class="num">' + numbers[key] + "</span>" : "") +
+      (letter ? '<span' + (wrong.indexOf(key) >= 0 ? ' class="wrong"' : "") + ">" + letter + "</span>" : "") +
+      "</button>";
+  }
+  el("board").innerHTML = boardHtml;
+  el("stamp").hidden = !solved;
+
+  if (confirmAction) {
+    el("tools").innerHTML =
+      '<span class="confirm-text">' +
+      (confirmAction === "revealPuzzle" ? "确定要揭示全盘答案吗？" : "确定要清除全部填写吗？") +
+      '</span><button type="button" class="tool-btn danger" data-tool="confirm">确定</button>' +
+      '<button type="button" class="tool-btn" data-tool="cancel">取消</button>';
+  } else {
+    el("tools").innerHTML =
+      '<button type="button" class="tool-btn" data-tool="check-word"' + (cur ? "" : " disabled") + ">检查单词</button>" +
+      '<button type="button" class="tool-btn" data-tool="check-all">检查全盘</button>' +
+      '<button type="button" class="tool-btn" data-tool="reveal-letter">揭示字母</button>' +
+      '<button type="button" class="tool-btn" data-tool="reveal-word"' + (cur ? "" : " disabled") + ">揭示单词</button>" +
+      '<button type="button" class="tool-btn" data-tool="reveal-all">揭示全盘</button>' +
+      '<button type="button" class="tool-btn" data-tool="clear">清除</button>';
+  }
+  el("notice").textContent = solved ? "本期已完成，漂亮！明日 7:00 新题见。" : notice;
+
+  el("clue-now").innerHTML = cur
+    ? '<span class="tag">' + dirLabel(cur) + "</span>" + esc(cur.clues[difficulty]) +
+      '<span class="len">(' + cur.answer.length + ")</span>"
+    : "点一格开始填写";
+
+  el("keyboard").innerHTML = KEY_ROWS.map(function (rowLetters, rowIdx) {
+    var html = '<div class="key-row">';
+    if (rowIdx === 2) {
+      html += '<button type="button" class="key wide" data-key="dir" aria-label="切换方向，当前' +
+        (direction === "across" ? "横向" : "纵向") + '">' +
+        (direction === "across" ? "横向 →" : "纵向 ↓") + "</button>";
+    }
+    rowLetters.split("").forEach(function (letter) {
+      html += '<button type="button" class="key" data-key="' + letter +
+        '" aria-label="输入字母 ' + letter + '">' + letter + "</button>";
+    });
+    if (rowIdx === 2) {
+      html += '<button type="button" class="key wide" data-key="back" aria-label="退格">⌫</button>';
+    }
+    return html + "</div>";
+  }).join("");
+
+  ["across", "down"].forEach(function (dir) {
+    el("clues-" + dir).innerHTML = entries()
+      .filter(function (e) { return e.direction === dir; })
+      .map(function (entry) {
+        var isCurrent = cur && cur.number === entry.number && cur.direction === entry.direction;
+        var isFilled = entryCells(entry).every(function (k) { return cells[k]; });
+        return '<li><button type="button" class="clue-item' + (isCurrent ? " current" : "") +
+          (isFilled && !isCurrent ? " filled" : "") + '" data-clue="' + entry.direction + ":" + entry.number +
+          '" aria-label="' + dirLabel(entry) + "提示：" + esc(entry.clues[difficulty]) + '"' +
+          (isCurrent ? ' aria-current="true"' : "") + '><span class="n">' + entry.number + "</span><span>" +
+          esc(entry.clues[difficulty]) + '<span class="len">(' + entry.answer.length + ")</span></span></button></li>";
+      }).join("");
+  });
+
+  var archiveDates = [];
+  for (var d = TODAY; d >= archiveStart; d = addDays(d, -1)) archiveDates.push(d);
+  el("archive-list").innerHTML = archiveDates.map(function (date) {
+    var sol = solutionMap(date);
+    var saved = date === selectedDate ? { cells: cells } : (allProgress[date] || { cells: {} });
+    var totalCells = Object.keys(sol).length;
+    var filledCells = Object.keys(saved.cells || {}).filter(function (k) { return sol[k]; }).length;
+    var done = totalCells > 0 && Object.keys(sol).every(function (k) { return (saved.cells || {})[k] === sol[k]; });
+    var stat = done ? '<span class="stat done">✓ 已完成</span>'
+      : filledCells > 0 ? '<span class="stat">' + filledCells + "/" + totalCells + "</span>"
+      : '<span class="stat none">未开始</span>';
+    return '<li><button type="button" class="archive-item' + (date === selectedDate ? " current" : "") +
+      '" data-archive="' + date + '" aria-label="打开第' + puzzleNumber(date) + "期，" + esc(themeFor(date).title) +
+      (done ? "，已完成" : "") + '"' + (date === selectedDate ? ' aria-current="true"' : "") +
+      '><span><span class="issue">第 ' + puzzleNumber(date) + ' 期</span><span class="theme">' +
+      esc(themeFor(date).title) + "</span>" +
+      (date === TODAY ? '<span class="badge">今日</span>' : "") +
+      '<span class="date">' + formatDate(date) + "</span></span>" + stat + "</button></li>";
+  }).join("");
+
+  var yesterdayDate = addDays(selectedDate, -1);
+  var yesterdayEntries = PUZZLES[yesterdayDate];
+  if (yesterdayEntries && yesterdayDate >= CHAIN_START) {
+    el("yesterday").innerHTML = solved
+      ? '<div class="answers"><strong>昨日答案（第 ' + puzzleNumber(yesterdayDate) + " 期）：</strong>" +
+        yesterdayEntries.map(function (a) { return dirLabel(a) + " " + a.answer; }).join(" · ") + "</div>"
+      : '<p class="locked">完成本期后，昨日答案将在此倒印。</p>';
+  } else {
+    el("yesterday").innerHTML = "";
+  }
+}
+
+/* ---- events ---- */
+document.addEventListener("click", function (event) {
+  var t = event.target.closest("[data-cell],[data-key],[data-tool],[data-diff],[data-clue],[data-archive],#today-btn,#clue-prev,#clue-next");
+  if (!t) return;
+  if (t.id === "today-btn") { openPuzzle(TODAY); return; }
+  if (t.id === "clue-prev") { stepClue(-1); return; }
+  if (t.id === "clue-next") { stepClue(1); return; }
+  if (t.dataset.diff) {
+    difficulty = t.dataset.diff;
+    saveJSON("xw-difficulty-v1", difficulty);
+    render();
+    return;
+  }
+  if (t.dataset.cell) {
+    var p = t.dataset.cell.split(",").map(Number);
+    selectCell(p[0], p[1]);
+    return;
+  }
+  if (t.dataset.key) {
+    var k = t.dataset.key;
+    if (k === "back") backspace();
+    else if (k === "dir") {
+      var other = direction === "across" ? "down" : "across";
+      if (entryAt(cursor.row, cursor.col, other)) { direction = other; render(); }
+    } else typeLetter(k);
+    return;
+  }
+  if (t.dataset.clue) {
+    var parts = t.dataset.clue.split(":");
+    var found = null;
+    entries().forEach(function (e) {
+      if (e.direction === parts[0] && e.number === Number(parts[1])) found = e;
+    });
+    if (found) selectEntry(found);
+    return;
+  }
+  if (t.dataset.archive) { openPuzzle(t.dataset.archive); window.scrollTo({ top: 0 }); return; }
+  if (t.dataset.tool) {
+    var cur = currentEntry();
+    switch (t.dataset.tool) {
+      case "check-word": if (cur) checkScope(entryCells(cur), dirLabel(cur)); break;
+      case "check-all": checkScope(Object.keys(solution), "全盘"); break;
+      case "reveal-letter": revealScope([keyOf(cursor.row, cursor.col)], "这一格"); break;
+      case "reveal-word": if (cur) revealScope(entryCells(cur), dirLabel(cur)); break;
+      case "reveal-all": confirmAction = "revealPuzzle"; render(); break;
+      case "clear": confirmAction = "clear"; render(); break;
+      case "confirm":
+        if (confirmAction === "revealPuzzle") revealScope(Object.keys(solution), "全盘");
+        else { notice = "棋盘已清除，可以重新开始。"; applyChange({}, [], []); }
+        confirmAction = null;
+        render();
+        break;
+      case "cancel": confirmAction = null; render(); break;
+    }
+  }
+});
+
+document.addEventListener("keydown", function (event) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (/^[a-zA-Z]$/.test(event.key)) {
+    typeLetter(event.key.toUpperCase());
+  } else if (event.key === "Backspace") {
+    event.preventDefault(); backspace();
+  } else if (event.key === " ") {
+    event.preventDefault();
+    var other = direction === "across" ? "down" : "across";
+    if (entryAt(cursor.row, cursor.col, other)) { direction = other; render(); }
+  } else if (event.key === "Tab" || event.key === "Enter") {
+    event.preventDefault(); stepClue(event.shiftKey ? -1 : 1);
+  } else if (event.key.indexOf("Arrow") === 0) {
+    event.preventDefault();
+    var dr = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    var dc = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    var r = cursor.row + dr, c = cursor.col + dc;
+    while (r >= 0 && c >= 0 && r < GRID_SIZE && c < GRID_SIZE && !solution[keyOf(r, c)]) { r += dr; c += dc; }
+    if (r >= 0 && c >= 0 && r < GRID_SIZE && c < GRID_SIZE) {
+      cursor = { row: r, col: c };
+      var wanted = dr !== 0 ? "down" : "across";
+      if (entryAt(r, c, wanted)) direction = wanted;
+      render();
+    }
+  }
+});
+
+openPuzzle(TODAY);
+</script>
+</body>
+</html>

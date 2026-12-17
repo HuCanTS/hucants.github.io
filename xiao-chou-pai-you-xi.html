@@ -1,0 +1,2587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>小丑牌游戏</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#0b2420}
+  body{
+    font-family:"Noto Sans SC",system-ui,sans-serif;color:#f4f1e6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overscroll-behavior:none;
+  }
+  button{font-family:inherit;min-height:2.75rem;cursor:pointer;border:none}
+  #phone{
+    max-width:430px;margin:0 auto;height:100dvh;max-height:100dvh;
+    display:flex;flex-direction:column;position:relative;overflow:hidden;
+    background:
+      radial-gradient(120% 70% at 50% 0%,rgba(64,180,150,.35),transparent 60%),
+      repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.025) 0deg 6deg,transparent 6deg 12deg),
+      radial-gradient(140% 100% at 50% 42%,#1e6b57 0%,#14473c 55%,#0c2f29 100%);
+    box-shadow:0 0 60px rgba(0,0,0,.6);
+  }
+  @media(min-width:500px){#phone{border-left:3px solid #07211c;border-right:3px solid #07211c}}
+  .disp{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;letter-spacing:.04em}
+  /* ---------- 返回游戏角落 ---------- */
+  #back-home{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));left:10px;z-index:80;
+    display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:12px;
+    background:rgba(6,32,28,.85);border:2px solid rgba(255,255,255,.22);color:#fff;
+    text-decoration:none;font-size:14px;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  #back-home:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  #back-home:focus-visible{outline:3px solid #ffe45e;outline-offset:2px}
+  /* ---------- HUD ---------- */
+  #hud{padding:calc(52px + env(safe-area-inset-top,0px)) 10px 4px;flex:none}
+  .hud-row{display:flex;align-items:center;gap:6px}
+  .pill{background:rgba(6,32,28,.72);border:2px solid rgba(255,255,255,.14);border-radius:12px;
+    padding:4px 10px;font-weight:900;font-size:15px;line-height:1.25;white-space:nowrap}
+  .pill small{display:block;font-size:10px;font-weight:700;color:#9fd8c6;letter-spacing:.12em}
+  .pill.money{color:#ffd166}
+  .pill.blindname{flex:1;text-align:center;color:#fff}
+  .pill.blindname.boss{color:#ff8f87;border-color:rgba(255,120,110,.55)}
+  .iconbtn{width:44px;height:44px;flex:none;border-radius:12px;background:rgba(6,32,28,.72);
+    border:2px solid rgba(255,255,255,.14);color:#fff;font-size:19px;display:grid;place-items:center}
+  #scorebar-wrap{margin-top:6px;background:rgba(6,32,28,.72);border:2px solid rgba(255,255,255,.14);
+    border-radius:14px;padding:6px 12px 9px}
+  #score-line{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+  #score-now{font-size:26px;color:#7ee2ff;font-variant-numeric:tabular-nums}
+  #score-target{font-size:15px;color:#ffd9d4}
+  #score-target b{color:#ff8f87;font-size:19px}
+  #bar{height:12px;border-radius:7px;background:rgba(0,0,0,.45);overflow:hidden;margin-top:3px;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+  #bar-fill{height:100%;width:0%;border-radius:7px;
+    background:linear-gradient(90deg,#0aa5e8,#37e0c8);transition:width .7s cubic-bezier(.2,.9,.25,1)}
+  #bar-fill.full{background:linear-gradient(90deg,#ffb703,#ffe45e)}
+  /* ---------- jokers / consumables ---------- */
+  #toprow{display:flex;gap:6px;padding:6px 10px 0;flex:none;align-items:stretch}
+  #jokers{display:flex;gap:5px;flex:1;min-height:86px}
+  #consumables{display:flex;gap:5px}
+  .slot{border:2px dashed rgba(255,255,255,.22);border-radius:10px;background:rgba(0,0,0,.18);
+    display:grid;place-items:center;color:rgba(255,255,255,.35);font-size:11px;font-weight:700;text-align:center}
+  .joker{flex:1;max-width:66px;border-radius:10px;padding:4px 2px 3px;text-align:center;color:#fff;
+    border:2px solid rgba(0,0,0,.35);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.25);
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;position:relative;
+    transition:transform .15s}
+  .joker:active{transform:scale(.95)}
+  .joker .jicon{font-size:26px;line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .joker .jname{font-size:11px;font-weight:900;line-height:1.15}
+  .joker .jval{font-size:10px;font-weight:700;background:rgba(0,0,0,.35);border-radius:6px;padding:0 5px;margin-top:2px}
+  .joker .edition{position:absolute;top:-7px;right:-4px;font-size:9px;font-weight:900;padding:1px 5px;
+    border-radius:7px;color:#221a00;background:linear-gradient(90deg,#ffe45e,#ffb703);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .joker.trigger{animation:pop .38s ease}
+  @keyframes pop{40%{transform:translateY(-9px) scale(1.1) rotate(-2deg)}}
+  .cons{width:46px;border-radius:10px;padding:4px 1px 3px;text-align:center;color:#fff;position:relative;
+    border:2px solid rgba(0,0,0,.35);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.25);
+    display:flex;flex-direction:column;align-items:center}
+  .cons:active{transform:scale(.95)}
+  .cons .cicon{font-size:21px;line-height:1.2}
+  .cons .cname{font-size:10px;font-weight:900;line-height:1.15}
+  .rowlabel{font-size:10px;color:#9fd8c6;font-weight:700;letter-spacing:.15em;padding:3px 12px 0}
+  /* ---------- stage ---------- */
+  #stage{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:4px 10px;min-height:0}
+  #preview{text-align:center;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  #preview .handname{font-size:24px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  #preview .handname .lv{font-size:13px;color:#ffd166;background:rgba(0,0,0,.4);border-radius:8px;padding:1px 7px;vertical-align:3px}
+  .chipmult{display:flex;align-items:center;gap:7px;font-weight:900;font-size:21px}
+  .cm{border-radius:11px;padding:1px 14px;min-width:74px;text-align:center;color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+  .cm.chips{background:linear-gradient(180deg,#1cb5f5,#0477c9)}
+  .cm.mult{background:linear-gradient(180deg,#ff7a6e,#e0342b)}
+  .cm.bump{animation:bump .3s ease}
+  @keyframes bump{40%{transform:scale(1.18)}}
+  #played{display:flex;justify-content:center;gap:5px;min-height:96px;align-items:center}
+  #stage-msg{font-size:14px;color:#cdeee2;font-weight:700;text-align:center;min-height:20px;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+  .float{position:absolute;font-weight:900;font-size:19px;pointer-events:none;z-index:30;
+    text-shadow:0 2px 0 rgba(0,0,0,.55);animation:floatup 1s ease forwards;white-space:nowrap}
+  @keyframes floatup{to{transform:translateY(-56px);opacity:0}}
+  /* ---------- playing cards ---------- */
+  .card{width:var(--cw,62px);aspect-ratio:5/7;background:linear-gradient(160deg,#fffdf4,#f2ecd9);
+    border-radius:9px;border:2px solid #c9c2ab;position:relative;flex:none;color:#223;
+    box-shadow:0 5px 10px rgba(0,0,0,.4);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .card.red{color:#d92b2b}
+  .card .corner{position:absolute;top:3px;left:5px;font-weight:900;font-size:16px;line-height:1;text-align:center}
+  .card .corner small{display:block;font-size:13px}
+  .card .corner.br{top:auto;left:auto;bottom:3px;right:5px;transform:rotate(180deg)}
+  .card .center{position:absolute;inset:0;display:grid;place-items:center;font-size:32px}
+  .card .center.face{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:36px}
+  .card .enh{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;
+    background:#333;color:#ffe45e;border-radius:5px;padding:0 4px;white-space:nowrap}
+  .card.enh-bonus{background:linear-gradient(160deg,#d8ecff,#a9d2f5)}
+  .card.enh-mult{background:linear-gradient(160deg,#ffd9d4,#ffb3a7)}
+  .card.enh-wild{background:linear-gradient(150deg,#ffd6e8,#c8f2d8 55%,#c3e2ff)}
+  .card.enh-glass{background:linear-gradient(160deg,rgba(230,250,255,.92),rgba(170,220,240,.85))}
+  .card.enh-steel{background:linear-gradient(160deg,#e8edf2,#aeb9c6)}
+  .card.enh-gold{background:linear-gradient(160deg,#fff0b8,#f5cf5e)}
+  .card.enh-lucky{background:linear-gradient(160deg,#ffe3f1,#ffc2dd)}
+  .card.enh-stone{background:linear-gradient(160deg,#9a9a94,#6e6e68);color:#f0ead8}
+  .card.debuffed{filter:grayscale(.9) brightness(.72)}
+  .card.debuffed::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;
+    font-size:40px;font-weight:900;color:rgba(220,40,40,.75)}
+  .card.scoring{animation:scorepop .4s ease;box-shadow:0 0 0 3px #ffe45e,0 10px 18px rgba(0,0,0,.5)}
+  @keyframes scorepop{40%{transform:translateY(-16px) scale(1.12) rotate(-2deg)}}
+  .card.dim{opacity:.55;filter:saturate(.5)}
+  /* ---------- hand & actions ---------- */
+  #handwrap{flex:none;padding:0 8px}
+  #hand{display:flex;justify-content:center;padding-top:20px;min-height:calc(var(--cw,62px)*1.4 + 22px)}
+  #hand .card{transition:transform .16s ease;cursor:pointer}
+  #hand .card.sel{transform:translateY(-18px);box-shadow:0 0 0 3px #37e0c8,0 12px 16px rgba(0,0,0,.5)}
+  #hand .deal{animation:deal .35s ease backwards}
+  @keyframes deal{from{transform:translateY(46px) rotate(4deg);opacity:0}}
+  #meta-row{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 0;font-size:13px;font-weight:700;color:#cdeee2}
+  #meta-row button{background:rgba(6,32,28,.72);border:2px solid rgba(255,255,255,.16);color:#fff;
+    border-radius:10px;padding:4px 12px;font-weight:900;font-size:13px;min-height:38px}
+  #actions{display:flex;gap:9px;padding:8px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));flex:none}
+  .bigbtn{flex:1;border-radius:16px;font-size:21px;font-weight:900;color:#fff;padding:14px 6px;
+    box-shadow:0 6px 0 rgba(0,0,0,.4);transition:transform .08s,filter .15s}
+  .bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .bigbtn:disabled{filter:grayscale(.85) brightness(.6);pointer-events:none}
+  .bigbtn small{display:block;font-size:12px;font-weight:700;opacity:.9}
+  #btn-play{background:linear-gradient(180deg,#1cb5f5,#0477c9)}
+  #btn-discard{background:linear-gradient(180deg,#ff7a6e,#d92b2b)}
+  .bigbtn.green{background:linear-gradient(180deg,#2fd67c,#129a4e)}
+  .bigbtn.gold{background:linear-gradient(180deg,#ffb703,#e07b00);color:#3a2400}
+  .bigbtn.ghost{background:rgba(6,32,28,.8);border:2px solid rgba(255,255,255,.25);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  /* ---------- screens / overlays ---------- */
+  .screen{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;overflow-y:auto;
+    padding:calc(54px + env(safe-area-inset-top,0px)) 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:radial-gradient(130% 80% at 50% 0%,rgba(64,180,150,.4),transparent 60%),
+      radial-gradient(150% 110% at 50% 45%,#1e6b57,#0c2f29 80%)}
+  .screen.on{display:flex}
+  .screen>.bigbtn{flex:none}
+  .screen h2{margin:4px 0 12px;font-size:30px;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .screen .sub{text-align:center;color:#cdeee2;font-weight:700;margin:-6px 0 14px;font-size:14px}
+  /* title */
+  #scr-title{align-items:center;justify-content:safe center;text-align:center}
+  .logo-fan{display:flex;justify-content:center;margin-bottom:6px}
+  .logo-fan .card{width:74px;margin-left:-16px}
+  .logo-fan .card:first-child{margin-left:0;transform:rotate(-13deg) translateY(8px)}
+  .logo-fan .card:nth-child(2){transform:rotate(-4deg)}
+  .logo-fan .card:nth-child(3){transform:rotate(5deg)}
+  .logo-fan .card:nth-child(4){transform:rotate(14deg) translateY(8px)}
+  .logo{font-size:74px;line-height:1.05;color:#ffe45e;text-shadow:0 5px 0 #b3541e,0 9px 22px rgba(0,0,0,.55);margin:8px 0 2px}
+  .logo-sub{font-size:16px;font-weight:900;letter-spacing:.5em;color:#cdeee2;margin-bottom:18px}
+  .title-btns{width:100%;max-width:320px;display:flex;flex-direction:column;gap:11px}
+  #title-records{width:100%;max-width:340px;margin-top:16px;background:rgba(6,32,28,.72);
+    border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 8px 8px}
+  #title-records .rec-title{font-size:12px;font-weight:900;letter-spacing:.25em;color:#9fd8c6;margin-bottom:7px}
+  #title-records .rec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #title-records .rec .v{font-size:17px;font-weight:900;color:#7ee2ff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.2}
+  #title-records .rec .k{font-size:11px;color:#cdeee2;font-weight:700;margin-top:2px}
+  /* blind select */
+  .blind-card{background:rgba(6,32,28,.78);border:3px solid rgba(255,255,255,.16);border-radius:18px;
+    padding:13px 15px;margin-bottom:12px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+  .blind-card.current{border-color:#ffe45e}
+  .blind-card.done{opacity:.5}
+  .blind-card .bhead{display:flex;justify-content:space-between;align-items:center}
+  .blind-card .bname{font-size:23px;font-weight:900}
+  .blind-card .bname.boss{color:#ff8f87}
+  .blind-card .btarget{font-size:15px;font-weight:700;color:#cdeee2;margin:3px 0}
+  .blind-card .btarget b{color:#7ee2ff;font-size:20px}
+  .blind-card .bdesc{font-size:13px;color:#ffd9d4;font-weight:700;min-height:18px}
+  .blind-card .brow{display:flex;gap:9px;margin-top:9px}
+  .blind-card .brow .bigbtn{font-size:18px;padding:11px 6px}
+  .tagchip{display:inline-block;background:#7b2d8b;border:2px solid rgba(255,255,255,.3);color:#fff;
+    border-radius:9px;padding:1px 9px;font-size:12px;font-weight:900}
+  /* shop */
+  .shop-grid{display:flex;flex-direction:column;gap:11px}
+  .shop-item{display:flex;gap:12px;background:rgba(6,32,28,.78);border:3px solid rgba(255,255,255,.15);
+    border-radius:18px;padding:11px;align-items:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+  .shop-item .thumb{width:64px;height:88px;flex:none;border-radius:11px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:#fff;position:relative;
+    border:2px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+  .shop-item .thumb .ticon{font-size:34px;line-height:1.15}
+  .shop-item .thumb .tname{font-size:12px;font-weight:900;padding:0 3px;text-align:center;line-height:1.15}
+  .shop-item .info{flex:1;min-width:0}
+  .shop-item .iname{font-size:18px;font-weight:900}
+  .shop-item .idesc{font-size:13px;color:#d8f3e8;line-height:1.45;margin-top:2px}
+  .rarity{font-size:11px;font-weight:900;border-radius:7px;padding:1px 8px;color:#fff;vertical-align:3px;margin-left:6px}
+  .r-common{background:#3d7ea6}.r-uncommon{background:#2e9e5b}.r-rare{background:#d92b2b}
+  .r-planet{background:#2456a6}.r-tarot{background:#7b2d8b}.r-voucher{background:#b3541e}
+  .buybtn{flex:none;width:82px;border-radius:14px;font-size:19px;font-weight:900;padding:13px 4px;
+    background:linear-gradient(180deg,#ffb703,#e07b00);color:#3a2400;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+  .buybtn:active{transform:translateY(3px)}
+  .buybtn:disabled{filter:grayscale(.9) brightness(.65);pointer-events:none}
+  .buybtn.sold{background:#555;color:#bbb}
+  .shop-foot{display:flex;gap:9px;margin-top:14px}
+  .shop-detail-btn{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;
+    background:transparent;color:inherit;padding:0;border-radius:12px}
+  .shop-detail-btn:hover .iname{text-decoration:underline}
+  .shop-detail-btn .hint{display:block;font-size:12px;font-weight:900;color:#7ee2ff;margin-top:4px}
+  #btn-shop-codex{width:100%;margin-bottom:12px;font-size:18px;padding:12px 8px}
+  /* payout / end */
+  .payline{display:flex;justify-content:space-between;font-size:17px;font-weight:700;padding:9px 4px;
+    border-bottom:2px dashed rgba(255,255,255,.18)}
+  .payline b{color:#ffd166}
+  .payline.total{font-size:21px;font-weight:900;border-bottom:none}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .stat{background:rgba(6,32,28,.78);border:2px solid rgba(255,255,255,.15);border-radius:15px;padding:12px;text-align:center}
+  .stat .v{font-size:27px;font-weight:900;color:#7ee2ff}
+  .stat .k{font-size:12px;color:#9fd8c6;font-weight:700;letter-spacing:.1em}
+  /* modal & toast */
+  #modal{position:absolute;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,18,15,.72);padding:18px}
+  #modal.on{display:grid}
+  .modal-card{background:#123f36;border:3px solid rgba(255,255,255,.2);border-radius:20px;padding:18px;
+    width:100%;max-width:360px;max-height:86dvh;overflow-y:auto;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  .modal-card h3{margin:0 0 8px;font-size:23px}
+  .modal-card p{font-size:14px;line-height:1.65;color:#e6f5ee;margin:6px 0}
+  .modal-btns{display:flex;gap:9px;margin-top:15px}
+  .modal-btns .bigbtn{font-size:17px;padding:12px 6px}
+  table.hands{width:100%;border-collapse:collapse;font-size:14px}
+  table.hands td,table.hands th{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}
+  table.hands td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%) translateY(-8px);z-index:70;
+    background:rgba(4,26,22,.94);border:2px solid #ffe45e;color:#fff;font-weight:900;font-size:16px;
+    border-radius:14px;padding:11px 18px;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
+  #toast.on{opacity:1;transform:translateX(-50%)}
+
+  /* ---------- 牌组 / 挑战 / 图鉴 ---------- */
+  .pick-grid{display:flex;flex-direction:column;gap:11px}
+  .pick-card{display:flex;gap:13px;align-items:center;text-align:left;width:100%;
+    background:rgba(6,32,28,.78);border:3px solid rgba(255,255,255,.15);border-radius:18px;
+    padding:13px 14px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3);transition:transform .1s,border-color .15s}
+  .pick-card:hover{border-color:#ffe45e}
+  .pick-card:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .pick-thumb{width:58px;height:80px;flex:none;border-radius:10px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;color:#fff;position:relative;
+    border:2px solid rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 5px 10px rgba(0,0,0,.4)}
+  .pick-thumb .pt-icon{font-size:27px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .pick-thumb .pt-suit{font-size:15px;font-weight:900;opacity:.92}
+  .pick-info{flex:1;min-width:0}
+  .pick-name{font-size:20px;font-weight:900}
+  .pick-desc{font-size:13.5px;color:#d8f3e8;line-height:1.5;margin-top:2px}
+  .pick-meta{font-size:12px;font-weight:900;color:#ffd166;margin-top:5px}
+  .cleared-badge{display:inline-block;background:linear-gradient(90deg,#ffb703,#ffe45e);color:#3a2400;
+    border-radius:8px;padding:1px 9px;font-size:12px;font-weight:900;margin-left:7px;vertical-align:3px}
+  .goal-badge{display:inline-block;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.3);
+    border-radius:8px;padding:0 8px;font-size:12px;font-weight:900;margin-left:7px;vertical-align:3px;color:#cdeee2}
+  .codex-tabs{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:11px}
+  .codex-tab{border-radius:12px;padding:9px 15px;font-size:15px;font-weight:900;color:#cdeee2;
+    background:rgba(6,32,28,.78);border:2px solid rgba(255,255,255,.18);min-height:44px}
+  .codex-tab.on{background:linear-gradient(180deg,#ffb703,#e07b00);color:#3a2400;border-color:#ffe45e}
+  #codex-search{width:100%;border-radius:13px;border:2px solid rgba(255,255,255,.22);
+    background:rgba(6,32,28,.85);color:#fff;font-size:16px;font-weight:700;padding:11px 14px;margin-bottom:12px;outline:none}
+  #codex-search:focus{border-color:#37e0c8}
+  #codex-search::placeholder{color:#8fc7b4}
+  .codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px}
+  .codex-card{border-radius:15px;padding:12px 11px 11px;text-align:center;color:#fff;position:relative;
+    border:2px solid rgba(0,0,0,.35);box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.22);
+    display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .12s}
+  .codex-card:hover{transform:translateY(-3px)}
+  .codex-card .cx-icon{font-size:40px;line-height:1.2;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .codex-card .cx-name{font-size:18px;font-weight:900}
+  .codex-card .cx-type{font-size:11px;font-weight:900;border-radius:7px;padding:1px 8px;background:rgba(0,0,0,.4)}
+  .codex-card .cx-desc{font-size:12.5px;line-height:1.5;color:#f2fbf6}
+  .codex-empty{text-align:center;color:#cdeee2;font-weight:700;padding:34px 0;font-size:15px}
+  #hud-mode{font-size:11.5px;font-weight:900;color:#9fd8c6;margin-top:4px;letter-spacing:.03em}
+  #hud-mode:empty{display:none}
+  /* ---------- 消耗牌专属特效 ---------- */
+  #fx{position:absolute;inset:0;z-index:65;pointer-events:none;overflow:hidden;display:none}
+  #fx.on{display:block}
+  #fx .fx-dim{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 46%,transparent 30%,rgba(2,14,11,.62) 100%);
+    animation:fxdim .95s ease forwards}
+  @keyframes fxdim{0%{opacity:0}18%{opacity:1}78%{opacity:1}100%{opacity:0}}
+  #fx .fx-card{position:absolute;left:50%;top:44%;width:118px;height:165px;margin:-82px 0 0 -59px;
+    border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    color:#fff;border:3px solid rgba(255,255,255,.55);
+    box-shadow:0 0 0 3px rgba(0,0,0,.3),0 18px 44px rgba(0,0,0,.65),0 0 54px var(--fx-glow,rgba(255,228,94,.8));
+    animation:fxcard .95s cubic-bezier(.2,1.35,.35,1) forwards}
+  #fx .fx-card .fx-icon{font-size:56px;line-height:1.1;text-shadow:0 4px 0 rgba(0,0,0,.4)}
+  #fx .fx-card .fx-name{font-size:23px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+  #fx .fx-card .fx-sub{font-size:12.5px;font-weight:900;background:rgba(0,0,0,.42);border-radius:8px;padding:1px 9px}
+  @keyframes fxcard{0%{transform:translateY(90px) rotate(-9deg) scale(.55);opacity:0}
+    32%{transform:translateY(-8px) rotate(2.5deg) scale(1.07);opacity:1}
+    52%{transform:translateY(0) rotate(0) scale(1)}
+    80%{transform:translateY(0) scale(1.02);opacity:1}
+    100%{transform:translateY(-34px) scale(.9);opacity:0}}
+  #fx .fx-ring{position:absolute;left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;
+    border:4px solid var(--fx-c,#ffe45e);opacity:0;animation:fxring .9s ease-out forwards}
+  #fx .fx-ring.r2{animation-delay:.14s;border-style:dashed}
+  @keyframes fxring{0%{transform:scale(.45) rotate(0);opacity:.95}100%{transform:scale(2.5) rotate(130deg);opacity:0}}
+  #fx .fx-orbit{position:absolute;left:50%;top:44%;width:270px;height:104px;margin:-52px 0 0 -135px;border-radius:50%;
+    border:3px solid var(--fx-c,#7ee2ff);opacity:0;transform:rotate(-16deg);
+    animation:fxorbit .95s ease-out forwards;box-shadow:0 0 22px var(--fx-glow,rgba(126,226,255,.7))}
+  @keyframes fxorbit{0%{transform:rotate(-16deg) scale(.4);opacity:0}30%{opacity:.95}
+    100%{transform:rotate(9deg) scale(1.22);opacity:0}}
+  #fx .fx-p{position:absolute;left:50%;top:44%;font-weight:900;pointer-events:none;
+    text-shadow:0 2px 6px rgba(0,0,0,.65);opacity:0;will-change:transform,opacity}
+  #fx .fx-p.burst{animation:fxburst var(--fx-dur,.85s) cubic-bezier(.15,.8,.35,1) forwards}
+  #fx .fx-p.fall{animation:fxfall var(--fx-dur,.9s) ease-in forwards}
+  #fx .fx-p.rise{animation:fxrise var(--fx-dur,.9s) ease-out forwards}
+  #fx .fx-p.streak{animation:fxstreak var(--fx-dur,.7s) ease-out forwards}
+  @keyframes fxburst{0%{transform:translate(-50%,-50%) rotate(0) scale(.5);opacity:0}
+    16%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.15);opacity:0}}
+  @keyframes fxfall{0%{transform:translate(calc(-50% + var(--dx)),-46vh) rotate(0);opacity:0}
+    14%{opacity:1}100%{transform:translate(calc(-50% + var(--dx) + var(--sway,0px)),38vh) rotate(var(--rot));opacity:0}}
+  @keyframes fxrise{0%{transform:translate(calc(-50% + var(--dx)),34vh) scale(.7);opacity:0}
+    18%{opacity:1}100%{transform:translate(calc(-50% + var(--dx) + var(--sway,0px)),-40vh) scale(1.2) rotate(var(--rot));opacity:0}}
+  @keyframes fxstreak{0%{transform:translate(calc(-50% - 46vw),calc(-50% + var(--dy))) scaleX(2.6);opacity:0}
+    22%{opacity:1}100%{transform:translate(calc(-50% + 46vw),calc(-50% + var(--dy))) scaleX(2.6);opacity:0}}
+  #fx .fx-flash{position:absolute;inset:0;background:var(--fx-c,#fff);opacity:0;animation:fxflash .5s ease-out forwards}
+  @keyframes fxflash{0%{opacity:.5}100%{opacity:0}}
+  .card.fx-glow{animation:fxglow .9s ease;z-index:5}
+  @keyframes fxglow{30%{transform:translateY(-16px) scale(1.16);box-shadow:0 0 0 3px var(--fx-c,#ffe45e),0 0 34px var(--fx-c,#ffe45e)}}
+  /* ---------- 电脑端横屏布局 ---------- */
+  @media(min-width:900px){
+    body{background:radial-gradient(120% 100% at 50% 0%,#123f36,#061a16 75%)}
+    #phone{max-width:1280px;width:100%;display:grid;
+      grid-template-columns:296px minmax(0,1fr) 330px;
+      grid-template-rows:auto auto minmax(0,1fr) auto auto;
+      grid-template-areas:"hud stage toprow" "hud stage rowlabel" "hud stage ." "hud handwrap handwrap" "hud actions actions";
+      border-left:3px solid #07211c;border-right:3px solid #07211c}
+    #hud{grid-area:hud;padding:calc(64px + env(safe-area-inset-top,0px)) 16px 16px;
+      background:rgba(5,28,24,.55);border-right:2px solid rgba(255,255,255,.09);
+      display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    #hud .hud-row{flex-direction:column;align-items:stretch;gap:9px}
+    #hud .pill{font-size:19px;padding:9px 14px;border-radius:14px}
+    #hud .pill small{font-size:11px}
+    #hud .pill.blindname{text-align:left;font-size:21px}
+    #hud .iconbtn{width:100%;height:48px;font-size:15px;font-weight:900}
+    #hud .iconbtn::after{content:" 菜单";font-size:15px}
+    #scorebar-wrap{margin-top:2px;padding:12px 16px 15px}
+    #score-now{font-size:38px}
+    #score-target{font-size:17px}
+    #score-target b{font-size:24px}
+    #bar{height:16px;margin-top:7px}
+    #hud-mode{font-size:13px;margin-top:8px;line-height:1.6}
+    #toprow{grid-area:toprow;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0 6px;gap:9px}
+    #jokers{flex-wrap:wrap;min-height:0;gap:7px}
+    #jokers .joker,#jokers .slot{flex:1 1 30%;max-width:none;min-height:104px}
+    .joker .jicon{font-size:34px}
+    .joker .jname{font-size:13px}
+    .joker .jval{font-size:11.5px}
+    #consumables{gap:7px}
+    #consumables .cons,#consumables .slot{flex:1;width:auto;min-height:76px}
+    .cons .cicon{font-size:27px}
+    .cons .cname{font-size:12px}
+    .rowlabel{grid-area:rowlabel;padding:2px 16px 0 8px;font-size:11.5px;text-align:center}
+    #stage{grid-area:stage;padding:10px 18px 2px}
+    #preview{min-height:88px}
+    #preview .handname{font-size:34px}
+    .chipmult{font-size:27px}
+    .cm{min-width:102px;padding:3px 20px}
+    #played{min-height:calc(var(--cw,84px)*1.4 + 12px);gap:9px}
+    #stage-msg{font-size:16px}
+    #handwrap{grid-area:handwrap;padding:0 26px}
+    #hand{padding-top:26px}
+    .card{border-radius:12px}
+    .card .corner{font-size:21px;top:5px;left:7px}
+    .card .corner small{font-size:17px}
+    .card .center{font-size:46px}
+    .card .center.face{font-size:52px}
+    .card .enh{font-size:11px;bottom:4px}
+    #meta-row{font-size:15px;padding:4px 4px 0}
+    #actions{grid-area:actions;padding:10px 26px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:14px}
+    .bigbtn{font-size:24px;padding:16px 8px}
+    .bigbtn:hover{filter:brightness(1.1)}
+    .screen{padding:calc(66px + env(safe-area-inset-top,0px)) 42px 30px}
+    .screen>*{width:100%;max-width:1040px;margin-left:auto;margin-right:auto}
+    .screen h2{font-size:40px}
+    .screen .sub{font-size:16px}
+    #scr-title .logo{font-size:92px}
+    #scr-title .bigbtn{padding:13px 8px}
+    #scr-title .logo-sub{font-size:19px}
+    .logo-fan .card{width:104px;margin-left:-22px}
+    .title-btns{max-width:400px}
+    #title-records{max-width:460px}
+    .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    #scr-blind.on{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-content:center}
+    #scr-blind h2,#scr-blind .sub,#scr-blind #blind-chart{grid-column:1/-1}
+    #scr-blind .blind-card{margin-bottom:0;display:flex;flex-direction:column}
+    #scr-blind .blind-card .brow{margin-top:auto;padding-top:12px}
+    .pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .codex-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+    .codex-card .cx-icon{font-size:52px}
+    .codex-card .cx-desc{font-size:13.5px}
+    .modal-card{max-width:520px;padding:24px}
+    #fx .fx-card{width:148px;height:207px;margin:-103px 0 0 -74px}
+    #fx .fx-card .fx-icon{font-size:72px}
+    #fx .fx-card .fx-name{font-size:28px}
+    .float{font-size:24px}
+    #scr-title>*{width:auto}
+    #scr-title .title-btns{width:100%;max-width:400px}
+    #scr-title #title-records{width:100%;max-width:460px}
+    #scr-end>*{max-width:760px}
+    #blind-chart{max-width:420px;justify-self:center}
+    #deck-to-challenge,#chal-to-deck{max-width:520px}
+  }
+  @media(min-width:900px) and (max-height:760px){
+    #jokers .joker,#jokers .slot{min-height:88px}
+    #consumables .cons,#consumables .slot{min-height:62px}
+    #preview{min-height:70px}
+  }
+  @media(max-height:740px){
+    .logo{font-size:54px}
+    .logo-fan .card{width:56px}
+    .logo-sub{margin-bottom:12px}
+    .title-btns{gap:8px}
+    #title-records{margin-top:11px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="phone">
+  <a id="back-home" href="../../">← 返回游戏角落</a>
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-row">
+      <div class="pill"><small>底注 ANTE</small><span id="hud-ante">1 / 8</span></div>
+      <div class="pill blindname" id="hud-blind">小盲注</div>
+      <div class="pill money"><small>金钱</small>$<span id="hud-money">4</span></div>
+      <button class="iconbtn" id="btn-menu" aria-label="菜单">☰</button>
+    </div>
+    <div id="scorebar-wrap">
+      <div id="score-line">
+        <span>得分 <span id="score-now">0</span></span>
+        <span id="score-target">目标 <b>300</b></span>
+      </div>
+      <div id="bar"><div id="bar-fill"></div></div>
+      <div id="hud-mode"></div>
+    </div>
+  </div>
+  <!-- jokers + consumables -->
+  <div id="toprow">
+    <div id="jokers"></div>
+    <div id="consumables"></div>
+  </div>
+  <div class="rowlabel">小丑牌（点按查看 / 出售）· 消耗牌点按使用</div>
+  <!-- stage -->
+  <div id="stage">
+    <div id="preview"></div>
+    <div id="played"></div>
+    <div id="stage-msg"></div>
+  </div>
+  <!-- hand -->
+  <div id="handwrap">
+    <div id="meta-row">
+      <span id="meta-left">出牌 4 · 弃牌 3</span>
+      <button id="btn-sort">⇅ 按点数</button>
+      <button id="btn-deck">牌组 52</button>
+    </div>
+    <div id="hand"></div>
+  </div>
+  <div id="actions">
+    <button class="bigbtn" id="btn-discard">弃牌<small>剩余 3 次</small></button>
+    <button class="bigbtn" id="btn-play">出牌<small>剩余 4 次</small></button>
+  </div>
+
+  <!-- title -->
+  <div class="screen on" id="scr-title">
+    <div class="logo-fan" id="logo-fan"></div>
+    <div class="logo disp">小丑牌</div>
+    <div class="logo-sub">BALATRO 式扑克</div>
+    <div class="title-btns">
+      <button class="bigbtn gold" id="btn-continue" style="display:none;font-size:24px;padding:15px"></button>
+      <button class="bigbtn green" id="btn-start" style="font-size:26px;padding:17px">▶ 开始游戏</button>
+      <button class="bigbtn gold" id="btn-challenge">🏆 挑战模式</button>
+      <button class="bigbtn ghost" id="btn-codex">📖 图鉴（塔罗·星球·小丑）</button>
+      <button class="bigbtn ghost" id="btn-how">玩法说明</button>
+      <button class="bigbtn ghost" id="btn-chart">牌型表</button>
+    </div>
+    <div id="title-records"></div>
+    <p style="color:#9fd8c6;font-weight:700;font-size:13px;margin-top:16px;line-height:1.7">
+      打过 8 个底注的 Boss 盲注即可通关<br>筹码 × 倍率，组出你的最强牌组
+    </p>
+  </div>
+
+  <!-- deck select / challenge / codex -->
+  <div class="screen" id="scr-deck"></div>
+  <div class="screen" id="scr-challenge"></div>
+  <div class="screen" id="scr-codex"></div>
+  <!-- blind select -->
+  <div class="screen" id="scr-blind"></div>
+  <!-- shop -->
+  <div class="screen" id="scr-shop"></div>
+  <!-- payout / gameover / win -->
+  <div class="screen" id="scr-end"></div>
+
+  <div id="fx" aria-hidden="true"></div>
+  <div id="modal"><div class="modal-card" id="modal-card"></div></div>
+  <div id="toast"></div>
+</div>
+<script>
+"use strict";
+/* ================= 基础数据 ================= */
+const SUITS=[{s:"♠",name:"黑桃",red:false},{s:"♥",name:"红桃",red:true},{s:"♣",name:"梅花",red:false},{s:"♦",name:"方块",red:true}];
+const RANKS=[2,3,4,5,6,7,8,9,10,11,12,13,14];
+const rankLabel=r=>r===14?"A":r===13?"K":r===12?"Q":r===11?"J":String(r);
+const rankChips=r=>r===14?11:r>=11?10:r;
+const HANDS={
+  high:   {name:"高牌",    chips:5,  mult:1, upC:10,upM:1, planet:"冥王星"},
+  pair:   {name:"对子",    chips:10, mult:2, upC:15,upM:1, planet:"水星"},
+  twopair:{name:"两对",    chips:20, mult:2, upC:20,upM:1, planet:"天王星"},
+  three:  {name:"三条",    chips:30, mult:3, upC:20,upM:2, planet:"金星"},
+  straight:{name:"顺子",   chips:30, mult:4, upC:30,upM:3, planet:"土星"},
+  flush:  {name:"同花",    chips:35, mult:4, upC:15,upM:2, planet:"木星"},
+  full:   {name:"葫芦",    chips:40, mult:4, upC:25,upM:2, planet:"地球"},
+  four:   {name:"四条",    chips:60, mult:7, upC:30,upM:3, planet:"火星"},
+  sflush: {name:"同花顺",  chips:100,mult:8, upC:40,upM:4, planet:"海王星"},
+  flushhouse:{name:"同花葫芦",chips:140,mult:14,upC:40,upM:4,planet:"赛德娜"},
+};
+const ANTE_BASE=[300,800,2000,5000,11000,20000,35000,50000];
+const ENH={
+  bonus:{name:"奖励",desc:"+30 筹码"},
+  mult:{name:"倍率",desc:"+4 倍率"},
+  wild:{name:"万能",desc:"视为所有花色"},
+  glass:{name:"玻璃",desc:"×2 倍率，1/4 概率碎裂"},
+  steel:{name:"钢铁",desc:"留在手牌时 ×1.5 倍率"},
+  gold:{name:"黄金",desc:"回合结束留在手牌 +$3"},
+  lucky:{name:"幸运",desc:"1/5 概率 +20 倍率，1/15 概率 +$20"},
+  stone:{name:"石头",desc:"+50 筹码，永远计分，无点数花色"},
+};
+const EDITIONS={foil:{name:"闪箔",desc:"+50 筹码"},holo:{name:"镭射",desc:"+10 倍率"},poly:{name:"多彩",desc:"×1.5 倍率"}};
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const fmtMult=n=>{const v=Math.round(n*100)/100;return Number.isInteger(v)?String(v):String(v)};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let uidSeq=1;
+
+/* ================= 小丑牌池 =================
+   perCard(ctx,card)->{chips,mult,xmult,label} 每张计分牌触发
+   held(ctx,card)   留在手牌的牌触发
+   main(ctx)        整手触发（按从左到右顺序）
+   passive          {hands,discards,handSize,consumableSlots}
+   endRound(ctx)->$ 回合结束给钱
+*/
+const isFace=(c,ctx)=>c.enh!=="stone"&&(c.rank>=11||ctx.has("pareidolia"));
+const suitIs=(c,suit)=>c.enh==="wild"||c.suit===suit;
+const JOKERS=[
+ {id:"joker",name:"小丑",icon:"🃏",color:"#c0392b",rarity:"common",cost:2,desc:"+4 倍率",main:()=>({mult:4})},
+ {id:"greedy",name:"贪婪小丑",icon:"♦",color:"#b3541e",rarity:"common",cost:5,desc:"每张计分的方块牌 +3 倍率",perCard:(x,c)=>suitIs(c,3)?{mult:3}:null},
+ {id:"lusty",name:"好色小丑",icon:"♥",color:"#d92b2b",rarity:"common",cost:5,desc:"每张计分的红桃牌 +3 倍率",perCard:(x,c)=>suitIs(c,1)?{mult:3}:null},
+ {id:"wrathful",name:"愤怒小丑",icon:"♠",color:"#2c3e50",rarity:"common",cost:5,desc:"每张计分的黑桃牌 +3 倍率",perCard:(x,c)=>suitIs(c,0)?{mult:3}:null},
+ {id:"gluttonous",name:"暴食小丑",icon:"♣",color:"#1e8449",rarity:"common",cost:5,desc:"每张计分的梅花牌 +3 倍率",perCard:(x,c)=>suitIs(c,2)?{mult:3}:null},
+ {id:"jolly",name:"快乐小丑",icon:"☺",color:"#e67e22",rarity:"common",cost:3,desc:"打出对子时 +8 倍率",main:x=>x.contains.pair?{mult:8}:null},
+ {id:"zany",name:"滑稽小丑",icon:"☻",color:"#e67e22",rarity:"common",cost:4,desc:"打出三条时 +12 倍率",main:x=>x.contains.three?{mult:12}:null},
+ {id:"mad",name:"疯狂小丑",icon:"✦",color:"#e67e22",rarity:"common",cost:4,desc:"打出两对时 +10 倍率",main:x=>x.contains.twopair?{mult:10}:null},
+ {id:"crazy",name:"狂野小丑",icon:"➤",color:"#e67e22",rarity:"common",cost:4,desc:"打出顺子时 +12 倍率",main:x=>x.contains.straight?{mult:12}:null},
+ {id:"droll",name:"滑稽演员",icon:"❀",color:"#e67e22",rarity:"common",cost:4,desc:"打出同花时 +10 倍率",main:x=>x.contains.flush?{mult:10}:null},
+ {id:"sly",name:"狡猾小丑",icon:"♞",color:"#2471a3",rarity:"common",cost:3,desc:"打出对子时 +50 筹码",main:x=>x.contains.pair?{chips:50}:null},
+ {id:"wily",name:"机灵小丑",icon:"♟",color:"#2471a3",rarity:"common",cost:4,desc:"打出三条时 +100 筹码",main:x=>x.contains.three?{chips:100}:null},
+ {id:"clever",name:"聪明小丑",icon:"♜",color:"#2471a3",rarity:"common",cost:4,desc:"打出两对时 +80 筹码",main:x=>x.contains.twopair?{chips:80}:null},
+ {id:"devious",name:"阴险小丑",icon:"♝",color:"#2471a3",rarity:"common",cost:4,desc:"打出顺子时 +100 筹码",main:x=>x.contains.straight?{chips:100}:null},
+ {id:"crafty",name:"手艺小丑",icon:"♛",color:"#2471a3",rarity:"common",cost:4,desc:"打出同花时 +80 筹码",main:x=>x.contains.flush?{chips:80}:null},
+ {id:"half",name:"半张小丑",icon:"◐",color:"#7d6608",rarity:"common",cost:5,desc:"出牌不超过 3 张时 +20 倍率",main:x=>x.played.length<=3?{mult:20}:null},
+ {id:"banner",name:"旗帜",icon:"⚑",color:"#922b21",rarity:"common",cost:5,desc:"每剩余 1 次弃牌 +30 筹码",main:x=>x.G.discardsLeft>0?{chips:30*x.G.discardsLeft}:null},
+ {id:"summit",name:"神秘峰顶",icon:"▲",color:"#4a235a",rarity:"common",cost:5,desc:"弃牌次数为 0 时 +15 倍率",main:x=>x.G.discardsLeft===0?{mult:15}:null},
+ {id:"fib",name:"斐波那契",icon:"φ",color:"#117a65",rarity:"uncommon",cost:8,desc:"每张计分的 A、2、3、5、8 +8 倍率",perCard:(x,c)=>[14,2,3,5,8].includes(c.rank)?{mult:8}:null},
+ {id:"even",name:"偶数史蒂文",icon:"2",color:"#1a5276",rarity:"common",cost:4,desc:"每张计分的偶数牌 +4 倍率",perCard:(x,c)=>c.rank<=10&&c.rank%2===0?{mult:4}:null},
+ {id:"odd",name:"奇数托德",icon:"3",color:"#7e5109",rarity:"common",cost:4,desc:"每张计分的奇数牌 +31 筹码",perCard:(x,c)=>(c.rank%2===1||c.rank===14)?{chips:31}:null},
+ {id:"scholar",name:"学者",icon:"✎",color:"#6c3483",rarity:"common",cost:4,desc:"每张计分的 A +20 筹码、+4 倍率",perCard:(x,c)=>c.rank===14?{chips:20,mult:4}:null},
+ {id:"scary",name:"恐怖面孔",icon:"☠",color:"#616a6b",rarity:"common",cost:4,desc:"每张计分的人头牌 +30 筹码",perCard:(x,c)=>isFace(c,x)?{chips:30}:null},
+ {id:"smiley",name:"笑脸",icon:"☺",color:"#b7950b",rarity:"common",cost:4,desc:"每张计分的人头牌 +5 倍率",perCard:(x,c)=>isFace(c,x)?{mult:5}:null},
+ {id:"abstract",name:"抽象小丑",icon:"◍",color:"#884ea0",rarity:"common",cost:4,desc:"每张小丑牌 +3 倍率",main:x=>({mult:3*x.G.jokers.length})},
+ {id:"supernova",name:"超新星",icon:"✺",color:"#ca6f1e",rarity:"common",cost:5,desc:"+倍率等于本局打出该牌型的次数",main:x=>{const n=x.G.handPlayedCount[x.type]||0;return n?{mult:n}:null}},
+ {id:"green",name:"绿小丑",icon:"♣",color:"#1e8449",rarity:"common",cost:4,desc:"每打出一手 +1 倍率，每弃牌一次 -1 倍率",scaling:"mult",init:0,
+   onPlayStart:(x,inst)=>{inst.data.v+=1},onDiscard:(x,inst)=>{inst.data.v=Math.max(0,inst.data.v-1)},
+   main:(x,inst)=>inst.data.v?{mult:inst.data.v}:null},
+ {id:"icecream",name:"冰淇淋",icon:"🍦",color:"#d988bc",rarity:"common",cost:5,desc:"+100 筹码，每打出一手 -5 筹码，化完消失",scaling:"chips",init:100,
+   main:(x,inst)=>({chips:inst.data.v}),afterHand:(x,inst)=>{inst.data.v-=5;if(inst.data.v<=0)inst.dead=true}},
+ {id:"bull",name:"公牛",icon:"♉",color:"#935116",rarity:"uncommon",cost:6,desc:"每持有 $1 +2 筹码",main:x=>x.G.money?{chips:2*x.G.money}:null},
+ {id:"bootstraps",name:"鞋带",icon:"👢",color:"#6e5100",rarity:"uncommon",cost:7,desc:"每持有 $5 +2 倍率",main:x=>x.G.money>=5?{mult:2*Math.floor(x.G.money/5)}:null},
+ {id:"acrobat",name:"杂技演员",icon:"🤸",color:"#148f77",rarity:"uncommon",cost:6,desc:"最后一手出牌时 ×3 倍率",main:x=>x.G.handsLeft===1?{xmult:3}:null},
+ {id:"cardsharp",name:"出千高手",icon:"♠",color:"#283747",rarity:"uncommon",cost:6,desc:"本盲注内重复打出同一牌型时 ×3 倍率",main:x=>x.G.roundHandTypes.includes(x.type)?{xmult:3}:null},
+ {id:"flowerpot",name:"花盆",icon:"❀",color:"#c2185b",rarity:"uncommon",cost:6,desc:"计分牌包含四种花色时 ×3 倍率",
+   main:x=>{const s=new Set();x.scoring.forEach(c=>{if(c.enh==="wild")[0,1,2,3].forEach(i=>s.add(i));else if(c.enh!=="stone")s.add(c.suit)});return s.size>=4?{xmult:3}:null}},
+ {id:"seeingdouble",name:"重影",icon:"◐",color:"#5d6d7e",rarity:"uncommon",cost:6,desc:"计分牌有梅花和其它花色时 ×2 倍率",
+   main:x=>{const hasClub=x.scoring.some(c=>suitIs(c,2)&&c.enh!=="stone");const hasOther=x.scoring.some(c=>c.enh!=="stone"&&!suitIs(c,2)||c.enh==="wild"&&x.scoring.length>1);return hasClub&&hasOther?{xmult:2}:null}},
+ {id:"duo",name:"二重奏",icon:"2",color:"#7d3c98",rarity:"rare",cost:8,desc:"打出对子时 ×2 倍率",main:x=>x.contains.pair?{xmult:2}:null},
+ {id:"trio",name:"三重奏",icon:"3",color:"#7d3c98",rarity:"rare",cost:8,desc:"打出三条时 ×3 倍率",main:x=>x.contains.three?{xmult:3}:null},
+ {id:"family",name:"家族",icon:"4",color:"#7d3c98",rarity:"rare",cost:8,desc:"打出四条时 ×4 倍率",main:x=>x.contains.four?{xmult:4}:null},
+ {id:"order",name:"秩序",icon:"5",color:"#7d3c98",rarity:"rare",cost:8,desc:"打出顺子时 ×3 倍率",main:x=>x.contains.straight?{xmult:3}:null},
+ {id:"tribe",name:"部落",icon:"✿",color:"#7d3c98",rarity:"rare",cost:8,desc:"打出同花时 ×2 倍率",main:x=>x.contains.flush?{xmult:2}:null},
+ {id:"stencil",name:"模板小丑",icon:"▦",color:"#616a6b",rarity:"uncommon",cost:8,desc:"每个空小丑槽 ×1 倍率（自身也算）",
+   main:x=>{const empty=x.G.jokerSlots-x.G.jokers.length+1;return empty>1?{xmult:empty}:null}},
+ {id:"baron",name:"男爵",icon:"♚",color:"#4a235a",rarity:"rare",cost:8,desc:"手牌中每张 K ×1.5 倍率",held:(x,c)=>c.rank===13?{xmult:1.5}:null},
+ {id:"triboulet",name:"特里布莱",icon:"♔",color:"#7b241c",rarity:"rare",cost:8,desc:"手牌中每张 K 或 Q ×2 倍率",held:(x,c)=>(c.rank===13||c.rank===12)?{xmult:2}:null},
+ {id:"shootmoon",name:"射月",icon:"☾",color:"#2e4053",rarity:"common",cost:5,desc:"手牌中每张 Q +13 倍率",held:(x,c)=>c.rank===12?{mult:13}:null},
+ {id:"raisedfist",name:"举拳",icon:"✊",color:"#935116",rarity:"common",cost:5,desc:"+倍率等于手牌中最低点数牌筹码的 2 倍",
+   main:x=>{const h=x.held.filter(c=>c.enh!=="stone");if(!h.length)return null;const low=Math.min(...h.map(c=>rankChips(c.rank)));return{mult:2*low}}},
+ {id:"photograph",name:"照片",icon:"▣",color:"#7e5109",rarity:"common",cost:5,desc:"第一张计分的人头牌 ×2 倍率",
+   perCard:(x,c,inst)=>{if(isFace(c,x)&&!inst.data.used){inst.data.used=true;return{xmult:2}}return null},
+   onPlayStart:(x,inst)=>{inst.data.used=false}},
+ {id:"cavendish",name:"卡文迪什香蕉",icon:"🍌",color:"#b7950b",rarity:"common",cost:4,desc:"×3 倍率，每回合 1/1000 概率消失",main:()=>({xmult:3}),
+   endRoundCheck:inst=>{if(Math.random()<0.001)inst.dead=true}},
+ {id:"golden",name:"黄金小丑",icon:"$",color:"#b7950b",rarity:"common",cost:6,desc:"回合结束 +$4",endRound:()=>4},
+ {id:"egg",name:"鸡蛋",icon:"🥚",color:"#a67c52",rarity:"common",cost:4,desc:"回合结束出售价 +$3",
+   endRound:(x,inst)=>{inst.sellBonus=(inst.sellBonus||0)+3;return 0}},
+ {id:"delayed",name:"延迟满足",icon:"◷",color:"#117a65",rarity:"common",cost:4,desc:"若本回合未弃牌，每剩余弃牌 +$2",
+   endRound:x=>x.G.discardsUsed===0?2*x.G.discardsLeft:0},
+ {id:"cloud9",name:"九霄云外",icon:"9",color:"#2e86c1",rarity:"uncommon",cost:7,desc:"牌组中每张 9，回合结束 +$1",
+   endRound:x=>x.G.allCards.filter(c=>c.rank===9&&!c.destroyed).length},
+ {id:"rocket",name:"火箭",icon:"🚀",color:"#c0392b",rarity:"uncommon",cost:6,desc:"回合结束 +$1，每击败一个 Boss 再 +$2",scaling:"money",init:1,
+   endRound:(x,inst)=>inst.data.v,onBossWin:inst=>{inst.data.v+=2}},
+ {id:"parking",name:"预留车位",icon:"P",color:"#1a5276",rarity:"uncommon",cost:6,desc:"手牌中每张人头牌 50% 概率回合结束 +$1",
+   endRound:x=>x.G.hand.filter(c=>c.rank>=11&&Math.random()<0.5).length},
+ {id:"faceless",name:"无面小丑",icon:"◯",color:"#5d6d7e",rarity:"common",cost:4,desc:"一次弃掉 3 张以上人头牌 +$5",
+   onDiscardCards:(x,inst,cards)=>{if(cards.filter(c=>c.rank>=11).length>=3)x.G.money+=5}},
+ {id:"mail",name:"邮寄返利",icon:"✉",color:"#2471a3",rarity:"common",cost:4,desc:"弃掉指定点数的牌每张 +$5（每回合随机）",dynamicDesc:inst=>`弃掉 ${rankLabel(inst.data.rank||14)} 每张 +$5`,
+   initData:()=>({rank:rand(RANKS)}),onBlindStart:inst=>{inst.data.rank=rand(RANKS)},
+   onDiscardCards:(x,inst,cards)=>{const n=cards.filter(c=>c.rank===inst.data.rank).length;if(n)x.G.money+=5*n}},
+ {id:"drunkard",name:"酒鬼",icon:"🍺",color:"#935116",rarity:"common",cost:4,desc:"+1 次弃牌",passive:{discards:1}},
+ {id:"juggler",name:"杂耍艺人",icon:"◎",color:"#148f77",rarity:"common",cost:4,desc:"+1 手牌上限",passive:{handSize:1}},
+ {id:"merryandy",name:"快乐安迪",icon:"☺",color:"#ca6f1e",rarity:"uncommon",cost:7,desc:"+3 次弃牌，-1 手牌上限",passive:{discards:3,handSize:-1}},
+ {id:"troubadour",name:"吟游诗人",icon:"♪",color:"#6c3483",rarity:"uncommon",cost:6,desc:"+2 手牌上限，-1 次出牌",passive:{handSize:2,hands:-1}},
+ {id:"fourfingers",name:"四指",icon:"✋",color:"#7d6608",rarity:"uncommon",cost:7,desc:"同花和顺子只需 4 张牌即可组成"},
+ {id:"splash",name:"水花",icon:"≋",color:"#2471a3",rarity:"common",cost:3,desc:"所有打出的牌都计分"},
+ {id:"pareidolia",name:"空想性错视",icon:"👁",color:"#884ea0",rarity:"uncommon",cost:5,desc:"所有牌都视为人头牌"},
+ {id:"hiker",name:"徒步者",icon:"⛰",color:"#1e8449",rarity:"uncommon",cost:5,desc:"每张计分牌永久 +5 筹码",
+   perCard:(x,c)=>{c.bonusChips=(c.bonusChips||0)+5;return{chips:5,label:"永久+5"}}},
+ {id:"midas",name:"迈达斯面具",icon:"♛",color:"#b7950b",rarity:"uncommon",cost:7,desc:"计分的人头牌变为黄金牌",
+   perCard:(x,c)=>{if(isFace(c,x)&&c.enh!=="gold"){c.enh="gold";return{label:"变黄金"}}return null}},
+ {id:"vampire",name:"吸血鬼",icon:"🦇",color:"#4a235a",rarity:"uncommon",cost:7,desc:"移除计分牌的强化，每张 ×0.1 倍率（累积）",scaling:"xmult",init:1,
+   perCard:(x,c,inst)=>{if(c.enh){c.enh=null;inst.data.v=Math.round((inst.data.v+0.1)*10)/10;return{label:"吸收!"}}return null},
+   main:(x,inst)=>inst.data.v>1?{xmult:inst.data.v}:null},
+ {id:"castle",name:"城堡",icon:"♜",color:"#5d6d7e",rarity:"uncommon",cost:6,desc:"每弃掉一张指定花色的牌 +3 筹码（累积，每回合换花色）",scaling:"chips",init:0,
+   dynamicDesc:inst=>`弃掉${SUITS[inst.data.suit??0].name}牌每张 +3 筹码（当前 +${inst.data.v}）`,
+   initData:()=>({v:0,suit:Math.floor(Math.random()*4)}),onBlindStart:inst=>{inst.data.suit=Math.floor(Math.random()*4)},
+   onDiscardCards:(x,inst,cards)=>{inst.data.v+=3*cards.filter(c=>suitIs(c,inst.data.suit)).length},
+   main:(x,inst)=>inst.data.v?{chips:inst.data.v}:null},
+ {id:"wee",name:"小小丑",icon:"2",color:"#148f77",rarity:"rare",cost:8,desc:"每张计分的 2 永久 +8 筹码（累积）",scaling:"chips",init:0,
+   perCard:(x,c,inst)=>{if(c.rank===2){inst.data.v+=8;return{label:"+8"}}return null},
+   main:(x,inst)=>inst.data.v?{chips:inst.data.v}:null},
+ {id:"ancient",name:"远古小丑",icon:"☀",color:"#ca6f1e",rarity:"rare",cost:8,desc:"每张计分的指定花色牌 ×1.5 倍率（每回合换花色）",
+   dynamicDesc:inst=>`每张计分的${SUITS[inst.data.suit??0].name}牌 ×1.5 倍率`,
+   initData:()=>({suit:Math.floor(Math.random()*4)}),onBlindStart:inst=>{inst.data.suit=Math.floor(Math.random()*4)},
+   perCard:(x,c,inst)=>suitIs(c,inst.data.suit)?{xmult:1.5}:null},
+ {id:"idol",name:"偶像",icon:"★",color:"#b7950b",rarity:"uncommon",cost:6,desc:"每张计分的指定牌 ×2 倍率（每回合随机）",
+   dynamicDesc:inst=>`每张计分的${SUITS[inst.data.suit??0].name}${rankLabel(inst.data.rank||14)} ×2 倍率`,
+   initData:()=>({suit:Math.floor(Math.random()*4),rank:rand(RANKS)}),
+   onBlindStart:inst=>{inst.data.suit=Math.floor(Math.random()*4);inst.data.rank=rand(RANKS)},
+   perCard:(x,c,inst)=>(c.rank===inst.data.rank&&suitIs(c,inst.data.suit))?{xmult:2}:null},
+];
+const jokerDef=id=>JOKERS.find(j=>j.id===id);
+
+/* ================= 消耗牌：星球 / 塔罗 ================= */
+const TAROTS=[
+ {id:"magician",name:"魔术师",icon:"✦",desc:"选中的至多 2 张牌变为幸运牌",target:2,enh:"lucky"},
+ {id:"empress",name:"女皇",icon:"♛",desc:"选中的至多 2 张牌变为倍率牌",target:2,enh:"mult"},
+ {id:"hierophant",name:"教皇",icon:"†",desc:"选中的至多 2 张牌变为奖励牌",target:2,enh:"bonus"},
+ {id:"lovers",name:"恋人",icon:"♥",desc:"选中的 1 张牌变为万能牌",target:1,enh:"wild"},
+ {id:"chariot",name:"战车",icon:"♞",desc:"选中的 1 张牌变为钢铁牌",target:1,enh:"steel"},
+ {id:"justice",name:"正义",icon:"⚖",desc:"选中的 1 张牌变为玻璃牌",target:1,enh:"glass"},
+ {id:"devil",name:"恶魔",icon:"♆",desc:"选中的 1 张牌变为黄金牌",target:1,enh:"gold"},
+ {id:"tower",name:"高塔",icon:"♜",desc:"选中的 1 张牌变为石头牌",target:1,enh:"stone"},
+ {id:"strength",name:"力量",icon:"♌",desc:"选中的至多 2 张牌点数 +1",target:2,rankUp:true},
+ {id:"hermit",name:"隐士",icon:"☾",desc:"金钱翻倍（最多 +$20）",target:0},
+ {id:"temperance",name:"节制",icon:"☯",desc:"获得等于所有小丑出售价总和的金钱（最多 $50）",target:0},
+ {id:"wheel",name:"命运之轮",icon:"◎",desc:"1/4 概率给随机小丑添加闪箔/镭射/多彩",target:0},
+ {id:"judgement",name:"审判",icon:"⚖",desc:"生成一张随机小丑牌",target:0},
+ {id:"emperor",name:"皇帝",icon:"♚",desc:"生成至多 2 张随机塔罗牌",target:0},
+ {id:"priestess",name:"女祭司",icon:"☽",desc:"生成至多 2 张随机星球牌",target:0},
+ {id:"fool",name:"愚者",icon:"🃏",desc:"复制上一张使用的星球/塔罗牌",target:0},
+];
+const VOUCHERS=[
+ {id:"grabber",name:"抓牌员",icon:"✋",cost:10,desc:"每回合 +1 次出牌"},
+ {id:"nacho",name:"玉米片",icon:"△",cost:10,desc:"每回合 +1 次弃牌"},
+ {id:"paintbrush",name:"画笔",icon:"🖌",cost:10,desc:"+1 手牌上限"},
+ {id:"seedmoney",name:"种子资金",icon:"🌱",cost:10,desc:"利息上限提升至 $10"},
+ {id:"crystal",name:"水晶球",icon:"🔮",cost:10,desc:"+1 消耗牌槽位"},
+ {id:"overstock",name:"库存过剩",icon:"▦",cost:10,desc:"商店 +1 个商品位"},
+ {id:"clearance",name:"清仓甩卖",icon:"%",cost:10,desc:"商店所有商品 75 折"},
+ {id:"rerollsurplus",name:"重掷盈余",icon:"↻",cost:10,desc:"重掷费用 -$2"},
+];
+const BOSSES=[
+ {id:"wall",name:"高墙",desc:"目标分数 ×4（而非 ×2）",mult:4},
+ {id:"needle",name:"针",desc:"只有 1 次出牌机会",hands:1},
+ {id:"manacle",name:"镣铐",desc:"手牌上限 -1",handSize:-1},
+ {id:"psychic",name:"通灵者",desc:"必须打出 5 张牌",must5:true},
+ {id:"club",name:"梅花",desc:"所有梅花牌失效",debuffSuit:2},
+ {id:"goad",name:"尖刺",desc:"所有黑桃牌失效",debuffSuit:0},
+ {id:"head",name:"头颅",desc:"所有红桃牌失效",debuffSuit:1},
+ {id:"window",name:"窗户",desc:"所有方块牌失效",debuffSuit:3},
+ {id:"plant",name:"植物",desc:"所有人头牌失效",debuffFace:true},
+ {id:"flint",name:"燧石",desc:"基础筹码与倍率减半",halveBase:true},
+ {id:"arm",name:"手臂",desc:"打出的牌型等级 -1",levelDown:true},
+ {id:"mouth",name:"嘴巴",desc:"只能打出一种牌型",oneType:true},
+ {id:"hook",name:"钩子",desc:"每次出牌后随机弃掉 2 张手牌",hook:true},
+ {id:"tooth",name:"牙齿",desc:"每打出一张牌失去 $1",tooth:true},
+ {id:"pillar",name:"支柱",desc:"本底注打出过的牌失效",pillar:true},
+];
+const TAGS=[
+ {id:"economy",name:"经济标签",desc:"金钱翻倍（最多 +$40）"},
+ {id:"investment",name:"投资标签",desc:"击败 Boss 后 +$25"},
+ {id:"rare",name:"稀有标签",desc:"下个商店出现一张免费稀有小丑"},
+ {id:"coupon",name:"优惠券标签",desc:"下个商店所有商品免费"},
+ {id:"meteor",name:"流星标签",desc:"获得 2 张星球牌"},
+ {id:"juggle",name:"杂耍标签",desc:"下个盲注手牌上限 +3"},
+];
+
+/* ================= 牌组开局 / 挑战模式 ================= */
+const DECKS=[
+ {id:"standard",name:"标准牌组",icon:"🂡",suit:"♠♥♣♦",color:"#2471a3",
+  desc:"经典 52 张牌，$4 开局。没有花哨加成，纯靠构筑。",
+  meta:"出牌 4 · 弃牌 3 · 手牌 8"},
+ {id:"red",name:"红牌组",icon:"♥",suit:"♥♦",color:"#c0392b",discards:1,
+  desc:"每回合 +1 次弃牌。更容易凑出想要的牌型，容错最高。",
+  meta:"+1 弃牌 · 适合新手"},
+ {id:"blue",name:"蓝牌组",icon:"♠",suit:"♠♣",color:"#1a5276",hands:1,
+  desc:"每回合 +1 次出牌。多一手就多一次翻盘和赚钱机会。",
+  meta:"+1 出牌 · 稳扎稳打"},
+ {id:"yellow",name:"黄牌组",icon:"$",suit:"♦♦",color:"#b7950b",startMoney:14,
+  desc:"开局 $14（比标准多 $10）。第一家商店就能买下心仪小丑。",
+  meta:"开局 $14 · 抢开局"},
+ {id:"green",name:"绿牌组",icon:"♣",suit:"♣♣",color:"#1e8449",interestEvery:4,interestCap:10,
+  desc:"利息更慷慨：每持有 $4 得 $1 利息，上限 $10。越存钱越强。",
+  meta:"利息 $4→$1 · 上限 $10"},
+ {id:"purple",name:"紫牌组",icon:"☽",suit:"✦✦",color:"#7b2d8b",consumableSlots:3,startTarot:true,
+  desc:"+1 消耗牌槽位，开局自带一张随机塔罗牌。消耗牌流派专属。",
+  meta:"消耗槽 3 · 开局 1 塔罗"},
+ {id:"black",name:"黑牌组",icon:"♚",suit:"♠♠",color:"#2c2c3a",jokerSlots:6,hands:-1,
+  desc:"+1 小丑槽位（共 6 张），但每回合 -1 次出牌。高风险高上限。",
+  meta:"小丑槽 6 · -1 出牌"},
+ {id:"checkered",name:"棋盘牌组",icon:"▦",suit:"♠♥",color:"#6c3483",checkered:true,
+  desc:"牌组只有黑桃和红桃（各 26 张，含重复牌）。同花极易成型。",
+  meta:"只有 ♠♥ · 同花专精"},
+];
+const deckDef=id=>DECKS.find(d=>d.id===id)||DECKS[0];
+const CHALLENGES=[
+ {id:"no_joker",name:"无小丑之旅",icon:"🚫",color:"#5d6d7e",goalAnte:3,
+  desc:"商店里没有小丑牌，审判也召唤不出小丑。只能靠升级牌型和强化牌硬打。",
+  meta:"禁用小丑牌 · 打过底注 3 Boss 通关"},
+ {id:"flush_only",name:"同花之路",icon:"♥",color:"#c2185b",goalAnte:3,
+  desc:"只能打出包含同花的牌型（同花 / 同花顺 / 同花葫芦），其它牌型打不出去。",
+  meta:"只打同花 · 打过底注 3 Boss 通关"},
+ {id:"no_discard",name:"一往无前",icon:"➤",color:"#ca6f1e",goalAnte:4,discardsSet:0,hands:1,
+  desc:"完全不能弃牌，但每回合 +1 次出牌。抓到什么打什么，考验临场组牌。",
+  meta:"弃牌 0 · +1 出牌 · 打过底注 4 Boss 通关"},
+ {id:"small_hand",name:"小手牌",icon:"✋",color:"#148f77",goalAnte:4,handSize:-2,discards:2,
+  desc:"手牌上限只有 6 张，但每回合 +2 次弃牌。小手牌里组大牌型。",
+  meta:"手牌 6 · +2 弃牌 · 打过底注 4 Boss 通关"},
+ {id:"poor",name:"囊中羞涩",icon:"◯",color:"#935116",goalAnte:4,startMoney:0,noInterest:true,
+  desc:"开局 $0 且没有利息。每一块钱都要花在刀刃上，靠剩余出牌和标签赚钱。",
+  meta:"开局 $0 · 无利息 · 打过底注 4 Boss 通关"},
+ {id:"pressure",name:"高压线",icon:"▲",color:"#922b21",goalAnte:3,targetMult:1.5,
+  desc:"所有盲注目标分数 ×1.5。分数压力拉满，构筑成型要快。",
+  meta:"目标 ×1.5 · 打过底注 3 Boss 通关"},
+ {id:"one_shot",name:"一击必杀",icon:"◎",color:"#4a235a",goalAnte:3,handsSet:1,discards:3,
+  desc:"每个盲注只有 1 次出牌机会，但 +3 次弃牌。把所有筹码压在最后一手。",
+  meta:"出牌 1 · +3 弃牌 · 打过底注 3 Boss 通关"},
+];
+const challengeDef=id=>CHALLENGES.find(c=>c.id===id)||null;
+
+/* ================= 游戏状态 ================= */
+let G=null;
+function newRun(deckId,challengeId){
+  const deck=deckDef(deckId),chal=challengeDef(challengeId);
+  const allCards=[];
+  if(deck.checkered){
+    for(let k=0;k<2;k++)for(const s of[0,1])for(const r of RANKS)
+      allCards.push({uid:uidSeq++,suit:s,rank:r,enh:null,bonusChips:0,destroyed:false});
+  }else{
+    for(let s=0;s<4;s++)for(const r of RANKS)allCards.push({uid:uidSeq++,suit:s,rank:r,enh:null,bonusChips:0,destroyed:false});
+  }
+  G={
+    ante:1,blindIdx:0,phase:"blindselect",
+    deckId:deck.id,challengeId:chal?chal.id:null,goalAnte:chal?chal.goalAnte:8,
+    money:chal&&chal.startMoney!==undefined?chal.startMoney:(deck.startMoney!==undefined?deck.startMoney:4),
+    jokers:[],consumables:deck.startTarot?[{kind:"tarot",id:rand(TAROTS).id}]:[],
+    jokerSlots:deck.jokerSlots||5,consumableSlots:deck.consumableSlots||2,
+    vouchers:new Set(),levels:{},handPlayedCount:{},lastConsumable:null,
+    allCards,deck:[],hand:[],discardPile:[],selected:new Set(),
+    score:0,target:300,handsLeft:4,discardsLeft:3,discardsUsed:0,handSize:8,
+    boss:null,lastBossId:null,tags:[rand(TAGS),rand(TAGS)],pending:{},
+    roundHandTypes:[],playedThisAnte:new Set(),mouthType:null,sortBy:"rank",
+    shop:null,lock:false,stats:{hands:0,bestHand:0,bestType:"",blindsWon:0,moneyEarned:0},
+    endless:false,started:false,recorded:false,payout:null,
+  };
+  Object.keys(HANDS).forEach(k=>G.levels[k]=1);
+  G.boss=pickBoss();
+}
+function pickBoss(){let b;do{b=rand(BOSSES)}while(b.id===G?.lastBossId);if(G)G.lastBossId=b.id;return b}
+const hasJoker=id=>G.jokers.some(j=>j.id===id);
+function passiveSum(key){
+  let v=0;G.jokers.forEach(j=>{const d=jokerDef(j.id);if(d.passive&&d.passive[key])v+=d.passive[key]});
+  return v;
+}
+function computeLimits(){
+  const deck=deckDef(G.deckId),chal=challengeDef(G.challengeId);
+  let hands=4+(deck.hands||0)+((chal&&chal.hands)||0)+passiveSum("hands")+(G.vouchers.has("grabber")?1:0);
+  let discards=3+(deck.discards||0)+((chal&&chal.discards)||0)+passiveSum("discards")+(G.vouchers.has("nacho")?1:0);
+  let size=8+((chal&&chal.handSize)||0)+passiveSum("handSize")+(G.vouchers.has("paintbrush")?1:0)+(G.pending.juggle?3:0);
+  if(chal&&chal.discardsSet!==undefined)discards=chal.discardsSet;
+  if(chal&&chal.handsSet!==undefined)hands=chal.handsSet;
+  if(G.blindIdx===2&&G.boss){
+    if(G.boss.hands)hands=G.boss.hands;
+    if(G.boss.handSize)size+=G.boss.handSize;
+  }
+  return{hands:Math.max(1,hands),discards:Math.max(0,discards),size:Math.max(5,size)};
+}
+function anteBase(ante){
+  if(ante<=8)return ANTE_BASE[ante-1];
+  return Math.round(ANTE_BASE[7]*Math.pow(1.7,ante-8)/100)*100;
+}
+function blindInfoAt(idx,ante,boss,challengeId){
+  const base=anteBase(ante);
+  const chal=challengeDef(challengeId);
+  const tm=chal&&chal.targetMult?chal.targetMult:1;
+  if(idx===0)return{name:"小盲注",target:Math.round(base*tm),reward:3};
+  if(idx===1)return{name:"大盲注",target:Math.round(base*1.5*tm),reward:4};
+  return{name:"Boss 盲注 · "+boss.name,target:Math.round(base*(boss.mult||2)*tm),reward:5,boss:true};
+}
+function blindInfo(idx){return blindInfoAt(idx,G.ante,G.boss,G.challengeId)}
+function modeLabel(){
+  const chal=challengeDef(G.challengeId);
+  if(chal)return `🏆 挑战 · ${chal.name}（打过底注 ${chal.goalAnte} Boss 通关）`;
+  const deck=deckDef(G.deckId);
+  return deck.id==="standard"?"标准牌组":`${deck.icon} ${deck.name} · ${deck.meta}`;
+}
+function isDebuffed(c){
+  if(!G||G.blindIdx!==2||!G.boss)return false;
+  const b=G.boss;
+  if(b.debuffSuit!==undefined&&c.enh!=="stone"&&c.suit===b.debuffSuit&&c.enh!=="wild")return true;
+  if(b.debuffFace&&c.rank>=11&&c.enh!=="stone")return true;
+  if(b.pillar&&G.playedThisAnte.has(c.uid))return true;
+  return false;
+}
+
+/* ================= 存档与跨局战绩（localStorage） ================= */
+const SAVE_KEY="xiaochou-save-v1",RECORDS_KEY="xiaochou-records-v1",SAVE_VERSION=1;
+const BEST_KEY="game007_best_records_v1"; /* 首页卡片统一读取的最佳战绩 */
+function lsGet(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function lsSet(key,val){try{localStorage.setItem(key,val)}catch(e){}}
+function lsDel(key){try{localStorage.removeItem(key)}catch(e){}}
+function loadRecords(){
+  const def={bestAnte:0,bestHand:0,wins:0,games:0,challenges:{},deckWins:{}};
+  try{
+    const r=JSON.parse(lsGet(RECORDS_KEY));
+    if(!r||typeof r!=="object")return def;
+    ["bestAnte","bestHand","wins","games"].forEach(k=>{
+      if(Number.isFinite(r[k])&&r[k]>=0)def[k]=Math.floor(r[k]);
+    });
+    if(r.challenges&&typeof r.challenges==="object")
+      CHALLENGES.forEach(c=>{if(r.challenges[c.id])def.challenges[c.id]=true});
+    if(r.deckWins&&typeof r.deckWins==="object")
+      DECKS.forEach(d=>{const n=r.deckWins[d.id];if(Number.isFinite(n)&&n>0)def.deckWins[d.id]=Math.floor(n)});
+  }catch(e){}
+  return def;
+}
+let records=loadRecords();
+/* 把跨局最佳战绩同步到首页统一键，只更新 balatro 字段，保留其他游戏的字段 */
+function syncBestToHome(){
+  if(!records.bestAnte&&!records.bestHand)return; /* 还没打完过一局，不写假战绩 */
+  let all={};
+  try{
+    const parsed=JSON.parse(lsGet(BEST_KEY));
+    if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))all=parsed;
+  }catch(e){}
+  const text=`最高底注 ${records.bestAnte} · 最佳单手 ${fmt(records.bestHand)}`;
+  if(all.balatro===text)return;
+  all.balatro=text;
+  lsSet(BEST_KEY,JSON.stringify(all));
+}
+function recordRunEnd(won){
+  if(!G.recorded){
+    records.games++;
+    if(won){
+      records.wins++;
+      if(G.challengeId)records.challenges[G.challengeId]=true;
+      else records.deckWins[G.deckId]=(records.deckWins[G.deckId]||0)+1;
+    }
+    G.recorded=true;
+  }
+  records.bestAnte=Math.max(records.bestAnte,G.ante);
+  records.bestHand=Math.max(records.bestHand,G.stats.bestHand||0);
+  lsSet(RECORDS_KEY,JSON.stringify(records));
+  syncBestToHome();
+  refreshTitle();
+}
+function serializeRun(){
+  return{
+    v:SAVE_VERSION,savedAt:Date.now(),uidSeq,
+    ante:G.ante,blindIdx:G.blindIdx,money:G.money,phase:G.phase,endless:G.endless,
+    deckId:G.deckId,challengeId:G.challengeId,goalAnte:G.goalAnte,
+    recorded:G.recorded,payout:G.payout,
+    jokers:G.jokers.map(j=>({uid:j.uid,id:j.id,edition:j.edition||null,sellBonus:j.sellBonus||0,data:j.data||{}})),
+    consumables:G.consumables,jokerSlots:G.jokerSlots,consumableSlots:G.consumableSlots,
+    vouchers:[...G.vouchers],levels:G.levels,handPlayedCount:G.handPlayedCount,
+    lastConsumable:G.lastConsumable,
+    allCards:G.allCards.map(c=>({uid:c.uid,suit:c.suit,rank:c.rank,enh:c.enh,bonusChips:c.bonusChips||0,destroyed:!!c.destroyed})),
+    deck:G.deck.map(c=>c.uid),hand:G.hand.map(c=>c.uid),discardPile:G.discardPile.map(c=>c.uid),
+    selected:[...G.selected],score:G.score,target:G.target,
+    handsLeft:G.handsLeft,discardsLeft:G.discardsLeft,discardsUsed:G.discardsUsed,handSize:G.handSize,
+    bossId:G.boss?G.boss.id:null,lastBossId:G.lastBossId,
+    tagIds:G.tags.map(t=>t.id),pending:G.pending,
+    roundHandTypes:G.roundHandTypes,playedThisAnte:[...G.playedThisAnte],
+    mouthType:G.mouthType,sortBy:G.sortBy,shop:G.shop,stats:G.stats,
+  };
+}
+function saveGame(){
+  if(!G||!G.started||G.lock||G.phase==="over")return;
+  try{lsSet(SAVE_KEY,JSON.stringify(serializeRun()))}catch(e){}
+}
+function clearSave(){lsDel(SAVE_KEY)}
+function readSave(){
+  try{
+    const d=JSON.parse(lsGet(SAVE_KEY));
+    if(!d||typeof d!=="object"||d.v!==SAVE_VERSION)throw new Error("bad save");
+    if(!Number.isFinite(d.ante)||d.ante<1||![0,1,2].includes(d.blindIdx))throw new Error("bad save");
+    if(!["blindselect","play","payout","shop","win"].includes(d.phase))throw new Error("bad save");
+    return d;
+  }catch(e){clearSave();return null}
+}
+function restoreSave(d){
+  try{
+    const num=(v,def,min,max)=>Number.isFinite(v)?Math.min(max,Math.max(min,v)):def;
+    if(!Array.isArray(d.allCards)||d.allCards.length<20)throw new Error("bad cards");
+    const allCards=d.allCards.map(c=>{
+      if(!c||![0,1,2,3].includes(c.suit)||!RANKS.includes(c.rank)||!Number.isFinite(c.uid))throw new Error("bad card");
+      return{uid:c.uid,suit:c.suit,rank:c.rank,
+        enh:c.enh&&ENH[c.enh]?c.enh:null,
+        bonusChips:num(c.bonusChips,0,0,1e9),destroyed:!!c.destroyed};
+    });
+    const byUid=new Map(allCards.map(c=>[c.uid,c]));
+    const pile=uids=>{
+      if(!Array.isArray(uids))throw new Error("bad pile");
+      return uids.map(u=>{const c=byUid.get(u);if(!c)throw new Error("bad pile uid");return c});
+    };
+    if(!Array.isArray(d.jokers)||!Array.isArray(d.consumables))throw new Error("bad items");
+    const jokers=d.jokers.map(j=>{
+      if(!j||!jokerDef(j.id)||!Number.isFinite(j.uid))throw new Error("bad joker");
+      return{uid:j.uid,id:j.id,
+        edition:j.edition&&EDITIONS[j.edition]?j.edition:null,
+        sellBonus:num(j.sellBonus,0,0,1e9),
+        data:j.data&&typeof j.data==="object"?j.data:{}};
+    });
+    const consumables=d.consumables.map(c=>{
+      if(c&&c.kind==="planet"&&HANDS[c.hand])return{kind:"planet",hand:c.hand};
+      if(c&&c.kind==="tarot"&&TAROTS.some(t=>t.id===c.id))return{kind:"tarot",id:c.id};
+      throw new Error("bad consumable");
+    });
+    let shop=null;
+    if(d.shop&&Array.isArray(d.shop.items)){
+      shop={items:d.shop.items.map(it=>{
+        if(!it||!Number.isFinite(it.price))throw new Error("bad shop item");
+        if(it.kind==="joker"&&jokerDef(it.id))
+          return{kind:"joker",id:it.id,edition:it.edition&&EDITIONS[it.edition]?it.edition:null,price:it.price,sold:!!it.sold};
+        if(it.kind==="planet"&&HANDS[it.hand])return{kind:"planet",hand:it.hand,price:it.price,sold:!!it.sold};
+        if(it.kind==="tarot"&&TAROTS.some(t=>t.id===it.id))return{kind:"tarot",id:it.id,price:it.price,sold:!!it.sold};
+        throw new Error("bad shop item");
+      }),rerolls:num(d.shop.rerolls,0,0,1e6),voucher:null};
+      const sv=d.shop.voucher;
+      if(sv&&VOUCHERS.some(v=>v.id===sv.id)&&Number.isFinite(sv.price))
+        shop.voucher={id:sv.id,price:sv.price,sold:!!sv.sold};
+    }
+    if(d.phase==="shop"&&!shop)throw new Error("shop missing");
+    if(d.phase==="payout"&&(!d.payout||!Array.isArray(d.payout.lines)))throw new Error("payout missing");
+    newRun();
+    G.started=true;G.recorded=!!d.recorded;G.payout=d.payout||null;
+    G.ante=Math.floor(num(d.ante,1,1,9999));G.blindIdx=d.blindIdx;
+    G.deckId=deckDef(d.deckId).id;
+    G.challengeId=challengeDef(d.challengeId)?d.challengeId:null;
+    G.goalAnte=Math.floor(num(d.goalAnte,G.challengeId?challengeDef(G.challengeId).goalAnte:8,1,9999));
+    G.money=Math.floor(num(d.money,0,0,1e12));G.phase=d.phase;G.endless=!!d.endless;
+    G.jokers=jokers;G.consumables=consumables;
+    G.jokerSlots=Math.floor(num(d.jokerSlots,5,1,20));
+    G.consumableSlots=Math.floor(num(d.consumableSlots,2,0,20));
+    G.vouchers=new Set((Array.isArray(d.vouchers)?d.vouchers:[]).filter(id=>VOUCHERS.some(v=>v.id===id)));
+    Object.keys(HANDS).forEach(k=>{G.levels[k]=Math.floor(num(d.levels&&d.levels[k],1,1,999))});
+    G.handPlayedCount={};
+    Object.keys(HANDS).forEach(k=>{
+      const n=d.handPlayedCount&&d.handPlayedCount[k];
+      if(Number.isFinite(n)&&n>0)G.handPlayedCount[k]=Math.floor(n);
+    });
+    G.lastConsumable=d.lastConsumable&&typeof d.lastConsumable==="object"?d.lastConsumable:null;
+    G.allCards=allCards;G.deck=pile(d.deck);G.hand=pile(d.hand);G.discardPile=pile(d.discardPile);
+    const handUids=new Set(G.hand.map(c=>c.uid));
+    G.selected=new Set((Array.isArray(d.selected)?d.selected:[]).filter(u=>handUids.has(u)));
+    G.score=num(d.score,0,0,1e15);G.target=num(d.target,blindInfo(G.blindIdx).target,1,1e15);
+    G.handsLeft=Math.floor(num(d.handsLeft,4,0,99));
+    G.discardsLeft=Math.floor(num(d.discardsLeft,3,0,99));
+    G.discardsUsed=Math.floor(num(d.discardsUsed,0,0,99));
+    G.handSize=Math.floor(num(d.handSize,8,1,30));
+    G.boss=BOSSES.find(b=>b.id===d.bossId)||G.boss;
+    G.lastBossId=d.lastBossId||G.boss.id;
+    const tags=(Array.isArray(d.tagIds)?d.tagIds:[]).map(id=>TAGS.find(t=>t.id===id)).filter(Boolean);
+    G.tags=tags.length>=2?tags:[rand(TAGS),rand(TAGS)];
+    G.pending=d.pending&&typeof d.pending==="object"?d.pending:{};
+    G.roundHandTypes=(Array.isArray(d.roundHandTypes)?d.roundHandTypes:[]).filter(t=>HANDS[t]);
+    G.playedThisAnte=new Set((Array.isArray(d.playedThisAnte)?d.playedThisAnte:[]).filter(u=>byUid.has(u)));
+    G.mouthType=d.mouthType&&HANDS[d.mouthType]?d.mouthType:null;
+    G.sortBy=d.sortBy==="suit"?"suit":"rank";
+    G.shop=shop;G.lock=false;
+    const st=d.stats&&typeof d.stats==="object"?d.stats:{};
+    G.stats={hands:Math.floor(num(st.hands,0,0,1e9)),bestHand:num(st.bestHand,0,0,1e15),
+      bestType:typeof st.bestType==="string"?st.bestType:"",
+      blindsWon:Math.floor(num(st.blindsWon,0,0,1e9)),moneyEarned:num(st.moneyEarned,0,0,1e12)};
+    uidSeq=Math.max(1,Math.floor(num(d.uidSeq,1,1,1e12)),
+      ...allCards.map(c=>c.uid+1),...jokers.map(j=>j.uid+1));
+    closeModal();
+    $("played").innerHTML="";
+    if(G.phase==="blindselect")showBlindSelect();
+    else if(G.phase==="shop"){
+      const e=pushScreen("shop","scr-shop","商店",{shop:G.shop,money:G.money,ante:G.ante,blindIdx:G.blindIdx});
+      renderShopEntry(e);renderAll();
+    }
+    else if(G.phase==="payout"){
+      const e=pushScreen("end-payout","scr-end","盲注结算",payoutEntryData());
+      renderPayoutEntry(e);renderAll();
+    }
+    else if(G.phase==="win"){
+      const e=pushScreen("end-win","scr-end","通关结算",winEntryData());
+      renderWinEntry(e);renderAll();
+    }
+    else{
+      $("stage-msg").textContent=G.blindIdx===2?`⚠ ${G.boss.name}：${G.boss.desc}`:"";
+      const e=pushScreen("play",null,"对局");renderPlayEntry(e);
+    }
+    return true;
+  }catch(e){
+    clearSave();newRun();renderAll();
+    navStack=[{key:"title",screen:"scr-title",label:"游戏首页",scroll:0}];
+    hideModalRaw();showScreenRaw("scr-title");refreshTitle();
+    return false;
+  }
+}
+function continueGame(){
+  const d=readSave();
+  if(!d||!restoreSave(d)){toast("存档已损坏，已清除");refreshTitle();return}
+  sfx.win();toast(`已恢复到底注 ${G.ante}`);
+}
+function refreshTitle(){
+  const d=readSave();
+  const btn=$("btn-continue");
+  if(d){
+    const phaseName={blindselect:"选择盲注",play:["小盲注","大盲注","Boss 盲注"][d.blindIdx]+"挑战中",
+      shop:"商店",payout:"盲注结算",win:"已通关"}[d.phase]||"";
+    const modeName=d.challengeId&&challengeDef(d.challengeId)?"挑战 · "+challengeDef(d.challengeId).name:deckDef(d.deckId).name;
+    btn.innerHTML=`▶ 继续游戏<small>${modeName} · 底注 ${Math.floor(d.ante)}${d.endless?"（无尽）":""} · ${phaseName} · $${Math.floor(d.money||0)} · 小丑 ${Array.isArray(d.jokers)?d.jokers.length:0} 张</small>`;
+    btn.style.display="";
+  }else btn.style.display="none";
+  $("title-records").innerHTML=`<div class="rec-title">🏆 最佳战绩</div>
+    <div class="rec-grid">
+      <div class="rec"><div class="v">${records.bestAnte||"—"}</div><div class="k">最高底注</div></div>
+      <div class="rec"><div class="v">${records.bestHand?fmt(records.bestHand):"—"}</div><div class="k">最佳单手</div></div>
+      <div class="rec"><div class="v">${records.wins}</div><div class="k">通关次数</div></div>
+      <div class="rec"><div class="v">${records.games}</div><div class="k">总对局</div></div>
+    </div>
+    <div style="font-size:12.5px;font-weight:900;color:#ffd166;margin-top:8px">
+      🏆 挑战通关 ${Object.keys(records.challenges).length} / ${CHALLENGES.length}
+      ${Object.keys(records.deckWins).length?` · 牌组通关 ${Object.values(records.deckWins).reduce((a,b)=>a+b,0)} 次`:""}
+    </div>`;
+}
+
+function renderTitleEntry(entry){
+  showScreenRaw("scr-title");refreshTitle();
+  $("scr-title").scrollTop=entry.scroll||0;
+}
+
+/* ================= 牌型判定 ================= */
+function evaluate(cards){
+  const ff=hasJoker("fourfingers");
+  const need=ff?4:5;
+  const real=cards.filter(c=>c.enh!=="stone");
+  const stones=cards.filter(c=>c.enh==="stone");
+  const counts={};real.forEach(c=>counts[c.rank]=(counts[c.rank]||0)+1);
+  const groups=Object.entries(counts).map(([r,n])=>({rank:+r,n})).sort((a,b)=>b.n-a.n||b.rank-a.rank);
+  const hasPair=groups.some(g=>g.n>=2),hasThree=groups.some(g=>g.n>=3),hasFour=groups.some(g=>g.n>=4);
+  const pairCount=groups.filter(g=>g.n>=2).length;
+  const hasTwoPair=pairCount>=2;
+  const hasFull=hasThree&&pairCount>=2;
+  // 同花
+  let flushSuit=-1,flushCards=[];
+  for(let s=0;s<4;s++){
+    const cs=real.filter(c=>suitIs(c,s));
+    if(cs.length>=need&&cs.length>flushCards.length){flushSuit=s;flushCards=cs}
+  }
+  const hasFlush=flushSuit>=0;
+  // 顺子
+  function straightIn(list){
+    const ranks=[...new Set(list.map(c=>c.rank))];
+    if(ranks.includes(14))ranks.push(1);
+    let best=null;
+    for(let hi=14;hi>=5;hi--){
+      const run=[];for(let r=hi;r>hi-need;r--)run.push(r===1?14:r);
+      if(run.every(r=>ranks.includes(r))){best=run;break}
+    }
+    if(!best)return null;
+    const used=new Set(),scoring=[];
+    best.forEach(r=>{const c=list.find(c=>c.rank===r&&!used.has(c.uid));if(c){used.add(c.uid);scoring.push(c)}});
+    return scoring;
+  }
+  const straightCards=straightIn(real);
+  const hasStraight=!!straightCards;
+  let type,scoring;
+  const sfCards=hasFlush?straightIn(flushCards):null;
+  if(sfCards){type="sflush";scoring=sfCards}
+  else if(hasFull&&hasFlush&&real.length>=5){type="flushhouse";scoring=real.slice()}
+  else if(hasFour){type="four";const r=groups[0].rank;scoring=real.filter(c=>c.rank===r)}
+  else if(hasFull){type="full";scoring=real.slice()}
+  else if(hasFlush){type="flush";scoring=flushCards.slice(0,5)}
+  else if(hasStraight){type="straight";scoring=straightCards}
+  else if(hasThree){type="three";const r=groups[0].rank;scoring=real.filter(c=>c.rank===r)}
+  else if(hasTwoPair){type="twopair";const rs=groups.filter(g=>g.n>=2).slice(0,2).map(g=>g.rank);scoring=real.filter(c=>rs.includes(c.rank))}
+  else if(hasPair){type="pair";const r=groups[0].rank;scoring=real.filter(c=>c.rank===r)}
+  else{type="high";scoring=real.length?[real.reduce((a,c)=>c.rank>a.rank?c:a)]:[]}
+  if(hasJoker("splash"))scoring=cards.slice();
+  else scoring=[...scoring,...stones.filter(s=>!scoring.includes(s))];
+  // 按打出顺序排序计分牌
+  scoring.sort((a,b)=>cards.indexOf(a)-cards.indexOf(b));
+  return{type,scoring,contains:{pair:hasPair,twopair:hasTwoPair,three:hasThree,four:hasFour,straight:hasStraight,flush:hasFlush,full:hasFull}};
+}
+function handBase(type){
+  const h=HANDS[type],lv=G.levels[type];
+  let chips=h.chips+h.upC*(lv-1),mult=h.mult+h.upM*(lv-1);
+  if(G.blindIdx===2&&G.boss&&G.boss.halveBase){chips=Math.ceil(chips/2);mult=Math.max(1,Math.ceil(mult/2))}
+  return{chips,mult,level:lv};
+}
+
+/* ================= 计分（生成动画事件） ================= */
+function computeScore(played,held){
+  const ev=evaluate(played);
+  const base=handBase(ev.type);
+  const ctx={G,type:ev.type,contains:ev.contains,played,scoring:ev.scoring,held,
+    has:id=>hasJoker(id)};
+  // 出牌前钩子（绿小丑涨倍率、照片重置等）
+  G.jokers.forEach(inst=>{const d=jokerDef(inst.id);if(d.onPlayStart)d.onPlayStart(ctx,inst)});
+  let chips=base.chips,mult=base.mult;
+  const events=[{kind:"base",chips,mult}];
+  const apply=(eff,src)=>{
+    if(!eff)return;
+    if(eff.chips)chips+=eff.chips;
+    if(eff.mult)mult+=eff.mult;
+    if(eff.xmult)mult*=eff.xmult;
+    events.push({kind:src.kind,uid:src.uid,jokerUid:src.jokerUid,eff,chips,mult});
+  };
+  // 计分牌逐张
+  for(const card of ev.scoring){
+    if(isDebuffed(card)){events.push({kind:"debuff",uid:card.uid,chips,mult});continue}
+    let cardChips=card.enh==="stone"?50:rankChips(card.rank)+(card.bonusChips||0);
+    const eff={chips:cardChips};
+    if(card.enh==="bonus")eff.chips+=30;
+    if(card.enh==="mult")eff.mult=4;
+    if(card.enh==="glass")eff.xmult=2;
+    if(card.enh==="lucky"){
+      if(Math.random()<0.2)eff.mult=(eff.mult||0)+20;
+      if(Math.random()<1/15){G.money+=20;eff.label="+$20!"}
+    }
+    apply(eff,{kind:"card",uid:card.uid});
+    for(const inst of G.jokers){
+      const d=jokerDef(inst.id);
+      if(d.perCard)apply(d.perCard(ctx,card,inst),{kind:"joker",jokerUid:inst.uid,uid:card.uid});
+    }
+  }
+  // 手牌保留效果（钢铁、男爵等）
+  for(const card of held){
+    if(isDebuffed(card))continue;
+    if(card.enh==="steel")apply({xmult:1.5},{kind:"held",uid:card.uid});
+    for(const inst of G.jokers){
+      const d=jokerDef(inst.id);
+      if(d.held)apply(d.held(ctx,card,inst),{kind:"joker",jokerUid:inst.uid,uid:card.uid});
+    }
+  }
+  // 小丑主效果 + 版本
+  for(const inst of G.jokers){
+    const d=jokerDef(inst.id);
+    if(d.main)apply(d.main(ctx,inst),{kind:"joker",jokerUid:inst.uid});
+    if(inst.edition==="foil")apply({chips:50},{kind:"joker",jokerUid:inst.uid});
+    if(inst.edition==="holo")apply({mult:10},{kind:"joker",jokerUid:inst.uid});
+    if(inst.edition==="poly")apply({xmult:1.5},{kind:"joker",jokerUid:inst.uid});
+  }
+  const total=Math.floor(chips*mult);
+  return{ev,base,events,chips,mult,total,ctx};
+}
+
+/* ================= 音效 ================= */
+let audioCtx=null,soundOn=true;
+function beep(freq,dur=0.09,type="square",vol=0.05){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+    o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+const sfx={
+  select:()=>beep(660,.06),deselect:()=>beep(440,.06),deal:()=>beep(520,.05,"triangle"),
+  chip:i=>beep(700+i*60,.07),mult:()=>beep(980,.09),xmult:()=>{beep(880,.08);setTimeout(()=>beep(1320,.12),60)},
+  coin:()=>{beep(1320,.07,"square",.04);setTimeout(()=>beep(1760,.12,"square",.04),70)},
+  error:()=>beep(160,.16,"sawtooth",.05),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.07),i*110)),
+  lose:()=>[392,330,262,196].forEach((f,i)=>setTimeout(()=>beep(f,.2,"triangle",.07),i*140)),
+};
+
+/* ================= 通用 UI ================= */
+let toastTimer=null;
+function toast(msg,ms=2200){
+  const t=$("toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),ms);
+}
+/* ================= 页面历史栈 =================
+   每打开一个新界面（首页/牌组/挑战/图鉴列表/图鉴详情/盲注/对局/结算/商店/
+   商店商品详情/菜单/牌型表等弹窗）就入栈；点左上角返回弹出当前页，
+   回到上一个打开过的页面，并恢复它离开时的状态（滚动位置、图鉴分类与搜索、
+   商店商品与金钱、盲注/结算数据）。只有栈里只剩游戏首页时，
+   点返回才回游戏角落（../../）。确认类弹窗（覆盖存档/离开确认）不入栈，
+   点返回只是取消它。 */
+const ALL_SCREENS=["scr-title","scr-blind","scr-shop","scr-end","scr-deck","scr-challenge","scr-codex"];
+let navStack=[{key:"title",screen:"scr-title",label:"游戏首页",scroll:0}];
+let currentScreen="scr-title";
+let modalTransient=false;
+const topNav=()=>navStack[navStack.length-1];
+function updateBackLabel(){
+  $("back-home").textContent=navStack.length<=1?"← 返回游戏角落":"← 返回上一页";
+}
+function showScreenRaw(id){
+  ALL_SCREENS.forEach(s=>$(s).classList.toggle("on",s===id));
+  currentScreen=id;updateBackLabel();
+}
+function hideModalRaw(){$("modal").classList.remove("on");modalTransient=false}
+function showModalRaw(html,scroll){
+  $("modal-card").innerHTML=html;$("modal").classList.add("on");
+  $("modal-card").scrollTop=scroll||0;
+}
+/* 离开当前页前，把它的状态记回栈里，返回时原样恢复 */
+function captureExit(entry){
+  entry=entry||topNav();if(!entry)return;
+  if(entry.modal)entry.scroll=$("modal-card").scrollTop;
+  else if(entry.screen&&$(entry.screen))entry.scroll=$(entry.screen).scrollTop;
+  if(entry.key==="codex"){entry.tab=codexTab;entry.query=codexQuery}
+  if(entry.key==="shop"&&G&&G.shop&&entry.shop===G.shop)entry.money=G.money;
+  if(entry.key==="blind"&&G&&entry.ante===G.ante&&entry.blindIdx===G.blindIdx){
+    entry.money=G.money;entry.tags=G.tags;
+  }
+}
+function pushNav(entry){
+  captureExit();
+  const top=topNav();
+  /* 同一页内部刷新（图鉴切分类、跳过盲注、菜单切音效）不重复入栈，只更新状态 */
+  if(top&&top.key===entry.key&&!!top.modal===!!entry.modal){
+    const scroll=top.scroll;Object.assign(top,entry);top.scroll=scroll;
+    updateBackLabel();return top;
+  }
+  navStack.push(entry);updateBackLabel();return entry;
+}
+function pushScreen(key,screen,label,data){
+  hideModalRaw();
+  return pushNav(Object.assign({key,screen,label,scroll:0},data||{}));
+}
+/* 弹窗页（图鉴详情/商品详情/菜单/牌型表…）：入栈，返回时回到打开它的页面 */
+function showModalPage(key,html,bind,label){
+  const entry=pushNav({key,modal:true,screen:currentScreen,label:label||"详情",html,bind,scroll:0});
+  showModalRaw(entry.html,entry.scroll);
+  if(bind)bind();
+  updateBackLabel();return entry;
+}
+/* 确认类弹窗：不入栈，点返回/点空白只是取消 */
+function showConfirmModal(html,bind){
+  captureExit();modalTransient=true;
+  showModalRaw(html,0);modalTransient=true;
+  if(bind)bind();
+}
+/* 程序化关闭弹窗（出售/使用/确认后前进）：弹出该弹窗页，不恢复上一页 */
+function closeModal(){
+  if(modalTransient){hideModalRaw();return}
+  const top=topNav();
+  if(top&&top.modal)navStack.pop();
+  hideModalRaw();updateBackLabel();
+}
+function renderScreenEntry(entry){
+  switch(entry.key){
+    case "title":renderTitleEntry(entry);break;
+    case "deck":renderDeckEntry(entry);break;
+    case "challenge":renderChallengeEntry(entry);break;
+    case "codex":renderCodexEntry(entry);break;
+    case "blind":renderBlindEntry(entry);break;
+    case "play":renderPlayEntry(entry);break;
+    case "shop":renderShopEntry(entry);break;
+    case "end-payout":renderPayoutEntry(entry);break;
+    case "end-over":renderGameOverEntry(entry);break;
+    case "end-win":renderWinEntry(entry);break;
+    default:showScreenRaw(entry.screen);
+  }
+}
+function restoreEntry(entry){
+  if(entry.modal){
+    const idx=navStack.indexOf(entry);
+    let under=null;
+    for(let i=idx-1;i>=0;i--)if(!navStack[i].modal){under=navStack[i];break}
+    if(under)renderScreenEntry(under);else showScreenRaw(entry.screen);
+    showModalRaw(entry.html,entry.scroll);
+    if(entry.bind)entry.bind();
+  }else{
+    hideModalRaw();renderScreenEntry(entry);
+  }
+  updateBackLabel();
+}
+$("modal").addEventListener("click",e=>{
+  if(e.target.id!=="modal")return;
+  if(modalTransient)closeModal();
+  else if(topNav()&&topNav().modal)goBack();
+  else hideModalRaw();
+});
+function floatText(text,color,x,y){
+  const el=document.createElement("div");el.className="float";el.textContent=text;el.style.color=color;
+  el.style.left=x+"px";el.style.top=y+"px";$("phone").appendChild(el);
+  setTimeout(()=>el.remove(),1050);
+}
+function cardHTML(c,extra="",interactive=false){
+  const ia=interactive?` role="button" tabindex="0" aria-label="${c.enh==="stone"?"石头牌":SUITS[c.suit].name+rankLabel(c.rank)}"`:"";
+  if(c.enh==="stone")return `<div class="card enh-stone ${extra}" data-uid="${c.uid}"${ia}>
+    <div class="center">◆</div><div class="enh">石头 +50</div></div>`;
+  const suit=SUITS[c.suit],rl=rankLabel(c.rank);
+  const center=c.rank>=11?`<div class="center face">${rl}</div>`:`<div class="center">${suit.s}</div>`;
+  const enh=c.enh?`<div class="enh">${ENH[c.enh].name}${c.bonusChips?" +"+c.bonusChips:""}</div>`
+    :(c.bonusChips?`<div class="enh">+${c.bonusChips}</div>`:"");
+  return `<div class="card ${suit.red?"red":""} ${c.enh?"enh-"+c.enh:""} ${isDebuffed(c)?"debuffed":""} ${extra}" data-uid="${c.uid}"${ia}>
+    <div class="corner">${rl}<small>${suit.s}</small></div>${center}
+    <div class="corner br">${rl}<small>${suit.s}</small></div>${enh}</div>`;
+}
+function jokerDesc(inst){const d=jokerDef(inst.id);return d.dynamicDesc?d.dynamicDesc(inst):d.desc}
+function sellValue(inst){return Math.max(1,Math.floor(jokerDef(inst.id).cost/2))+(inst.sellBonus||0)}
+function renderHUD(){
+  $("hud-ante").textContent=G.ante+" / "+(G.goalAnte||8)+(G.endless?" ∞":"");
+  $("hud-mode").textContent=G.started&&(G.challengeId||G.deckId!=="standard")?modeLabel():"";
+  const bi=blindInfo(G.blindIdx);
+  const hb=$("hud-blind");hb.textContent=bi.name;hb.classList.toggle("boss",!!bi.boss);
+  $("hud-money").textContent=G.money;
+  $("score-now").textContent=fmt(G.score);
+  $("score-target").innerHTML="目标 <b>"+fmt(G.target)+"</b>";
+  const pct=Math.min(100,G.score/G.target*100);
+  const fill=$("bar-fill");fill.style.width=pct+"%";fill.classList.toggle("full",pct>=100);
+  $("meta-left").textContent=`出牌 ${G.handsLeft} · 弃牌 ${G.discardsLeft}`;
+  $("btn-deck").textContent="牌组 "+G.deck.length;
+  $("btn-sort").textContent=G.sortBy==="rank"?"⇅ 按点数":"⇅ 按花色";
+  const bp=$("btn-play"),bd=$("btn-discard");
+  bp.innerHTML=`出牌<small>剩余 ${G.handsLeft} 次</small>`;
+  bd.innerHTML=`弃牌<small>剩余 ${G.discardsLeft} 次</small>`;
+  bp.disabled=G.lock||G.phase!=="play"||G.selected.size===0||G.handsLeft<=0;
+  bd.disabled=G.lock||G.phase!=="play"||G.selected.size===0||G.discardsLeft<=0;
+}
+function renderJokers(){
+  const wrap=$("jokers");let html="";
+  G.jokers.forEach(inst=>{
+    const d=jokerDef(inst.id);
+    let val="";
+    if(d.scaling&&inst.data&&inst.data.v!==undefined){
+      const v=inst.data.v;
+      val=d.scaling==="mult"?`+${v} 倍率`:d.scaling==="chips"?`+${v} 筹码`:d.scaling==="xmult"?`×${fmtMult(v)}`:`$${v}/回合`;
+    }
+    html+=`<button class="joker" data-joker="${inst.uid}" style="background:linear-gradient(165deg,${d.color},#1b1b2a)">
+      ${inst.edition?`<span class="edition">${EDITIONS[inst.edition].name}</span>`:""}
+      <span class="jicon">${d.icon}</span><span class="jname">${d.name}</span>
+      ${val?`<span class="jval">${val}</span>`:""}</button>`;
+  });
+  for(let i=G.jokers.length;i<G.jokerSlots;i++)html+=`<div class="slot" style="flex:1;max-width:66px">小丑<br>槽位</div>`;
+  wrap.innerHTML=html;
+  wrap.querySelectorAll("[data-joker]").forEach(el=>el.onclick=()=>jokerDetail(+el.dataset.joker,G.phase!=="play"));
+  const cw=$("consumables");let ch="";
+  G.consumables.forEach((c,i)=>{
+    const isPlanet=c.kind==="planet";
+    const name=isPlanet?HANDS[c.hand].planet:TAROTS.find(t=>t.id===c.id).name;
+    const icon=isPlanet?"🪐":TAROTS.find(t=>t.id===c.id).icon;
+    ch+=`<button class="cons" data-cons="${i}" style="background:linear-gradient(165deg,${isPlanet?"#2456a6":"#7b2d8b"},#1b1b2a)">
+      <span class="cicon">${icon}</span><span class="cname">${name}</span></button>`;
+  });
+  for(let i=G.consumables.length;i<G.consumableSlots;i++)ch+=`<div class="slot" style="width:46px">消耗<br>牌</div>`;
+  cw.innerHTML=ch;
+  cw.querySelectorAll("[data-cons]").forEach(el=>el.onclick=()=>consumableDetail(+el.dataset.cons,G.phase!=="play"));
+}
+function sortedHand(){
+  const h=G.hand.slice();
+  if(G.sortBy==="rank")h.sort((a,b)=>(b.enh==="stone"?-1:b.rank)-(a.enh==="stone"?-1:a.rank)||a.suit-b.suit);
+  else h.sort((a,b)=>a.suit-b.suit||b.rank-a.rank);
+  return h;
+}
+let dealAnim=false;
+function renderHand(){
+  const wrap=$("hand");const cards=sortedHand();
+  const desktop=window.innerWidth>=900;
+  const wrapW=$("handwrap").clientWidth||Math.min(window.innerWidth,430);
+  const containerW=desktop?wrapW-52:Math.min(window.innerWidth,430)-20;
+  const cw=desktop?Math.max(70,Math.min(96,containerW/6.8))
+                  :Math.max(50,Math.min(66,containerW*0.165));
+  document.documentElement.style.setProperty("--cw",cw+"px");
+  const step=cards.length>1?Math.min(cw*0.78,(containerW-cw)/(cards.length-1)):cw;
+  wrap.innerHTML=cards.map((c,i)=>{
+    const sel=G.selected.has(c.uid)?"sel":"";
+    const deal=dealAnim?"deal":"";
+    return `<div style="margin-left:${i===0?0:step-cw}px;z-index:${i};${dealAnim?`animation-delay:${i*45}ms`:""}" class="${deal}">${cardHTML(c,sel,true)}</div>`;
+  }).join("");
+  wrap.querySelectorAll(".card").forEach(el=>el.onclick=()=>toggleSelect(+el.dataset.uid));
+  dealAnim=false;
+}
+function renderPreview(){
+  const pv=$("preview");
+  if(G.phase!=="play"||G.selected.size===0){
+    pv.innerHTML=`<div class="handname" style="font-size:17px;color:#cdeee2">${G.phase==="play"?"点选手牌（最多 5 张）":""}</div>`;
+    return;
+  }
+  const sel=G.hand.filter(c=>G.selected.has(c.uid));
+  const ev=evaluate(sel),base=handBase(ev.type);
+  pv.innerHTML=`<div class="handname">${HANDS[ev.type].name} <span class="lv">Lv.${base.level}</span></div>
+    <div class="chipmult"><span class="cm chips" id="cm-chips">${base.chips}</span>×
+    <span class="cm mult" id="cm-mult">${fmtMult(base.mult)}</span></div>`;
+}
+function renderAll(){renderHUD();renderJokers();renderHand();renderPreview();saveGame()}
+function toggleSelect(uid){
+  if(G.lock||G.phase!=="play")return;
+  if(G.selected.has(uid)){G.selected.delete(uid);sfx.deselect()}
+  else{
+    if(G.selected.size>=5){toast("最多选 5 张牌");sfx.error();return}
+    G.selected.add(uid);sfx.select();
+  }
+  renderHand();renderPreview();renderHUD();saveGame();
+}
+
+/* ================= 盲注流程 ================= */
+function startGame(deckId,challengeId){
+  newRun(deckId||(G?G.deckId:"standard"),challengeId===undefined?(G?G.challengeId:null):challengeId);
+  G.started=true;renderAll();$("played").innerHTML="";$("stage-msg").textContent="";
+  showBlindSelect();
+  if(G.challengeId)toast(`挑战「${challengeDef(G.challengeId).name}」开始！`);
+  else if(G.deckId!=="standard")toast(`${deckDef(G.deckId).name} 开局！`);
+}
+function blindEntryData(){
+  return{ante:G.ante,blindIdx:G.blindIdx,goalAnte:G.goalAnte,endless:G.endless,
+    money:G.money,boss:G.boss,tags:G.tags,challengeId:G.challengeId,mode:modeLabel()};
+}
+function showBlindSelect(){
+  G.phase="blindselect";renderAll();
+  const entry=pushScreen("blind","scr-blind","盲注选择",blindEntryData());
+  renderBlindEntry(entry);
+}
+function renderBlindEntry(entry){
+  const ante=entry.ante??G.ante,blindIdx=entry.blindIdx??G.blindIdx;
+  const boss=entry.boss||G.boss,tags=entry.tags||G.tags;
+  const sameBlind=G.ante===ante&&G.blindIdx===blindIdx;
+  const live=sameBlind&&G.phase==="blindselect";
+  const playLabel=live?"▶ 挑战"
+    :sameBlind&&G.phase==="play"?"▶ 继续挑战"
+    :sameBlind&&G.phase==="payout"?"查看结算"
+    :sameBlind&&G.phase==="shop"?"返回商店"
+    :sameBlind&&G.phase==="win"?"🏆 查看通关结果"
+    :"返回当前进度";
+  let html=`<h2 class="disp">选择盲注</h2>
+    <div class="sub">底注 ${ante} / ${entry.goalAnte||8}${entry.endless?"（无尽模式）":""} · 金钱 <b style="color:#ffd166">$${entry.money??G.money}</b><br>${entry.mode||modeLabel()}</div>`;
+  for(let i=0;i<3;i++){
+    const bi=blindInfoAt(i,ante,boss,entry.challengeId),cur=i===blindIdx,done=i<blindIdx;
+    html+=`<div class="blind-card ${cur?"current":""} ${done?"done":""}">
+      <div class="bhead"><span class="bname ${bi.boss?"boss":""}">${done?"✓ ":""}${bi.name}</span>
+      <span style="font-weight:900;color:#ffd166">奖励 $${bi.reward}</span></div>
+      <div class="btarget">目标分数 <b>${fmt(bi.target)}</b></div>
+      <div class="bdesc">${bi.boss?boss.desc:""}</div>`;
+    if(cur){
+      html+=`<div class="brow"><button class="bigbtn green" data-blind="play">${playLabel}</button>`;
+      if(live&&i<2)html+=`<button class="bigbtn ghost" data-blind="skip">跳过</button></div>
+        <div style="margin-top:9px;font-size:13px;font-weight:700">跳过奖励：<span class="tagchip">${tags[i].name}</span> ${tags[i].desc}</div>`;
+      else html+=`</div>`;
+    }
+    html+=`</div>`;
+  }
+  html+=`<button class="bigbtn ghost" id="blind-chart" style="margin-top:2px">牌型表</button>`;
+  const scr=$("scr-blind");scr.innerHTML=html;showScreenRaw("scr-blind");
+  scr.scrollTop=entry.scroll||0;
+  scr.querySelector('[data-blind="play"]').onclick=()=>{
+    sfx.deal();
+    if(live)startBlind();else pushCurrentProgress();
+  };
+  const skip=scr.querySelector('[data-blind="skip"]');
+  if(skip)skip.onclick=()=>skipBlind();
+  $("blind-chart").onclick=showChart;
+  renderAll();
+}
+function renderPlayEntry(entry){
+  showScreenRaw(null);renderAll();
+}
+/* 回到当前对局进度所在的页面（从已翻篇的旧页面点「返回当前进度」时用） */
+function pushCurrentProgress(){
+  if(!G||!G.started){showDeckSelect();return}
+  if(G.phase==="blindselect")showBlindSelect();
+  else if(G.phase==="play"){const e=pushScreen("play",null,"对局");renderPlayEntry(e)}
+  else if(G.phase==="payout"){
+    const e=pushScreen("end-payout","scr-end","盲注结算",payoutEntryData());renderPayoutEntry(e);
+  }
+  else if(G.phase==="shop"){
+    const e=pushScreen("shop","scr-shop","商店",{shop:G.shop,money:G.money,ante:G.ante,blindIdx:G.blindIdx});
+    renderShopEntry(e);
+  }
+  else if(G.phase==="win"){
+    const e=pushScreen("end-win","scr-end","通关结算",winEntryData());renderWinEntry(e);
+  }
+  else{
+    const e=pushScreen("end-over","scr-end","游戏结束",gameOverEntryData());renderGameOverEntry(e);
+  }
+}
+function skipBlind(){
+  const tag=G.tags[G.blindIdx];
+  applyTag(tag);sfx.coin();
+  G.blindIdx++;renderAll();showBlindSelect();
+}
+function applyTag(tag){
+  if(tag.id==="economy"){const gain=Math.min(40,G.money);G.money+=gain;toast(`经济标签 +$${gain}`)}
+  else if(tag.id==="investment"){G.pending.investment=true;toast("投资标签：击败 Boss +$25")}
+  else if(tag.id==="rare"){
+    if(G.challengeId==="no_joker"){
+      if(G.consumables.length<G.consumableSlots){G.consumables.push({kind:"planet",hand:rand(Object.keys(HANDS))});toast("稀有标签：获得 1 张星球牌")}
+      else{const h=rand(Object.keys(HANDS));G.levels[h]++;toast(`稀有标签：${HANDS[h].name} 升级至 Lv.${G.levels[h]}`)}
+    }else{G.pending.rareTag=true;toast("稀有标签：下个商店有免费稀有小丑")}
+  }
+  else if(tag.id==="coupon"){G.pending.coupon=true;toast("优惠券标签：下个商店全免费")}
+  else if(tag.id==="juggle"){G.pending.juggle=true;toast("杂耍标签：下个盲注手牌 +3")}
+  else if(tag.id==="meteor"){
+    let added=0;
+    while(G.consumables.length<G.consumableSlots&&added<2){
+      G.consumables.push({kind:"planet",hand:rand(Object.keys(HANDS))});added++;
+    }
+    if(added<2){const h=rand(Object.keys(HANDS));G.levels[h]++;toast(`流星标签：${HANDS[h].name} 升级至 Lv.${G.levels[h]}`)}
+    else toast("流星标签：获得 2 张星球牌");
+  }
+}
+function startBlind(){
+  G.phase="play";G.score=0;G.selected.clear();G.roundHandTypes=[];G.mouthType=null;
+  G.discardsUsed=0;G.target=blindInfo(G.blindIdx).target;
+  const lim=computeLimits();
+  G.handsLeft=lim.hands;G.discardsLeft=lim.discards;G.handSize=lim.size;
+  G.pending.juggle=false;
+  G.deck=shuffle(G.allCards.filter(c=>!c.destroyed));
+  G.hand=[];G.discardPile=[];
+  G.jokers.forEach(inst=>{const d=jokerDef(inst.id);if(d.onBlindStart)d.onBlindStart(inst)});
+  drawCards(G.handSize);
+  dealAnim=true;
+  $("played").innerHTML="";
+  $("stage-msg").textContent=G.blindIdx===2?`⚠ ${G.boss.name}：${G.boss.desc}`:"";
+  const entry=pushScreen("play",null,"对局");renderPlayEntry(entry);
+}
+function drawCards(n){
+  for(let i=0;i<n;i++){
+    if(!G.deck.length){
+      if(!G.discardPile.length)break;
+      G.deck=shuffle(G.discardPile);G.discardPile=[];
+    }
+    G.hand.push(G.deck.pop());
+  }
+}
+function refillHand(){drawCards(Math.max(0,G.handSize-G.hand.length))}
+
+/* ================= 出牌 / 弃牌 ================= */
+async function playHand(){
+  if(G.lock||G.phase!=="play"||!G.selected.size)return;
+  const played=sortedHand().filter(c=>G.selected.has(c.uid));
+  const held=G.hand.filter(c=>!G.selected.has(c.uid));
+  const ev0=evaluate(played);
+  if(G.blindIdx===2&&G.boss.must5&&played.length!==5){toast("通灵者：必须打出 5 张牌！");sfx.error();return}
+  if(G.challengeId==="flush_only"&&!ev0.contains.flush){
+    toast("同花之路：只能打出包含同花的牌型！");sfx.error();return;
+  }
+  if(G.blindIdx===2&&G.boss.oneType&&G.mouthType&&G.mouthType!==ev0.type){
+    toast(`嘴巴：本回合只能打${HANDS[G.mouthType].name}！`);sfx.error();return;
+  }
+  G.lock=true;renderHUD();
+  G.hand=held;G.selected.clear();
+  $("played").innerHTML=played.map(c=>cardHTML(c)).join("");
+  $("stage-msg").textContent="";
+  renderHand();
+  G.handPlayedCount[ev0.type]=(G.handPlayedCount[ev0.type]||0)+1;
+  const res=computeScore(played,held);
+  const base=res.base;
+  $("preview").innerHTML=`<div class="handname">${HANDS[res.ev.type].name} <span class="lv">Lv.${base.level}</span></div>
+    <div class="chipmult"><span class="cm chips" id="cm-chips">${base.chips}</span>×
+    <span class="cm mult" id="cm-mult">${fmtMult(base.mult)}</span></div>`;
+  await sleep(420);
+  const phoneRect=$("phone").getBoundingClientRect();
+  let chipIdx=0;
+  for(const e of res.events.slice(1)){
+    $("cm-chips").textContent=fmt(e.chips);
+    $("cm-mult").textContent=fmtMult(e.mult);
+    const eff=e.eff||{};
+    if(eff.chips){$("cm-chips").classList.remove("bump");void $("cm-chips").offsetWidth;$("cm-chips").classList.add("bump");sfx.chip(chipIdx++)}
+    if(eff.mult){$("cm-mult").classList.remove("bump");void $("cm-mult").offsetWidth;$("cm-mult").classList.add("bump");sfx.mult()}
+    if(eff.xmult){$("cm-mult").classList.remove("bump");void $("cm-mult").offsetWidth;$("cm-mult").classList.add("bump");sfx.xmult()}
+    if(e.uid){
+      const el=$("played").querySelector(`[data-uid="${e.uid}"]`)||$("hand").querySelector(`[data-uid="${e.uid}"]`);
+      if(el){
+        el.classList.add("scoring");setTimeout(()=>el.classList.remove("scoring"),430);
+        const r=el.getBoundingClientRect();
+        const label=eff.label||(eff.xmult?`×${fmtMult(eff.xmult)}`:eff.mult?`+${eff.mult} 倍率`:eff.chips?`+${eff.chips}`:"");
+        if(label)floatText(label,eff.xmult||eff.mult?"#ff9d94":"#7ee2ff",r.left-phoneRect.left+r.width/2-24,r.top-phoneRect.top-8);
+      }
+    }
+    if(e.jokerUid){
+      const el=$("jokers").querySelector(`[data-joker="${e.jokerUid}"]`);
+      if(el){el.classList.add("trigger");setTimeout(()=>el.classList.remove("trigger"),400)}
+    }
+    if(e.kind==="debuff")sfx.error();
+    await sleep(eff.xmult?430:300);
+  }
+  // 结算
+  G.score+=res.total;G.handsLeft--;G.stats.hands++;
+  if(res.total>G.stats.bestHand){G.stats.bestHand=res.total;G.stats.bestType=HANDS[res.ev.type].name}
+  G.roundHandTypes.push(res.ev.type);
+  if(G.blindIdx===2&&G.boss.oneType)G.mouthType=res.ev.type;
+  floatText("+"+fmt(res.total),"#ffe45e",phoneRect.width/2-40,phoneRect.height*0.34);
+  sfx.coin();renderHUD();renderJokers();
+  await sleep(650);
+  // 牌后效果
+  const ctx={G};
+  G.jokers.forEach(inst=>{const d=jokerDef(inst.id);if(d.afterHand)d.afterHand(ctx,inst)});
+  checkDeadJokers();
+  if(G.blindIdx===2&&G.boss.tooth)G.money=Math.max(0,G.money-played.length);
+  if(G.blindIdx===2&&G.boss.levelDown&&G.levels[res.ev.type]>1){
+    G.levels[res.ev.type]--;toast(`${HANDS[res.ev.type].name} 降至 Lv.${G.levels[res.ev.type]}`);
+  }
+  played.forEach(c=>{
+    G.playedThisAnte.add(c.uid);
+    if(c.enh==="glass"&&res.ev.scoring.includes(c)&&Math.random()<0.25){
+      c.destroyed=true;toast("玻璃牌碎裂了！");
+    }else G.discardPile.push(c);
+  });
+  $("played").innerHTML="";
+  if(G.score>=G.target){G.lock=false;endRound();return}
+  if(G.handsLeft<=0){G.lock=false;gameOver();return}
+  if(G.blindIdx===2&&G.boss.hook&&G.hand.length){
+    const n=Math.min(2,G.hand.length);
+    for(let i=0;i<n;i++){const idx=Math.floor(Math.random()*G.hand.length);G.discardPile.push(G.hand.splice(idx,1)[0])}
+    toast("钩子：随机弃掉 2 张手牌");
+  }
+  refillHand();dealAnim=true;G.lock=false;
+  $("stage-msg").textContent=G.blindIdx===2?`⚠ ${G.boss.name}：${G.boss.desc}`:"";
+  renderAll();
+}
+function checkDeadJokers(){
+  const dead=G.jokers.filter(j=>j.dead);
+  dead.forEach(j=>toast(`${jokerDef(j.id).name} 消失了！`));
+  G.jokers=G.jokers.filter(j=>!j.dead);
+}
+function discardCards(){
+  if(G.lock||G.phase!=="play"||!G.selected.size||G.discardsLeft<=0)return;
+  const cards=G.hand.filter(c=>G.selected.has(c.uid));
+  G.hand=G.hand.filter(c=>!G.selected.has(c.uid));
+  G.selected.clear();G.discardPile.push(...cards);
+  G.discardsLeft--;G.discardsUsed++;
+  const ctx={G};const moneyBefore=G.money;
+  G.jokers.forEach(inst=>{
+    const d=jokerDef(inst.id);
+    if(d.onDiscard)d.onDiscard(ctx,inst);
+    if(d.onDiscardCards)d.onDiscardCards(ctx,inst,cards);
+  });
+  if(G.money>moneyBefore){toast(`弃牌奖励 +$${G.money-moneyBefore}`);sfx.coin()}
+  else sfx.deal();
+  refillHand();dealAnim=true;renderAll();
+}
+
+/* ================= 回合结束 / 结算 ================= */
+function endRound(){
+  G.phase="payout";G.stats.blindsWon++;sfx.win();
+  const bi=blindInfo(G.blindIdx);
+  const lines=[];
+  lines.push([bi.name+" 奖励",bi.reward]);
+  if(G.handsLeft>0)lines.push([`剩余出牌 ×${G.handsLeft}`,G.handsLeft]);
+  const deck=deckDef(G.deckId),chal=challengeDef(G.challengeId);
+  const interestCap=Math.max(G.vouchers.has("seedmoney")?10:5,deck.interestCap||0);
+  const interestEvery=deck.interestEvery||5;
+  const interest=chal&&chal.noInterest?0:Math.min(interestCap,Math.floor(G.money/interestEvery));
+  if(interest>0)lines.push([`利息（每 $${interestEvery} 得 $1）`,interest]);
+  let jokerMoney=0;const ctx={G};
+  G.jokers.forEach(inst=>{
+    const d=jokerDef(inst.id);
+    if(d.endRound)jokerMoney+=d.endRound(ctx,inst)||0;
+    if(d.endRoundCheck)d.endRoundCheck(inst);
+  });
+  if(jokerMoney>0)lines.push(["小丑牌收入",jokerMoney]);
+  const goldCards=G.hand.filter(c=>c.enh==="gold"&&!isDebuffed(c)).length;
+  if(goldCards)lines.push([`黄金牌 ×${goldCards}`,goldCards*3]);
+  if(G.blindIdx===2&&G.pending.investment){lines.push(["投资标签",25]);G.pending.investment=false}
+  const total=lines.reduce((a,l)=>a+l[1],0);
+  G.money+=total;G.stats.moneyEarned+=total;
+  if(G.blindIdx===2)G.jokers.forEach(inst=>{const d=jokerDef(inst.id);if(d.onBossWin)d.onBossWin(inst)});
+  checkDeadJokers();
+  const isFinalBoss=G.blindIdx===2&&G.ante===(G.goalAnte||8)&&!G.endless;
+  G.payout={lines,total,score:G.score,target:G.target,boss:!!bi.boss,isFinalBoss};
+  renderAll();
+  const entry=pushScreen("end-payout","scr-end","盲注结算",payoutEntryData());
+  renderPayoutEntry(entry);
+}
+function payoutEntryData(){
+  return{payout:G.payout?Object.assign({},G.payout,{lines:G.payout.lines.map(l=>l.slice())}):null,
+    ante:G.ante,blindIdx:G.blindIdx};
+}
+function renderPayoutEntry(entry){
+  const p=entry.payout;if(!p)return;
+  const live=G.phase==="payout"&&G.payout&&entry.ante===G.ante&&entry.blindIdx===G.blindIdx;
+  const sameBlind=entry.ante===G.ante&&entry.blindIdx===G.blindIdx;
+  const btnLabel=live?(p.isFinalBoss?"🏆 领取奖励":"💰 领取并进入商店")
+    :sameBlind&&G.phase==="shop"?"💰 返回商店"
+    :sameBlind&&G.phase==="win"?"🏆 查看通关结果"
+    :"返回当前进度";
+  $("scr-end").innerHTML=`<h2 class="disp">${p.boss?"击败 Boss！":"盲注完成！"}</h2>
+    <div class="sub">得分 ${fmt(p.score)} / 目标 ${fmt(p.target)}</div>
+    <div>${p.lines.map(l=>`<div class="payline"><span>${l[0]}</span><b>+$${l[1]}</b></div>`).join("")}
+    <div class="payline total"><span>总计</span><b>+$${p.total}</b></div></div>
+    <div style="flex:1"></div>
+    <button class="bigbtn gold" id="btn-cashout" style="font-size:23px;padding:16px">${btnLabel}</button>`;
+  showScreenRaw("scr-end");$("scr-end").scrollTop=entry.scroll||0;
+  $("btn-cashout").onclick=()=>{
+    sfx.coin();
+    if(live){G.payout=null;if(p.isFinalBoss)winGame();else openShop()}
+    else pushCurrentProgress();
+  };
+  renderAll();
+}
+function statsHTML(snap){
+  const ante=snap?snap.ante:G.ante,stats=snap?snap.stats:G.stats;
+  const jokerCount=snap?snap.jokerCount:G.jokers.length;
+  return `<div class="stat-grid">
+    <div class="stat"><div class="v">${ante}</div><div class="k">到达底注</div></div>
+    <div class="stat"><div class="v">${stats.blindsWon}</div><div class="k">通过盲注</div></div>
+    <div class="stat"><div class="v">${fmt(stats.bestHand)}</div><div class="k">最佳单手${stats.bestType?" · "+stats.bestType:""}</div></div>
+    <div class="stat"><div class="v">${jokerCount}</div><div class="k">小丑牌</div></div></div>`;
+}
+function gameOverEntryData(){
+  return{ante:G.ante,blindIdx:G.blindIdx,boss:G.boss,challengeId:G.challengeId,
+    score:G.score,target:G.target,stats:Object.assign({},G.stats),jokerCount:G.jokers.length};
+}
+function gameOver(){
+  G.phase="over";sfx.lose();clearSave();recordRunEnd(false);renderAll();
+  const entry=pushScreen("end-over","scr-end","游戏结束",gameOverEntryData());
+  renderGameOverEntry(entry);
+}
+function renderGameOverEntry(entry){
+  $("scr-end").innerHTML=`<h2 class="disp" style="color:#ff8f87;font-size:44px">游戏结束</h2>
+    <div class="sub">${blindInfoAt(entry.blindIdx,entry.ante,entry.boss,entry.challengeId).name}：得分 ${fmt(entry.score)} / 目标 ${fmt(entry.target)}，还差 ${fmt(entry.target-entry.score)}</div>
+    ${statsHTML(entry)}<div style="flex:1"></div>
+    <button class="bigbtn green" id="btn-again" style="font-size:23px;padding:16px">↻ 再来一局</button>`;
+  showScreenRaw("scr-end");$("scr-end").scrollTop=entry.scroll||0;
+  $("btn-again").onclick=()=>showDeckSelect();
+  renderAll();
+}
+function winEntryData(){
+  return{challengeId:G.challengeId,goalAnte:G.goalAnte,ante:G.ante,
+    stats:Object.assign({},G.stats),jokerCount:G.jokers.length};
+}
+function winGame(){
+  G.phase="win";sfx.win();recordRunEnd(true);
+  const entry=pushScreen("end-win","scr-end","通关结算",winEntryData());
+  renderWinEntry(entry);saveGame();
+}
+function renderWinEntry(entry){
+  const chal=challengeDef(entry.challengeId);
+  const live=G.phase==="win";
+  $("scr-end").innerHTML=`<h2 class="disp" style="color:#ffe45e;font-size:46px">🏆 ${chal?"挑战完成！":"通关！"}</h2>
+    <div class="sub">${chal?`你完成了挑战「${chal.name}」，打过了底注 ${entry.goalAnte} 的 Boss！`:"你击败了底注 8 的 Boss，筹码与倍率的王者！"}</div>
+    ${statsHTML(entry)}<div style="flex:1"></div>
+    <button class="bigbtn gold" id="btn-endless" style="font-size:21px;padding:15px;margin-bottom:10px">${live?"∞ 继续无尽模式":"返回当前进度"}</button>
+    <button class="bigbtn green" id="btn-again2" style="font-size:21px;padding:15px">↻ 新的一局</button>`;
+  showScreenRaw("scr-end");$("scr-end").scrollTop=entry.scroll||0;
+  $("btn-endless").onclick=()=>{
+    if(live){G.endless=true;G.goalAnte=999;openShop()}
+    else pushCurrentProgress();
+  };
+  $("btn-again2").onclick=()=>showDeckSelect();
+  renderAll();
+}
+
+/* ================= 商店 ================= */
+function priceOf(base){
+  if(G.pending.coupon)return 0;
+  let p=base;
+  if(G.vouchers.has("clearance"))p=Math.max(1,Math.floor(p*0.75));
+  return p;
+}
+function randomJokerDef(forceRarity,excludeIds){
+  const roll=Math.random();
+  const rarity=forceRarity||(roll<0.7?"common":roll<0.95?"uncommon":"rare");
+  let pool=JOKERS.filter(j=>j.rarity===rarity&&!excludeIds.includes(j.id));
+  if(!pool.length)pool=JOKERS.filter(j=>!excludeIds.includes(j.id));
+  return rand(pool);
+}
+function makeShopItem(forceRareFree){
+  const owned=G.jokers.map(j=>j.id);
+  const inShop=G.shop?G.shop.items.filter(i=>i.kind==="joker").map(i=>i.id):[];
+  if(forceRareFree){
+    const d=randomJokerDef("rare",[...owned,...inShop]);
+    return{kind:"joker",id:d.id,edition:null,price:0,sold:false};
+  }
+  const roll=Math.random();
+  if(G.challengeId==="no_joker"){
+    if(roll<0.55){const hand=rand(Object.keys(HANDS));return{kind:"planet",hand,price:priceOf(3),sold:false}}
+    const t=rand(TAROTS.filter(t=>t.id!=="judgement"&&t.id!=="wheel"));
+    return{kind:"tarot",id:t.id,price:priceOf(3),sold:false};
+  }
+  if(roll<0.55){
+    const d=randomJokerDef(null,[...owned,...inShop]);
+    let edition=null,extra=0;
+    if(Math.random()<0.12){
+      const r=Math.random();
+      edition=r<0.5?"foil":r<0.85?"holo":"poly";
+      extra=edition==="foil"?2:edition==="holo"?3:5;
+    }
+    return{kind:"joker",id:d.id,edition,price:priceOf(d.cost+extra),sold:false};
+  }else if(roll<0.8){
+    const hand=rand(Object.keys(HANDS));
+    return{kind:"planet",hand,price:priceOf(3),sold:false};
+  }else{
+    const t=rand(TAROTS);
+    return{kind:"tarot",id:t.id,price:priceOf(3),sold:false};
+  }
+}
+function openShop(){
+  G.phase="shop";
+  const slots=2+(G.vouchers.has("overstock")?1:0);
+  G.shop={items:[],rerolls:0,voucher:null};
+  for(let i=0;i<slots;i++){
+    G.shop.items.push(makeShopItem(G.pending.rareTag&&i===0));
+  }
+  G.pending.rareTag=false;
+  const vpool=VOUCHERS.filter(v=>!G.vouchers.has(v.id));
+  if(vpool.length){const v=rand(vpool);G.shop.voucher={id:v.id,price:priceOf(v.cost),sold:false}}
+  const entry=pushScreen("shop","scr-shop","商店",{shop:G.shop,money:G.money,ante:G.ante,blindIdx:G.blindIdx});
+  renderShopEntry(entry);renderAll();
+}
+function currentShopEntry(){
+  for(let i=navStack.length-1;i>=0;i--)if(navStack[i].key==="shop")return navStack[i];
+  return null;
+}
+function renderShopEntry(entry){
+  showScreenRaw("scr-shop");
+  renderShop(entry,true);
+  renderAll();
+}
+function rerollCost(){return Math.max(0,5-(G.vouchers.has("rerollsurplus")?2:0)+G.shop.rerolls)}
+function itemInfo(item){
+  if(item.kind==="joker"){
+    const d=jokerDef(item.id);
+    return{name:d.name,icon:d.icon,color:d.color,rarity:d.rarity,
+      desc:d.desc+(item.edition?`（${EDITIONS[item.edition].name}：${EDITIONS[item.edition].desc}）`:"")};
+  }
+  if(item.kind==="planet"){
+    const h=HANDS[item.hand];
+    return{name:h.planet,icon:"🪐",color:"#2456a6",rarity:"planet",
+      desc:`${h.name} 升级至 Lv.${G.levels[item.hand]+1}（+${h.upC} 筹码，+${h.upM} 倍率）`};
+  }
+  const t=TAROTS.find(t=>t.id===item.id);
+  return{name:t.name,icon:t.icon,color:"#7b2d8b",rarity:"tarot",desc:t.desc};
+}
+const RARITY_NAME={common:"普通",uncommon:"罕见",rare:"稀有",planet:"星球牌",tarot:"塔罗牌",voucher:"优惠券"};
+function ownedRowHTML(readOnly){
+  let html=`<div style="display:flex;gap:5px;margin-bottom:12px">`;
+  G.jokers.forEach(inst=>{
+    const d=jokerDef(inst.id);
+    html+=`<button class="joker" data-own-joker="${inst.uid}" style="background:linear-gradient(165deg,${d.color},#1b1b2a);min-height:78px">
+      ${inst.edition?`<span class="edition">${EDITIONS[inst.edition].name}</span>`:""}
+      <span class="jicon">${d.icon}</span><span class="jname">${d.name}</span></button>`;
+  });
+  for(let i=G.jokers.length;i<G.jokerSlots;i++)html+=`<div class="slot" style="flex:1;max-width:66px;min-height:78px">空位</div>`;
+  G.consumables.forEach((c,i)=>{
+    const isPlanet=c.kind==="planet";
+    html+=`<button class="cons" data-own-cons="${i}" style="background:linear-gradient(165deg,${isPlanet?"#2456a6":"#7b2d8b"},#1b1b2a);min-height:78px">
+      <span class="cicon">${isPlanet?"🪐":TAROTS.find(t=>t.id===c.id).icon}</span>
+      <span class="cname">${isPlanet?HANDS[c.hand].planet:TAROTS.find(t=>t.id===c.id).name}</span></button>`;
+  });
+  for(let i=G.consumables.length;i<G.consumableSlots;i++)html+=`<div class="slot" style="width:46px;min-height:78px">消耗</div>`;
+  return html+"</div>";
+}
+function renderShop(entry,restoreScroll){
+  entry=entry||currentShopEntry();
+  const shop=entry&&entry.shop?entry.shop:G.shop;
+  if(!shop)return;
+  const live=G.phase==="shop"&&shop===G.shop;
+  const money=live?G.money:(entry&&entry.money!==undefined?entry.money:G.money);
+  const reroll=live?rerollCost():Math.max(0,5-(G.vouchers.has("rerollsurplus")?2:0)+shop.rerolls);
+  let html=`<h2 class="disp">🛒 商店</h2>
+    <div class="sub">金钱 <b style="color:#ffd166;font-size:19px">$${money}</b> · 点商品看效果详情 · 点按已有小丑可出售</div>
+    <button class="bigbtn gold" id="btn-shop-codex">📖 图鉴：查塔罗 / 星球 / 小丑效果</button>
+    ${ownedRowHTML(!live)}<div class="shop-grid">`;
+  shop.items.forEach((item,i)=>{
+    const info=itemInfo(item);
+    html+=`<div class="shop-item">
+      <button class="shop-detail-btn" data-shop-detail="${i}" aria-label="查看${info.name}效果详情">
+        <span class="thumb" style="background:linear-gradient(165deg,${info.color},#1b1b2a)">
+          ${item.edition?`<span class="edition" style="position:absolute;top:-7px;right:-4px;font-size:9px;font-weight:900;padding:1px 5px;border-radius:7px;color:#221a00;background:linear-gradient(90deg,#ffe45e,#ffb703)">${EDITIONS[item.edition].name}</span>`:""}
+          <span class="ticon">${info.icon}</span><span class="tname">${info.name}</span></span>
+        <span class="info"><span class="iname">${info.name}</span><span class="rarity r-${info.rarity}">${RARITY_NAME[info.rarity]}</span>
+          <span class="idesc" style="display:block">${info.desc}</span>
+          <span class="hint">点开看效果详情 ›</span></span>
+      </button>
+      <button class="buybtn ${item.sold?"sold":""}" data-buy="${i}" ${!live||item.sold||money<item.price?"disabled":""}>
+        ${item.sold?"已售":item.price===0?"免费":"$"+item.price}</button></div>`;
+  });
+  if(shop.voucher){
+    const v=VOUCHERS.find(v=>v.id===shop.voucher.id);
+    html+=`<div class="shop-item" style="border-color:rgba(255,183,3,.6)">
+      <button class="shop-detail-btn" data-voucher-detail="1" aria-label="查看${v.name}效果详情">
+        <span class="thumb" style="background:linear-gradient(165deg,#b3541e,#1b1b2a)">
+          <span class="ticon">${v.icon}</span><span class="tname">${v.name}</span></span>
+        <span class="info"><span class="iname">${v.name}</span><span class="rarity r-voucher">优惠券</span>
+          <span class="idesc" style="display:block">${v.desc}（永久生效）</span>
+          <span class="hint">点开看效果详情 ›</span></span>
+      </button>
+      <button class="buybtn ${shop.voucher.sold?"sold":""}" data-buy-voucher="1" ${!live||shop.voucher.sold||money<shop.voucher.price?"disabled":""}>
+        ${shop.voucher.sold?"已售":shop.voucher.price===0?"免费":"$"+shop.voucher.price}</button></div>`;
+  }
+  html+=`</div><div class="shop-foot">
+    <button class="bigbtn ghost" id="btn-reroll" ${!live||money<reroll?"disabled style='filter:grayscale(.85) brightness(.6)'":""}>↻ 重掷 $${reroll}</button>
+    <button class="bigbtn green" id="btn-next-blind" style="flex:1.4">${live?"下一盲注 ▶":"返回当前进度 ▶"}</button></div>
+    <p style="text-align:center;color:#9fd8c6;font-size:12px;font-weight:700;margin-top:12px">
+    ${challengeDef(G.challengeId)&&challengeDef(G.challengeId).noInterest?"本挑战没有利息":"利息：每持有 $"+(deckDef(G.deckId).interestEvery||5)+"，回合结束 +$1（上限 $"+Math.max(G.vouchers.has("seedmoney")?10:5,deckDef(G.deckId).interestCap||0)+"）"} · 剩余出牌每手 +$1</p>`;
+  const scr=$("scr-shop");
+  const prevScroll=scr.scrollTop;
+  scr.innerHTML=html;
+  scr.scrollTop=restoreScroll?(entry&&entry.scroll||0):prevScroll;
+  if(live&&entry){entry.shop=G.shop;entry.money=G.money}
+  $("btn-shop-codex").onclick=()=>{sfx.select();showCodex()};
+  scr.querySelectorAll("[data-shop-detail]").forEach(el=>el.onclick=()=>shopItemDetail(+el.dataset.shopDetail,entry));
+  const vd=scr.querySelector("[data-voucher-detail]");
+  if(vd)vd.onclick=()=>shopVoucherDetail(entry);
+  scr.querySelectorAll("[data-buy]").forEach(el=>el.onclick=()=>buyItem(+el.dataset.buy,entry));
+  const vb=scr.querySelector("[data-buy-voucher]");
+  if(vb)vb.onclick=()=>buyVoucher(entry);
+  scr.querySelectorAll("[data-own-joker]").forEach(el=>el.onclick=()=>jokerDetail(+el.dataset.ownJoker,!live));
+  scr.querySelectorAll("[data-own-cons]").forEach(el=>el.onclick=()=>consumableDetail(+el.dataset.ownCons,!live));
+  $("btn-reroll").onclick=()=>{
+    if(!live)return;
+    const c=rerollCost();if(G.money<c)return;
+    G.money-=c;G.shop.rerolls++;
+    const slots=G.shop.items.length;G.shop.items=[];
+    for(let i=0;i<slots;i++)G.shop.items.push(makeShopItem(false));
+    sfx.deal();renderShop(entry);renderAll();
+  };
+  $("btn-next-blind").onclick=()=>{
+    if(!live){pushCurrentProgress();return}
+    G.pending.coupon=false;
+    G.blindIdx++;
+    if(G.blindIdx>2){
+      G.blindIdx=0;G.ante++;G.boss=pickBoss();
+      G.tags=[rand(TAGS),rand(TAGS)];G.playedThisAnte.clear();
+    }
+    sfx.deal();showBlindSelect();
+  };
+}
+function shopItemExtra(item){
+  if(item.kind==="joker"){
+    const d=jokerDef(item.id);
+    return `${RARITY_NAME[d.rarity]}小丑牌 · 占 1 个小丑槽（当前 ${G.jokers.length} / ${G.jokerSlots}）`+
+      (item.edition?` · ${EDITIONS[item.edition].name}版：${EDITIONS[item.edition].desc}`:"")+
+      ` · 出售价 $${Math.max(1,Math.floor(d.cost/2))}`;
+  }
+  if(item.kind==="planet"){
+    const h=HANDS[item.hand],lv=G.levels[item.hand];
+    return `消耗牌 · 占 1 个消耗槽（当前 ${G.consumables.length} / ${G.consumableSlots}）· `+
+      `${h.name} 当前 Lv.${lv}（${h.chips+h.upC*(lv-1)} 筹码 ×${h.mult+h.upM*(lv-1)}），使用后升至 Lv.${lv+1}`;
+  }
+  const t=TAROTS.find(t=>t.id===item.id);
+  return `消耗牌 · 占 1 个消耗槽（当前 ${G.consumables.length} / ${G.consumableSlots}）· `+
+    (t.target?`使用时先选中 1~${t.target} 张手牌`:"无需选牌，直接使用")+
+    (t.enh?` · 变为${ENH[t.enh].name}牌（${ENH[t.enh].desc}）`:"");
+}
+function shopDetailHTML(info,extra,price,sold,reason){
+  const canBuy=!sold&&!reason;
+  return `<div style="text-align:center">
+      <div style="width:104px;height:146px;margin:2px auto 10px;border-radius:13px;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:3px;color:#fff;border:2px solid rgba(255,255,255,.4);
+        background:linear-gradient(165deg,${info.color},#1b1b2a);box-shadow:0 12px 28px rgba(0,0,0,.55)">
+        <span style="font-size:50px;line-height:1.1">${info.icon}</span>
+        <span style="font-size:20px;font-weight:900">${info.name}</span></div>
+      <span class="rarity r-${info.rarity}" style="margin:0">${RARITY_NAME[info.rarity]}</span></div>
+    <p style="text-align:center;font-size:16px;font-weight:700">${info.desc}</p>
+    <p style="text-align:center;color:#9fd8c6">${extra}</p>
+    <p style="text-align:center;font-weight:900;color:#ffd166">${sold?"已售出":reason||("售价 "+(price===0?"免费":"$"+price)+" · 当前金钱 $"+G.money)}</p>
+    <div class="modal-btns">
+      <button class="bigbtn gold" id="m-shop-buy" ${canBuy?"":"disabled"}>${sold?"已售":price===0?"免费拿下":"购买 $"+price}</button>
+      <button class="bigbtn ghost" id="m-close">返回商店</button></div>`;
+}
+function shopItemDetail(i,entry){
+  if(G.lock)return;
+  entry=entry||currentShopEntry();
+  const shop=entry&&entry.shop?entry.shop:G.shop;
+  const item=shop&&shop.items[i];if(!item)return;
+  const info=itemInfo(item);
+  const live=G.phase==="shop"&&shop===G.shop;
+  let reason="";
+  if(!live)reason="这是之前打开过的商店页面，商品只能查看";
+  else if(!item.sold&&G.money<item.price)reason=`金钱不足，还差 $${item.price-G.money}`;
+  else if(!item.sold&&item.kind==="joker"&&G.jokers.length>=G.jokerSlots)reason="小丑槽位已满，先出售一张";
+  else if(!item.sold&&item.kind!=="joker"&&G.consumables.length>=G.consumableSlots)reason="消耗牌槽位已满";
+  showModalPage("shop-detail",
+    shopDetailHTML(info,shopItemExtra(item),item.price,item.sold,reason),
+    ()=>{
+      $("m-close").onclick=()=>goBack();
+      $("m-shop-buy").onclick=()=>{
+        if(buyItem(i,entry)){closeModal();renderShopEntry(topNav())}
+      };
+    },"商品详情");
+}
+function shopVoucherDetail(entry){
+  if(G.lock)return;
+  entry=entry||currentShopEntry();
+  const shop=entry&&entry.shop?entry.shop:G.shop;
+  const sv=shop&&shop.voucher;if(!sv)return;
+  const v=VOUCHERS.find(v=>v.id===sv.id);
+  const info={name:v.name,icon:v.icon,color:"#b3541e",rarity:"voucher",desc:v.desc+"（永久生效）"};
+  const live=G.phase==="shop"&&shop===G.shop;
+  let reason="";
+  if(!live)reason="这是之前打开过的商店页面，商品只能查看";
+  else if(!sv.sold&&G.money<sv.price)reason=`金钱不足，还差 $${sv.price-G.money}`;
+  showModalPage("shop-detail",
+    shopDetailHTML(info,"优惠券 · 买下后本局永久生效，不占槽位",sv.price,sv.sold,reason),
+    ()=>{
+      $("m-close").onclick=()=>goBack();
+      $("m-shop-buy").onclick=()=>{
+        if(buyVoucher(entry)){closeModal();renderShopEntry(topNav())}
+      };
+    },"商品详情");
+}
+function makeJokerInst(id,edition){
+  const d=jokerDef(id);
+  const inst={uid:uidSeq++,id,edition:edition||null,sellBonus:0,data:{}};
+  if(d.initData)inst.data=d.initData();
+  if(d.init!==undefined)inst.data.v=d.init;
+  return inst;
+}
+function buyItem(i,entry){
+  if(G.lock||G.phase!=="shop"||!G.shop)return false;
+  const item=G.shop.items[i];
+  if(!item||item.sold||G.money<item.price)return false;
+  if(item.kind==="joker"&&G.jokers.length>=G.jokerSlots){toast("小丑槽位已满，先出售一张");sfx.error();return false}
+  if(item.kind!=="joker"&&G.consumables.length>=G.consumableSlots){toast("消耗牌槽位已满");sfx.error();return false}
+  G.money-=item.price;item.sold=true;sfx.coin();
+  if(item.kind==="joker")G.jokers.push(makeJokerInst(item.id,item.edition));
+  else if(item.kind==="planet")G.consumables.push({kind:"planet",hand:item.hand});
+  else G.consumables.push({kind:"tarot",id:item.id});
+  renderShop(entry||currentShopEntry());renderAll();
+  return true;
+}
+function buyVoucher(entry){
+  if(G.lock||G.phase!=="shop"||!G.shop)return false;
+  const sv=G.shop.voucher;
+  if(!sv||sv.sold||G.money<sv.price)return false;
+  G.money-=sv.price;sv.sold=true;G.vouchers.add(sv.id);sfx.coin();
+  if(sv.id==="crystal")G.consumableSlots++;
+  toast("优惠券生效："+VOUCHERS.find(v=>v.id===sv.id).name);
+  renderShop(entry||currentShopEntry());renderAll();
+  return true;
+}
+
+/* ================= 小丑 / 消耗牌详情与使用 ================= */
+function jokerDetail(uid,readOnly){
+  if(G.lock)return;
+  const inst=G.jokers.find(j=>j.uid===uid);if(!inst)return;
+  const d=jokerDef(inst.id);
+  showModalPage("joker-detail",`<h3>${d.icon} ${d.name}<span class="rarity r-${d.rarity}">${RARITY_NAME[d.rarity]}</span></h3>
+    <p>${jokerDesc(inst)}</p>
+    ${inst.edition?`<p>版本：<b style="color:#ffe45e">${EDITIONS[inst.edition].name}</b>（${EDITIONS[inst.edition].desc}）</p>`:""}
+    <div class="modal-btns">
+      ${readOnly?"":`<button class="bigbtn gold" id="m-sell">出售 $${sellValue(inst)}</button>`}
+      <button class="bigbtn ghost" id="m-close">返回上一页</button></div>`,
+    ()=>{
+      $("m-close").onclick=()=>goBack();
+      const sell=$("m-sell");
+      if(sell)sell.onclick=()=>{
+        G.money+=sellValue(inst);
+        G.jokers=G.jokers.filter(j=>j.uid!==uid);
+        sfx.coin();closeModal();renderAll();
+        if(G.phase==="shop")renderShopEntry(topNav());
+      };
+    },"小丑详情");
+}
+function consumableDetail(i,readOnly){
+  if(G.lock)return;
+  const c=G.consumables[i];if(!c)return;
+  const isPlanet=c.kind==="planet";
+  const name=isPlanet?HANDS[c.hand].planet:TAROTS.find(t=>t.id===c.id).name;
+  const desc=isPlanet?`${HANDS[c.hand].name} 升级至 Lv.${G.levels[c.hand]+1}（+${HANDS[c.hand].upC} 筹码，+${HANDS[c.hand].upM} 倍率）`
+    :TAROTS.find(t=>t.id===c.id).desc;
+  showModalPage("consumable-detail",`<h3>${isPlanet?"🪐":TAROTS.find(t=>t.id===c.id).icon} ${name}
+    <span class="rarity r-${isPlanet?"planet":"tarot"}">${isPlanet?"星球牌":"塔罗牌"}</span></h3>
+    <p>${desc}</p>
+    <div class="modal-btns">
+      ${readOnly?"":`<button class="bigbtn green" id="m-use">使用</button>
+      <button class="bigbtn gold" id="m-sell">出售 $1</button>`}
+      <button class="bigbtn ghost" id="m-close">返回上一页</button></div>`,
+    ()=>{
+      $("m-close").onclick=()=>goBack();
+      const sell=$("m-sell"),use=$("m-use");
+      if(sell)sell.onclick=()=>{
+        G.money+=1;G.consumables.splice(i,1);sfx.coin();closeModal();renderAll();
+        if(G.phase==="shop")renderShopEntry(topNav());
+      };
+      if(use)use.onclick=()=>useConsumable(i);
+    },"消耗牌详情");
+}
+/* ---- 消耗牌专属特效：每张塔罗/星球有自己的配色、粒子与运动方式 ---- */
+const TAROT_FX_EXTRA={
+  magician:{chars:["✦","✧","★"],colors:["#e3c2ff","#ffe45e","#ffffff"],base:880},
+  empress:{chars:["♥","❀","✿"],colors:["#ffb3cd","#ff7aa8","#ffffff"],base:660},
+  hierophant:{chars:["†","✦","|"],colors:["#ffe9a8","#ffd166","#ffffff"],base:523},
+  lovers:{chars:["♥","♡"],colors:["#ffb3cd","#ff5c8a","#ffffff"],base:740},
+  chariot:{chars:["➤","—","»"],colors:["#a8ecff","#37e0c8","#ffffff"],base:990},
+  justice:{chars:["◆","⚖","◇"],colors:["#cfeaff","#7ee2ff","#ffffff"],base:587,flash:true},
+  devil:{chars:["▲","◆","♆"],colors:["#ffb37a","#ff6b4a","#ffd166"],base:330,flash:true},
+  tower:{chars:["◆","■","▲"],colors:["#d7dee2","#9fb2ba","#ffffff"],base:262,flash:true},
+  strength:{chars:["♌","✦","▲"],colors:["#b8ffd2","#7ee2a0","#ffe45e"],base:784},
+  hermit:{chars:["$","☾","✦"],colors:["#ffe9a8","#ffd166","#cdd8ff"],base:698},
+  temperance:{chars:["☯","✦","○"],colors:["#b8fff0","#37e0c8","#ffffff"],base:622},
+  wheel:{chars:["◎","✦","○"],colors:["#ffb3e8","#ffe45e","#7ee2ff","#b8ffd2"],base:831},
+  judgement:{chars:["✺","✦","🃏"],colors:["#fff3c4","#ffe45e","#ffffff"],base:1046,flash:true},
+  emperor:{chars:["♚","✦","◆"],colors:["#e3c2ff","#c48dff","#ffe45e"],base:659},
+  priestess:{chars:["☽","✦","★"],colors:["#cdd8ff","#a8b8ff","#ffffff"],base:880},
+  fool:{chars:["🃏","✦","♥","♠"],colors:["#ffd9a8","#ff9d94","#7ee2ff","#ffe45e"],base:932},
+};
+function glowHandCards(cards,color){
+  cards.forEach(c=>{
+    const el=$("hand").querySelector(`[data-uid="${c.uid}"]`);
+    if(el){el.style.setProperty("--fx-c",color);el.classList.add("fx-glow")}
+  });
+}
+async function playConsumableFX(o){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const fx=$("fx"),desktop=window.innerWidth>=900;
+  const phoneW=$("phone").clientWidth||window.innerWidth;
+  const count=o.motion==="streak"?(desktop?16:11):(desktop?36:21);
+  let particles="";
+  for(let i=0;i<count;i++){
+    const ch=o.chars[i%o.chars.length],col=o.colors[i%o.colors.length];
+    const size=Math.round(13+Math.random()*(desktop?26:19));
+    const delay=(Math.random()*0.22).toFixed(2),dur=(0.62+Math.random()*0.34).toFixed(2);
+    const rot=Math.round((Math.random()*2-1)*260)+"deg";
+    let dx,dy,sway=0;
+    if(o.motion==="fall"||o.motion==="rise"){
+      dx=Math.round((Math.random()*2-1)*phoneW*0.44)+"px";
+      sway=Math.round((Math.random()*2-1)*70)+"px";dy="0px";
+    }else if(o.motion==="streak"){
+      dx="0px";dy=Math.round((Math.random()*2-1)*210)+"px";
+    }else{
+      const ang=Math.random()*Math.PI*2,dist=(desktop?170:118)+Math.random()*(desktop?230:150);
+      dx=Math.round(Math.cos(ang)*dist)+"px";dy=Math.round(Math.sin(ang)*dist*0.82)+"px";
+    }
+    particles+=`<span class="fx-p ${o.motion}" style="color:${col};font-size:${size}px;`+
+      `--dx:${dx};--dy:${dy};--sway:${sway}px;--rot:${rot};--fx-dur:${dur}s;animation-delay:${delay}s">${ch}</span>`;
+  }
+  fx.style.setProperty("--fx-c",o.glow);
+  fx.style.setProperty("--fx-glow",o.glow);
+  fx.innerHTML=`<div class="fx-dim"></div>${o.flash?'<div class="fx-flash"></div>':""}
+    ${o.orbit?'<div class="fx-orbit"></div>':`<div class="fx-ring"></div><div class="fx-ring r2"></div>`}
+    ${particles}
+    <div class="fx-card" style="background:linear-gradient(165deg,${o.c1},${o.c2})">
+      <span class="fx-icon">${o.icon}</span><span class="fx-name">${o.name}</span>
+      <span class="fx-sub">${o.sub}</span></div>`;
+  fx.classList.add("on");
+  [0,1,2].forEach(i=>setTimeout(()=>beep(o.base*Math.pow(1.335,i),.13,"triangle",.06),i*95));
+  await sleep(940);
+  fx.classList.remove("on");fx.innerHTML="";
+}
+async function useConsumable(i){
+  if(G.lock)return;
+  const c=G.consumables[i];if(!c)return;
+  if(c.kind==="planet"){
+    const st=PLANET_STYLE[c.hand];
+    G.lock=true;closeModal();renderHUD();
+    await playConsumableFX({icon:"🪐",name:HANDS[c.hand].planet,
+      sub:`${HANDS[c.hand].name} Lv.${G.levels[c.hand]+1}`,
+      c1:st.c1,c2:st.c2,glow:st.glow,chars:["✦","★","○"],
+      colors:["#ffffff",st.glow,"#ffe45e"],motion:"burst",orbit:true,base:784});
+    G.levels[c.hand]++;G.lastConsumable={...c};
+    G.consumables.splice(i,1);G.lock=false;sfx.win();
+    toast(`${HANDS[c.hand].name} 升至 Lv.${G.levels[c.hand]}！`);
+    renderAll();if(G.phase==="shop")renderShopEntry(topNav());return;
+  }
+  const t=TAROTS.find(t=>t.id===c.id);
+  const st=TAROT_STYLE[t.id],extra=TAROT_FX_EXTRA[t.id];
+  const fxOpts={icon:t.icon,name:t.name,c1:st.c1,c2:st.c2,glow:st.glow,
+    chars:extra.chars,colors:extra.colors,motion:st.motion,flash:!!extra.flash,base:extra.base,
+    sub:t.enh?`变为${ENH[t.enh].name}牌`:t.rankUp?"点数 +1":
+      {hermit:"金钱翻倍",temperance:"兑换金钱",wheel:"命运转动",judgement:"召唤小丑",
+       emperor:"生成塔罗牌",priestess:"生成星球牌",fool:"复制上一张"}[t.id]||"塔罗牌"};
+  if(t.target>0){
+    if(G.phase!=="play"){toast("这张塔罗要在出牌时选中手牌使用");sfx.error();return}
+    const sel=G.hand.filter(x=>G.selected.has(x.uid));
+    if(sel.length<1||sel.length>t.target){toast(`请先选中 1~${t.target} 张手牌`);sfx.error();closeModal();return}
+    G.lock=true;closeModal();renderHUD();glowHandCards(sel,st.glow);
+    await playConsumableFX(fxOpts);
+    sel.forEach(card=>{
+      if(t.enh)card.enh=t.enh;
+      if(t.rankUp&&card.enh!=="stone")card.rank=card.rank===14?2:card.rank+1;
+    });
+    G.lastConsumable={...c};G.consumables.splice(i,1);
+    G.selected.clear();G.lock=false;sfx.xmult();
+    toast(`${t.name} 生效！`);renderAll();return;
+  }
+  /* 无目标塔罗：先校验，失败不放特效不消耗 */
+  if(t.id==="judgement"&&G.challengeId==="no_joker"){toast("无小丑之旅：审判召唤不出小丑");sfx.error();return}
+  if(t.id==="judgement"&&G.jokers.length>=G.jokerSlots){toast("小丑槽位已满");sfx.error();return}
+  if(t.id==="fool"&&!G.lastConsumable){toast("还没有使用过星球/塔罗牌");sfx.error();return}
+  G.lock=true;closeModal();renderHUD();
+  await playConsumableFX(fxOpts);
+  G.lock=false;
+  let msg="";
+  if(t.id==="hermit"){const gain=Math.min(20,G.money);G.money+=gain;msg=`隐士 +$${gain}`}
+  else if(t.id==="temperance"){
+    const gain=Math.min(50,G.jokers.reduce((a,j)=>a+sellValue(j),0));
+    G.money+=gain;msg=`节制 +$${gain}`;
+  }
+  else if(t.id==="wheel"){
+    const pool=G.jokers.filter(j=>!j.edition);
+    if(pool.length&&Math.random()<0.25){
+      const inst=rand(pool);const r=Math.random();
+      inst.edition=r<0.5?"foil":r<0.85?"holo":"poly";
+      msg=`命运之轮！${jokerDef(inst.id).name} 获得${EDITIONS[inst.edition].name}`;
+    }else msg="命运之轮：什么也没发生…";
+  }
+  else if(t.id==="judgement"){
+    const d=randomJokerDef(null,G.jokers.map(j=>j.id));
+    G.jokers.push(makeJokerInst(d.id));msg=`审判：获得 ${d.name}！`;
+  }
+  else if(t.id==="emperor"||t.id==="priestess"){
+    G.consumables.splice(i,1);
+    let added=0;
+    while(G.consumables.length<G.consumableSlots&&added<2){
+      if(t.id==="emperor"){
+        const pool=G.challengeId==="no_joker"?TAROTS.filter(x=>x.id!=="judgement"&&x.id!=="wheel"):TAROTS;
+        G.consumables.push({kind:"tarot",id:rand(pool).id});
+      }else G.consumables.push({kind:"planet",hand:rand(Object.keys(HANDS))});
+      added++;
+    }
+    G.lastConsumable={...c};sfx.coin();
+    toast(added?`${t.name}：生成 ${added} 张牌`:"槽位已满");
+    renderAll();if(G.phase==="shop")renderShopEntry(topNav());return;
+  }
+  else if(t.id==="fool"){
+    G.consumables[i]={...G.lastConsumable};
+    sfx.coin();toast("愚者复制了上一张牌！");renderAll();
+    if(G.phase==="shop")renderShopEntry(topNav());return;
+  }
+  G.lastConsumable={...c};G.consumables.splice(i,1);
+  sfx.coin();toast(msg);renderAll();
+  if(G.phase==="shop")renderShopEntry(topNav());
+}
+
+/* ================= 信息弹窗 ================= */
+function showChart(){
+  const rows=Object.keys(HANDS).map(k=>{
+    const h=HANDS[k],lv=G?G.levels[k]:1;
+    return `<tr><td>${h.name}</td><td class="n">Lv.${lv}</td>
+      <td class="n" style="color:#7ee2ff">${h.chips+h.upC*(lv-1)}</td>
+      <td class="n" style="color:#ff9d94">×${h.mult+h.upM*(lv-1)}</td>
+      <td class="n" style="color:#9fd8c6">${G?("打过 "+(G.handPlayedCount[k]||0)):""}</td></tr>`;
+  }).join("");
+  showModalPage("chart",`<h3>牌型表</h3>
+    <table class="hands"><tr><th>牌型</th><th></th><th style="text-align:right">筹码</th><th style="text-align:right">倍率</th><th></th></tr>${rows}</table>
+    <p>得分 =（基础筹码 + 计分牌筹码 + 小丑筹码）×（基础倍率 + 小丑倍率）× 各类 ×倍率。星球牌可升级牌型。</p>
+    <div class="modal-btns"><button class="bigbtn green" id="m-close">知道了</button></div>`,
+    ()=>{$("m-close").onclick=()=>goBack()},"牌型表");
+}
+function showHow(){
+  showModalPage("how",`<h3>玩法说明</h3>
+    <p>🎯 <b>目标</b>：每个盲注在有限出牌次数内达到目标分数。每个底注有小盲注、大盲注和带特殊规则的 Boss 盲注，打过底注 8 的 Boss 即通关。</p>
+    <p>🂡 <b>出牌</b>：点选至多 5 张手牌组成扑克牌型。只有组成牌型的牌计分：筹码 × 倍率 = 本手得分。</p>
+    <p>🃏 <b>小丑牌</b>：最多带 5 张，强力改变计分规则（加筹码、加倍率、×倍率、赚钱…），顺序从左到右触发。</p>
+    <p>🛒 <b>商店</b>：过盲注后用钱买小丑、星球牌（升级牌型）、塔罗牌（强化手牌）和优惠券。点商品可看效果详情，商店里也能打开图鉴查全部效果，看完返回商店。留钱吃利息：每 $5 得 $1。</p>
+    <p>⏭ <b>跳过</b>：小/大盲注可跳过换取标签奖励，但没有商店。</p>
+    <p>🂡 <b>牌组开局</b>：开始游戏时可选 8 种牌组——多弃牌、多出牌、开局多钱、利息加成、6 张小丑槽、只有黑桃红桃的棋盘牌组等，打法完全不同。</p>
+    <p>🏆 <b>挑战模式</b>：7 个固定限制的挑战（无小丑、只打同花、不能弃牌、一击必杀…），打过指定底注的 Boss 即通关，首页记录通关进度。</p>
+    <p>📖 <b>图鉴</b>：首页和商店都可查看全部塔罗牌、星球牌、小丑牌、强化/版本和优惠券的效果。左上角返回按钮按你打开页面的顺序回到上一页，只有回到游戏首页后再点返回才回游戏角落。</p>
+    <div class="modal-btns"><button class="bigbtn green" id="m-close">开始玩</button></div>`,
+    ()=>{$("m-close").onclick=()=>goBack()},"玩法说明");
+}
+function showDeck(){
+  if(!G)return;
+  const remain={};
+  G.deck.forEach(c=>{const k=c.enh==="stone"?"stone":c.rank+"-"+c.suit;remain[k]=(remain[k]||0)+1});
+  let rows="";
+  for(const r of[...RANKS].reverse()){
+    rows+=`<tr><td><b>${rankLabel(r)}</b></td>`+[0,1,2,3].map(s=>
+      `<td class="n" style="color:${SUITS[s].red?"#ff9d94":"#e6f5ee"}">${SUITS[s].s} ${remain[r+"-"+s]||0}</td>`).join("")+"</tr>";
+  }
+  showModalPage("deck-view",`<h3>剩余牌组（${G.deck.length} 张）</h3>
+    <table class="hands">${rows}</table>
+    <p>手牌 ${G.hand.length} 张 · 弃牌堆 ${G.discardPile.length} 张</p>
+    <div class="modal-btns"><button class="bigbtn green" id="m-close">关闭</button></div>`,
+    ()=>{$("m-close").onclick=()=>goBack()},"剩余牌组");
+}
+function showMenu(){
+  showModalPage("menu",`<h3>菜单</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <button class="bigbtn ghost" id="m-chart">牌型表</button>
+      <button class="bigbtn ghost" id="m-codex">📖 图鉴（塔罗·星球·小丑）</button>
+      <button class="bigbtn ghost" id="m-how">玩法说明</button>
+      <button class="bigbtn ghost" id="m-sound">音效：${soundOn?"开 🔊":"关 🔇"}</button>
+      <button class="bigbtn" id="m-restart" style="background:linear-gradient(180deg,#ff7a6e,#d92b2b)">重新开始（换牌组 / 挑战）</button>
+      <button class="bigbtn green" id="m-close">继续游戏</button></div>`,
+    ()=>{
+      $("m-close").onclick=()=>goBack();
+      $("m-chart").onclick=showChart;
+      /* 图鉴压在菜单之上：看完点返回先回到菜单，再返回对局 */
+      $("m-codex").onclick=()=>{hideModalRaw();showCodex()};
+      $("m-how").onclick=showHow;
+      $("m-sound").onclick=()=>{soundOn=!soundOn;showMenu()};
+      $("m-restart").onclick=e=>{
+        if(e.target.dataset.confirm){closeModal();showDeckSelect()}
+        else{e.target.dataset.confirm="1";e.target.textContent="确定放弃本局？再点一次确认"}
+      };
+    },"菜单");
+}
+
+/* ================= 牌组选择 / 挑战选择 ================= */
+function confirmOverwrite(fn){
+  if(!readSave()){fn();return}
+  showConfirmModal(`<h3>开始新的一局？</h3>
+    <p>当前有一局未打完的存档，开始新局会覆盖它。</p>
+    <div class="modal-btns">
+      <button class="bigbtn ghost" id="m-ow-cancel">取消</button>
+      <button class="bigbtn gold" id="m-ow-ok">覆盖并开始</button></div>`,
+    ()=>{
+      $("m-ow-cancel").onclick=closeModal;
+      $("m-ow-ok").onclick=()=>{closeModal();fn()};
+    });
+}
+function showDeckSelect(){
+  const entry=pushScreen("deck","scr-deck","牌组选择");
+  renderDeckEntry(entry);
+}
+function renderDeckEntry(entry){
+  const scr=$("scr-deck");
+  scr.innerHTML=`<h2 class="disp">选择牌组</h2>
+    <div class="sub">不同牌组开局加成不同 · 打过底注 8 的 Boss 通关</div>
+    <div class="pick-grid">${DECKS.map(d=>`
+      <button class="pick-card" data-deck="${d.id}">
+        <span class="pick-thumb" style="background:linear-gradient(165deg,${d.color},#1b1b2a)">
+          <span class="pt-icon">${d.icon}</span><span class="pt-suit">${d.suit}</span></span>
+        <span class="pick-info">
+          <span class="pick-name">${d.name}</span>${records.deckWins[d.id]?`<span class="cleared-badge">通关 ×${records.deckWins[d.id]}</span>`:""}
+          <span class="pick-desc" style="display:block">${d.desc}</span>
+          <span class="pick-meta" style="display:block">${d.meta}</span>
+        </span></button>`).join("")}
+    </div>
+    <button class="bigbtn gold" id="deck-to-challenge" style="margin-top:14px">🏆 去挑战模式</button>`;
+  showScreenRaw("scr-deck");scr.scrollTop=entry.scroll||0;
+  scr.querySelectorAll("[data-deck]").forEach(el=>el.onclick=()=>{
+    sfx.deal();confirmOverwrite(()=>startGame(el.dataset.deck,null));
+  });
+  $("deck-to-challenge").onclick=()=>{sfx.select();showChallengeSelect()};
+}
+function showChallengeSelect(){
+  const entry=pushScreen("challenge","scr-challenge","挑战列表");
+  renderChallengeEntry(entry);
+}
+function renderChallengeEntry(entry){
+  const scr=$("scr-challenge");
+  const done=Object.keys(records.challenges).length;
+  scr.innerHTML=`<h2 class="disp">🏆 挑战模式</h2>
+    <div class="sub">固定限制条件通关 · 已完成 ${done} / ${CHALLENGES.length}</div>
+    <div class="pick-grid">${CHALLENGES.map(c=>`
+      <button class="pick-card" data-chal="${c.id}">
+        <span class="pick-thumb" style="background:linear-gradient(165deg,${c.color},#1b1b2a)">
+          <span class="pt-icon">${c.icon}</span><span class="pt-suit">底注 ${c.goalAnte}</span></span>
+        <span class="pick-info">
+          <span class="pick-name">${c.name}</span>${records.challenges[c.id]?`<span class="cleared-badge">✓ 已通关</span>`:`<span class="goal-badge">未通关</span>`}
+          <span class="pick-desc" style="display:block">${c.desc}</span>
+          <span class="pick-meta" style="display:block">${c.meta}</span>
+        </span></button>`).join("")}
+    </div>
+    <button class="bigbtn ghost" id="chal-to-deck" style="margin-top:14px">🂡 去选牌组开局</button>`;
+  showScreenRaw("scr-challenge");scr.scrollTop=entry.scroll||0;
+  scr.querySelectorAll("[data-chal]").forEach(el=>el.onclick=()=>{
+    sfx.deal();confirmOverwrite(()=>startGame("standard",el.dataset.chal));
+  });
+  $("chal-to-deck").onclick=()=>{sfx.select();showDeckSelect()};
+}
+
+/* ================= 图鉴：塔罗 / 星球 / 强化版本 / 优惠券 ================= */
+const TAROT_STYLE={
+  magician:{c1:"#8e44ad",c2:"#2c1a4d",glow:"rgba(196,141,255,.85)",p:"✦",motion:"burst"},
+  empress:{c1:"#d6336c",c2:"#57102e",glow:"rgba(255,140,180,.85)",p:"♥",motion:"fall"},
+  hierophant:{c1:"#d4a017",c2:"#5c4303",glow:"rgba(255,215,110,.9)",p:"†",motion:"rise"},
+  lovers:{c1:"#e84393",c2:"#6b1039",glow:"rgba(255,150,200,.9)",p:"♥",motion:"burst"},
+  chariot:{c1:"#0984a3",c2:"#07303d",glow:"rgba(110,225,255,.85)",p:"➤",motion:"streak"},
+  justice:{c1:"#3d7ea6",c2:"#16283d",glow:"rgba(170,220,255,.9)",p:"◆",motion:"burst"},
+  devil:{c1:"#c0392b",c2:"#3d0a06",glow:"rgba(255,120,80,.9)",p:"♆",motion:"rise"},
+  tower:{c1:"#636e72",c2:"#22272a",glow:"rgba(210,220,225,.8)",p:"◆",motion:"fall"},
+  strength:{c1:"#27ae60",c2:"#0d3d20",glow:"rgba(140,255,180,.85)",p:"♌",motion:"burst"},
+  hermit:{c1:"#5d6d9e",c2:"#1c2340",glow:"rgba(255,214,110,.9)",p:"$",motion:"fall"},
+  temperance:{c1:"#16a085",c2:"#063d33",glow:"rgba(120,255,220,.85)",p:"☯",motion:"burst"},
+  wheel:{c1:"#b03a8c",c2:"#33103f",glow:"rgba(255,170,240,.9)",p:"◎",motion:"burst"},
+  judgement:{c1:"#e8b10e",c2:"#5c4303",glow:"rgba(255,240,170,.95)",p:"✺",motion:"burst"},
+  emperor:{c1:"#7b2d8b",c2:"#2e0f38",glow:"rgba(220,160,255,.9)",p:"♚",motion:"burst"},
+  priestess:{c1:"#4a5db0",c2:"#161e45",glow:"rgba(170,190,255,.9)",p:"☽",motion:"fall"},
+  fool:{c1:"#c0392b",c2:"#3d1428",glow:"rgba(255,200,140,.9)",p:"🃏",motion:"burst"},
+};
+const PLANET_STYLE={
+  high:{c1:"#8d7b68",c2:"#2e2620",glow:"rgba(220,200,170,.85)"},
+  pair:{c1:"#b8a88f",c2:"#38302a",glow:"rgba(240,225,195,.85)"},
+  twopair:{c1:"#3fa7c4",c2:"#0f3442",glow:"rgba(130,230,255,.85)"},
+  three:{c1:"#e8c87a",c2:"#54401a",glow:"rgba(255,225,150,.9)"},
+  straight:{c1:"#d8c49a",c2:"#4a3d26",glow:"rgba(255,235,190,.85)"},
+  flush:{c1:"#d98e5f",c2:"#4d2a14",glow:"rgba(255,190,140,.85)"},
+  full:{c1:"#2e7fc2",c2:"#0e2c47",glow:"rgba(120,200,255,.9)"},
+  four:{c1:"#c2543a",c2:"#451a10",glow:"rgba(255,160,130,.85)"},
+  sflush:{c1:"#3a6bc2",c2:"#12264a",glow:"rgba(140,180,255,.9)"},
+  flushhouse:{c1:"#7a5fb0",c2:"#271a45",glow:"rgba(200,170,255,.9)"},
+};
+const ENH_ICON={bonus:"◆",mult:"♥",wild:"✿",glass:"◇",steel:"▦",gold:"$",lucky:"♧",stone:"■"};
+const ENH_COLOR={bonus:"#2471a3",mult:"#c0392b",wild:"#b03a8c",glass:"#5fb8c9",steel:"#5d6d7e",gold:"#b7950b",lucky:"#d6336c",stone:"#616a6b"};
+let codexTab="tarot",codexQuery="";
+function codexItems(){
+  if(codexTab==="tarot")return TAROTS.map(t=>{
+    const st=TAROT_STYLE[t.id];
+    return{name:t.name,icon:t.icon,c1:st.c1,c2:st.c2,type:"塔罗牌",desc:t.desc,
+      extra:`商店售价 $3 · ${t.target?`使用时先选中 1~${t.target} 张手牌`:"无需选牌，直接使用"}`+
+        (t.enh?` · 变为${ENH[t.enh].name}牌（${ENH[t.enh].desc}）`:"")};
+  });
+  if(codexTab==="planet")return Object.keys(HANDS).map(k=>{
+    const h=HANDS[k],st=PLANET_STYLE[k],lv=G?G.levels[k]:1;
+    return{name:h.planet,icon:"🪐",c1:st.c1,c2:st.c2,type:"星球牌 · "+h.name,
+      desc:`${h.name} 升级：+${h.upC} 筹码、+${h.upM} 倍率`,
+      extra:`商店售价 $3 · ${h.name} 基础 ${h.chips} 筹码 ×${h.mult} 倍率 · 当前 Lv.${lv}（${h.chips+h.upC*(lv-1)} 筹码 ×${h.mult+h.upM*(lv-1)}）`};
+  });
+  if(codexTab==="joker")return JOKERS.map(d=>({
+    name:d.name,icon:d.icon,c1:d.color,c2:"#1b1b2a",
+    type:"小丑牌 · "+RARITY_NAME[d.rarity],desc:d.desc,
+    extra:`商店售价 $${d.cost} · ${RARITY_NAME[d.rarity]} · 占 1 个小丑槽 · 出售价 $${Math.max(1,Math.floor(d.cost/2))}`}));
+  if(codexTab==="enh"){
+    const enh=Object.keys(ENH).map(k=>{
+      const src=TAROTS.find(t=>t.enh===k);
+      return{name:ENH[k].name+"牌",icon:ENH_ICON[k],c1:ENH_COLOR[k],c2:"#1b1b2a",type:"强化牌",
+        desc:ENH[k].desc,extra:src?`由塔罗牌「${src.name}」赋予`:"由塔罗牌赋予"};
+    });
+    const ed=Object.keys(EDITIONS).map(k=>({
+      name:EDITIONS[k].name+"版",icon:"✦",c1:"#b7950b",c2:"#3a2c05",type:"小丑版本",
+      desc:EDITIONS[k].desc,extra:"商店小丑有概率自带，或由「命运之轮」赋予"}));
+    return[...enh,...ed];
+  }
+  return VOUCHERS.map(v=>({name:v.name,icon:v.icon,c1:"#b3541e",c2:"#2e1608",type:"优惠券",
+    desc:v.desc,extra:`商店售价 $${v.cost} · 买下后本局永久生效`}));
+}
+function renderCodexGrid(){
+  const q=codexQuery.trim();
+  const items=codexItems().filter(it=>!q||it.name.includes(q)||it.desc.includes(q)||it.type.includes(q));
+  $("codex-grid-wrap").innerHTML=items.length
+    ?`<div class="codex-grid">${items.map((it,i)=>`
+      <button class="codex-card" data-codex="${i}" style="background:linear-gradient(165deg,${it.c1},${it.c2})">
+        <span class="cx-icon">${it.icon}</span><span class="cx-name">${it.name}</span>
+        <span class="cx-type">${it.type}</span><span class="cx-desc">${it.desc}</span>
+      </button>`).join("")}</div>`
+    :`<div class="codex-empty">没有找到「${q}」相关的牌，换个关键词试试</div>`;
+  $("codex-grid-wrap").querySelectorAll("[data-codex]").forEach(el=>el.onclick=()=>{
+    const it=items[+el.dataset.codex];sfx.select();
+    showModalPage("codex-detail",`<div style="text-align:center">
+      <div style="width:104px;height:146px;margin:2px auto 10px;border-radius:13px;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;gap:3px;color:#fff;border:2px solid rgba(255,255,255,.4);
+        background:linear-gradient(165deg,${it.c1},${it.c2});box-shadow:0 12px 28px rgba(0,0,0,.55)">
+        <span style="font-size:50px;line-height:1.1">${it.icon}</span>
+        <span style="font-size:20px;font-weight:900">${it.name}</span></div>
+      <span class="rarity" style="background:rgba(0,0,0,.45);margin:0">${it.type}</span></div>
+      <p style="text-align:center;font-size:16px;font-weight:700">${it.desc}</p>
+      <p style="text-align:center;color:#9fd8c6">${it.extra}</p>
+      <div class="modal-btns"><button class="bigbtn green" id="m-close">返回图鉴</button></div>`,
+      ()=>{$("m-close").onclick=()=>goBack()},"图鉴详情");
+  });
+}
+function showCodex(){
+  const entry=pushScreen("codex","scr-codex","图鉴",{tab:codexTab,query:codexQuery});
+  renderCodexEntry(entry);
+}
+function renderCodexEntry(entry){
+  codexTab=entry.tab||codexTab;
+  codexQuery=entry.query!==undefined?entry.query:codexQuery;
+  const tabs=[["tarot","塔罗牌"],["planet","星球牌"],["joker","小丑牌"],["enh","强化 · 版本"],["voucher","优惠券"]];
+  $("scr-codex").innerHTML=`<h2 class="disp">📖 图鉴</h2>
+    <div class="sub">全部塔罗牌、星球牌与小丑牌 · 点按卡片看详情</div>
+    <div class="codex-tabs">${tabs.map(([id,name])=>
+      `<button class="codex-tab ${codexTab===id?"on":""}" data-tab="${id}">${name}</button>`).join("")}</div>
+    <input id="codex-search" type="search" placeholder="搜索名称或效果…" value="${codexQuery.replace(/"/g,"&quot;")}" autocomplete="off">
+    <div id="codex-grid-wrap"></div>`;
+  showScreenRaw("scr-codex");
+  renderCodexGrid();
+  $("scr-codex").scrollTop=entry.scroll||0;
+  $("scr-codex").querySelectorAll("[data-tab]").forEach(el=>el.onclick=()=>{
+    codexTab=el.dataset.tab;entry.tab=codexTab;entry.scroll=0;sfx.select();
+    renderCodexEntry(entry);
+  });
+  $("codex-search").addEventListener("input",e=>{
+    codexQuery=e.target.value;entry.query=codexQuery;renderCodexGrid();
+  });
+}
+
+/* ================= 返回：回到上一个打开过的页面 =================
+   弹出历史栈顶，恢复上一页离开时的状态。只有栈里只剩游戏首页时
+   才回游戏角落（../../）。从局内页面（盲注/对局/结算/商店）返回到
+   局外页面（首页/牌组/挑战）属于离开本局，先确认并自动存档；
+   局内页面之间、图鉴/详情/菜单等查看页返回上一页不确认、不改状态。 */
+const PROGRESSION_KEYS=["blind","play","end-payout","shop","end-win"];
+const OUTSIDE_KEYS=["title","deck","challenge"];
+function popAndRestore(){
+  navStack.pop();
+  sfx.deselect();
+  restoreEntry(topNav());
+}
+function goBack(){
+  if(G&&G.lock){toast("结算中，稍等一下…");return}
+  if(modalTransient){closeModal();return}
+  if(navStack.length<=1){
+    /* 只剩游戏首页：回游戏角落 */
+    saveGame();
+    if(!G||!G.started||G.phase==="over"){location.href="../../";return}
+    showConfirmModal(`<h3>返回游戏角落？</h3>
+      <p>本局进度已自动存档，回来点「继续游戏」就能接着玩。</p>
+      <div class="modal-btns">
+        <button class="bigbtn ghost" id="m-back-cancel">留在这里</button>
+        <a class="bigbtn gold" id="m-back-confirm" href="../../" style="text-decoration:none;text-align:center">返回游戏角落</a>
+      </div>`,
+      ()=>{
+        $("m-back-cancel").onclick=closeModal;
+        $("m-back-confirm").onclick=()=>saveGame();
+      });
+    return;
+  }
+  const cur=topNav(),target=navStack[navStack.length-2];
+  const leavingRun=PROGRESSION_KEYS.includes(cur.key)&&OUTSIDE_KEYS.includes(target.key)
+    &&G&&G.started&&G.phase!=="over";
+  if(leavingRun){
+    saveGame();
+    showConfirmModal(`<h3>返回「${target.label}」？</h3>
+      <p>本局进度已自动存档，之后在首页点「继续游戏」就能接着玩。</p>
+      <div class="modal-btns">
+        <button class="bigbtn ghost" id="m-back-cancel">继续游戏</button>
+        <button class="bigbtn gold" id="m-back-ok">返回${target.label}</button>
+      </div>`,
+      ()=>{
+        $("m-back-cancel").onclick=closeModal;
+        $("m-back-ok").onclick=()=>{saveGame();closeModal();popAndRestore()};
+      });
+    return;
+  }
+  popAndRestore();
+}
+$("back-home").addEventListener("click",e=>{e.preventDefault();goBack()});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const input=$("codex-search");
+  if(document.activeElement===input&&input.value){input.value="";codexQuery="";renderCodexGrid();return}
+  goBack();
+});
+
+/* ================= 初始化 ================= */
+$("logo-fan").innerHTML=[
+  {uid:-1,suit:0,rank:14,enh:null},{uid:-2,suit:1,rank:13,enh:null},
+  {uid:-3,suit:3,rank:12,enh:null},{uid:-4,suit:2,rank:11,enh:null},
+].map(c=>cardHTML(c)).join("");
+newRun();renderAll();refreshTitle();syncBestToHome();updateBackLabel(); /* 打开时同步一次，老战绩也能上首页 */
+$("btn-continue").onclick=continueGame;
+$("btn-start").onclick=()=>{sfx.select();showDeckSelect()};
+$("btn-challenge").onclick=()=>{sfx.select();showChallengeSelect()};
+$("btn-codex").onclick=()=>{sfx.select();showCodex()};
+$("btn-how").onclick=showHow;
+$("btn-chart").onclick=showChart;
+$("btn-play").onclick=playHand;
+$("btn-discard").onclick=discardCards;
+$("btn-menu").onclick=showMenu;
+$("btn-deck").onclick=showDeck;
+$("btn-sort").onclick=()=>{G.sortBy=G.sortBy==="rank"?"suit":"rank";sfx.select();renderAll()};
+window.addEventListener("resize",()=>{if(G)renderHand()});
+window.addEventListener("beforeunload",()=>saveGame());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame()});
+</script>
+</body>
+</html>
