@@ -291,6 +291,131 @@ h2.sec{margin:1.5rem 0 0;font-size:.875rem;font-weight:900;letter-spacing:.02em;
 .kbd-hint kbd{display:inline-block;padding:.1rem .35rem;border-radius:.35rem;border:1px solid var(--border);background:var(--surface);font-family:inherit;font-size:.7rem;font-weight:700;margin:0 .1rem}
 .empty-filter-note{margin-top:.625rem;border-radius:1rem;background:var(--surface);border:2px dashed var(--border);padding:.875rem 1rem;text-align:center;font-size:.875rem;color:var(--dim)}
 .start-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* 简洁清爽版主界面重排样式 */
+.hero-slim{position:relative;overflow:hidden;border-radius:1.5rem;background:var(--lyric-bg);
+  padding:1.25rem 1.25rem;margin-top:.875rem;box-shadow:0 8px 24px rgba(0,0,0,.15);
+  display:flex;align-items:center;gap:1rem}
+.hero-slim .vinyl{width:4.5rem;height:4.5rem;flex-shrink:0;margin:0}
+.hero-slim-body{position:relative;z-index:2;flex:1;min-width:0;text-align:left}
+.hero-slim h1{margin:0;font-size:1.375rem;font-weight:900;letter-spacing:-.01em;color:var(--lyric-text);line-height:1.2}
+.hero-slim .sub{margin:.25rem 0 0;font-size:.8125rem;color:var(--lyric-text);opacity:.78}
+.hero-slim .best-badge{margin-top:.5rem;padding:.25rem .625rem;font-size:.75rem}
+
+.home-card{margin-top:.875rem;border-radius:1.25rem;background:var(--surface);border:1.5px solid var(--border);
+  padding:1rem;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.home-card-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
+.home-card-title{font-size:.875rem;font-weight:900;color:var(--dim);letter-spacing:.02em;margin:0}
+.home-card-meta{font-size:.75rem;color:var(--dim)}
+
+.seg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.375rem;padding:.25rem;border-radius:1rem;
+  background:var(--surface-2);margin-top:.875rem}
+.seg-tab{min-height:2.6rem;border-radius:.75rem;font-size:.9375rem;font-weight:800;color:var(--dim);
+  transition:background .15s,color .15s,transform .1s}
+.seg-tab:active{transform:scale(.98)}
+.seg-tab.sel{background:var(--surface);color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+.compact-filters{display:flex;flex-direction:column;gap:.45rem;padding-bottom:.75rem;margin-bottom:.75rem;
+  border-bottom:1px solid var(--border)}
+.compact-filters .filter-row{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.compact-filters .filter-lab{font-size:.75rem;font-weight:700;color:var(--dim);min-width:2.25rem}
+.compact-filters .pill{min-height:1.8rem;padding:.2rem .65rem;font-size:.78rem}
+
+.mix-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-bottom:.625rem}
+@media (max-width:420px){.mix-row{grid-template-columns:1fr}}
+.chip-btn{min-height:2.6rem;width:100%;border-radius:.875rem;border:1.5px solid var(--border);
+  background:var(--bg);padding:.45rem .6rem;text-align:center;transition:transform .1s,border-color .15s}
+.chip-btn:active{transform:scale(.98)}
+.chip-btn.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip-btn .c-name{display:block;font-size:.875rem;font-weight:800;line-height:1.25}
+.chip-btn .c-sub{display:block;font-size:11px;opacity:.7;margin-top:.1rem}
+.chip-btn.sel .c-sub{opacity:.92}
+
+.artist-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+@media (max-width:500px){.artist-grid{grid-template-columns:repeat(2,1fr)}}
+
+.pool-strip{margin-top:.75rem;padding-top:.65rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.78rem;color:var(--dim)}
+.pool-strip .pool-bar{width:100%;height:.35rem;border-radius:9999px;background:var(--border);overflow:hidden;margin-top:.25rem}
+.pool-strip .pool-bar>div{height:100%;border-radius:9999px;background:var(--accent);transition:width .25s}
+.pool-strip .link-btn{min-height:1.75rem;font-size:.78rem;padding:0 .25rem}
+
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+@media (max-width:460px){.mode-grid{grid-template-columns:repeat(2,1fr)}}
+.mode-desc-bar{margin-top:.625rem;padding:.45rem .7rem;border-radius:.75rem;background:var(--bg);
+  font-size:.78rem;color:var(--dim);line-height:1.4}
+
+.track-scroll{margin-top:.625rem;max-height:11.5rem;overflow-y:auto;padding-right:.2rem}
+.track-scroll .track-picker{margin-top:0}
+
+.rule-row{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);
+  display:grid;grid-template-columns:1.25fr 1fr;gap:.625rem;align-items:center}
+@media (max-width:520px){.rule-row{grid-template-columns:1fr}}
+.diff-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.2rem;border-radius:.875rem;background:var(--surface-2)}
+.diff-btn{min-height:2.25rem;border-radius:.65rem;font-size:.8125rem;font-weight:800;color:var(--dim);transition:background .15s,color .15s}
+.diff-btn.sel{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+.timed-pill{min-height:2.65rem;width:100%;border-radius:.875rem;border:1.5px solid var(--border);
+  background:var(--bg);padding:.35rem .75rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  font-size:.8125rem;font-weight:800;color:var(--text)}
+.timed-pill.on{border-color:var(--accent);color:var(--accent)}
+.timed-pill .toggle-switch{width:2.35rem;height:1.35rem}
+.timed-pill .toggle-switch::after{top:.175rem;left:.175rem;width:1rem;height:1rem}
+.timed-pill.on .toggle-switch::after{transform:translateX(.98rem)}
+
+.start-wrap{margin-top:1rem}
+.start-wrap .start-btn{margin-top:0;min-height:3.6rem;border-radius:1.25rem;font-size:1.125rem}
+
+.history-acc{margin-top:1.125rem;padding-bottom:1.5rem}
+.history-toggle{width:100%;min-height:3rem;border-radius:1rem;background:var(--surface);border:1.5px solid var(--border);
+  padding:.65rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  font-size:.875rem;font-weight:800;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.history-toggle .h-meta{font-size:.75rem;font-weight:600;color:var(--dim)}
+
+
+/* 封面主界面 + 玩法配置二级页样式 */
+.cover-hero{position:relative;overflow:hidden;border-radius:2rem;background:var(--lyric-bg);
+  padding:2.25rem 1.25rem 1.85rem;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.2);margin-top:.875rem}
+.cover-hero .vinyl{width:8.25rem;height:8.25rem;margin:0 auto}
+.cover-hero h1{margin:1.15rem 0 0;font-size:1.875rem;font-weight:900;letter-spacing:-.02em;color:var(--lyric-text)}
+.cover-hero .sub{margin:.45rem 0 0;font-size:.875rem;color:var(--lyric-text);opacity:.78}
+.cover-hero .best-badge{margin-top:.85rem}
+
+.cover-modes{margin-top:1.125rem;display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
+@media (max-width:380px){.cover-modes{grid-template-columns:1fr}}
+.mode-entry{display:flex;align-items:center;gap:.75rem;width:100%;min-height:4.6rem;border-radius:1.25rem;
+  border:2px solid var(--border);background:var(--surface);padding:.85rem .95rem;text-align:left;
+  box-shadow:0 2px 8px rgba(0,0,0,.05);transition:transform .12s,border-color .15s,box-shadow .15s}
+.mode-entry:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(230,62,98,.12)}
+.mode-entry:active{transform:scale(.98)}
+.mode-entry.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.mode-entry.primary .m-desc{color:rgba(255,255,255,.88)}
+.mode-entry.primary .m-icon{background:rgba(255,255,255,.18)}
+.mode-entry .m-icon{flex-shrink:0;width:2.6rem;height:2.6rem;border-radius:.875rem;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.mode-entry .m-body{flex:1;min-width:0}
+.mode-entry .m-title{display:block;font-size:1rem;font-weight:900;line-height:1.25}
+.mode-entry .m-desc{display:block;margin-top:.2rem;font-size:.75rem;color:var(--dim);line-height:1.35}
+
+.setup-top{margin-top:.75rem;display:flex;align-items:center;gap:.75rem}
+.setup-back{display:inline-flex;align-items:center;gap:.3rem;min-height:2.4rem;padding:0 .85rem;border-radius:9999px;
+  border:1.5px solid var(--border);background:var(--surface);font-size:.875rem;font-weight:800;color:var(--text);
+  box-shadow:0 1px 3px rgba(0,0,0,.05);flex-shrink:0;transition:transform .1s}
+.setup-back:active{transform:scale(.97)}
+.setup-head-info{flex:1;min-width:0}
+.setup-head-title{font-size:1.125rem;font-weight:900;line-height:1.2;margin:0}
+.setup-head-desc{font-size:.75rem;color:var(--dim);margin:.15rem 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+/* 手机端左侧边缘滑动返回提示胶囊 */
+.swipe-back-pill{position:fixed;left:0;top:50%;transform:translate(-110%,-50%);z-index:60;
+  display:flex;align-items:center;gap:.35rem;padding:.55rem .85rem .55rem .7rem;
+  border-radius:0 9999px 9999px 0;background:var(--surface);color:var(--text);
+  border:2px solid var(--border);border-left:none;box-shadow:0 8px 24px rgba(0,0,0,.18);
+  font-size:.8125rem;font-weight:800;pointer-events:none;opacity:0;transition:opacity .12s,background .12s,color .12s,border-color .12s}
+.swipe-back-pill.active{opacity:1}
+.swipe-back-pill.ready{background:var(--accent);border-color:var(--accent);color:#fff}
+
 </style>
 </head>
 <body>
@@ -309,6 +434,7 @@ h2.sec{margin:1.5rem 0 0;font-size:.875rem;font-weight:900;letter-spacing:.02em;
     </div>
   </div>
 </div>
+<div class="swipe-back-pill" id="swipeBackPill" aria-hidden="true">← 返回上一级</div>
 <script>
 "use strict";
 const RAW_SONGS = [
@@ -1230,12 +1356,12 @@ var SFX = (function() {
 
 // ---------- 常量 ----------
 var MODE_OPTIONS = [
-  { value: "mixed", label: "混合挑战", desc: "猜歌名与填空随机交替" },
-  { value: "title", label: "猜歌名", desc: "看一句歌词（已遮罩歌名），选歌名" },
-  { value: "fill", label: "歌词填空", desc: "每局随机选句、随机挖连续词组" },
-  { value: "full", label: "一整首歌挑战", desc: "主歌唱到尾声，支持自选曲目" },
-  { value: "chain", label: "副歌接龙", desc: "接下一句，连对 5 句过关" },
-  { value: "endless", label: "无尽生存", desc: "3 颗心无限刷题，冲刺最高连对" }
+  { value: "mixed", icon: "🎲", label: "混合挑战", desc: "猜歌名与填空随机交替" },
+  { value: "title", icon: "🎵", label: "猜歌名", desc: "看遮罩歌词，选出歌名" },
+  { value: "fill", icon: "✍️", label: "歌词填空", desc: "随机选句，挖连续词组" },
+  { value: "full", icon: "💿", label: "一整首歌", desc: "主歌到尾声，支持选歌" },
+  { value: "chain", icon: "🔥", label: "副歌接龙", desc: "接下一句，连对 5 句过关" },
+  { value: "endless", icon: "❤️", label: "无尽生存", desc: "3 颗心无限刷，冲最高连对" }
 ];
 var ERA_OPTIONS = [
   { value: "all", label: "全部", desc: "20 年内热门全收录" },
@@ -1427,7 +1553,7 @@ function clearBestRecord() {
 // ---------- 状态 ----------
 var S = {
   settings: loadSettings(),
-  screen: "home",
+  screen: "cover",
   questions: [], qIndex: 0, phase: "answering", picked: null, gaveUp: false, timedOut: false,
   score: 0, streak: 0, bestStreak: 0, answers: [], lastPoints: 0,
   hintsLeft: 0, hintText: null, hintUsedThisQ: false, eliminatedOpts: [],
@@ -1436,7 +1562,7 @@ var S = {
   playedMap: lsGet("guess-song-played-v1", {}),
   trackBest: lsGet(TRACK_BEST_KEY, {}),
   history: loadHistory(),
-  confirmClear: false, isBest: false, savedGame: 0, gameId: 0,
+  confirmClear: false, showHistory: false, isBest: false, savedGame: 0, gameId: 0,
   pendingConfirmAction: null
 };
 
@@ -1858,7 +1984,8 @@ function updateSoundBtn() {
 }
 function render(scrollTop) {
   updateSoundBtn();
-  if (S.screen === "home") app.innerHTML = homeHTML();
+  if (S.screen === "cover") app.innerHTML = coverHTML();
+  else if (S.screen === "setup") app.innerHTML = setupHTML();
   else if (S.screen === "playing") app.innerHTML = playingHTML();
   else app.innerHTML = resultHTML();
   if (scrollTop) window.scrollTo(0, 0);
@@ -1882,163 +2009,192 @@ function pillGroup(group, options, currentVal) {
   }).join("");
 }
 
-function homeHTML() {
-  var st = S.settings, venue = st.venue;
+function coverHTML() {
   var bestText = bestRecordText(currentBestRecord());
   var saved = getSavedRun();
+  var h = '<section class="pop-in">';
 
-  var activePool = venue === "general" ? generalPool(st) : venuePool(venue);
+  // 完整封面 Hero
+  h += '<div class="cover-hero"><div class="beam" style="left:2%"></div><div class="beam" style="right:2%"></div><div style="position:relative;z-index:2">';
+  h += '<div class="vinyl vinyl-spinning" aria-hidden="true"></div>';
+  h += '<h1>今晚，猜哪首？</h1>';
+  h += '<p class="sub">11 位歌手专场 ' + SPECIAL_TOTAL + ' 首 · 常规题库 ' + SONGS.length + ' 首</p>';
+  if (bestText) h += '<div class="best-badge">' + ICON.trophy + ' ' + esc(bestText) + '</div>';
+  h += '</div></div>';
+
+  // 未完成对局快捷继续条
+  if (saved) {
+    var sm = saved.settings || {};
+    var sTitle = (VENUE_LABEL[sm.venue] || "常规题库") + " · " + (MODE_LABEL[sm.mode] || "混合挑战");
+    h += '<div class="resume-card pop-in"><div class="resume-info">' +
+      '<div class="resume-title">🎵 继续上次对局</div>' +
+      '<div class="resume-sub">' + esc(sTitle) + ' · 第 ' + ((saved.qIndex || 0) + 1) + ' 题 · ' + (saved.score || 0) + ' 分</div></div>' +
+      '<div class="resume-actions"><button type="button" class="resume-go" data-action="resume-run">继续</button>' +
+      '<button type="button" class="resume-drop" data-action="drop-run">放弃</button></div></div>';
+  }
+
+  // 封面核心：只有 6 个玩法入口按钮，点进去再筛选
+  h += '<div class="cover-modes" role="group" aria-label="选择玩法进入">';
+  MODE_OPTIONS.forEach(function(opt, idx) {
+    h += '<button type="button" class="mode-entry' + (idx === 0 ? " primary" : "") + '" data-action="enter-mode" data-mode="' + esc(opt.value) + '">' +
+      '<span class="m-icon" aria-hidden="true">' + opt.icon + '</span>' +
+      '<span class="m-body"><span class="m-title">' + esc(opt.label) + '</span>' +
+      '<span class="m-desc">' + esc(opt.desc) + '</span></span></button>';
+  });
+  h += '</div>';
+
+  // 底部轻量折叠战绩
+  var total = S.history.length;
+  var avg = total ? Math.round(S.history.reduce(function(a, x){ return a + x.correct; }, 0) / total * 10) / 10 : null;
+  h += '<div class="history-acc">';
+  h += '<button type="button" class="history-toggle" data-action="toggle-history" aria-expanded="' + S.showHistory + '">' +
+    '<span>📜 历史战绩 <span class="h-meta">' + (total > 0 ? '共 ' + total + ' 局 · 平均答对 ' + avg + ' 题' : '暂无记录') + '</span></span>' +
+    '<span class="h-meta">' + (S.showHistory ? '收起 ▲' : '展开 ▾') + '</span></button>';
+  if (S.showHistory) {
+    if (total === 0) {
+      h += '<p class="empty">还没有战绩，点上方任意玩法开一局吧。</p>';
+    } else {
+      h += '<div class="hist-list">';
+      S.history.slice(0, 20).forEach(function(x) {
+        var bg = (x.grade === "S" || x.grade === "A") ? "var(--accent)" : x.grade === "B" ? "var(--accent-2)" : "var(--dim)";
+        var title = x.venue !== "general"
+          ? (VENUE_LABEL[x.venue] || x.venue) + " · " + (MODE_LABEL[x.mode] || x.mode)
+          : (MODE_LABEL[x.mode] || x.mode) + " · " + (ERA_LABEL[x.era] || x.era) + " · " + (REGION_LABEL[x.region] || x.region);
+        h += '<div class="hist-row"><div class="grade-dot" style="background:' + bg + '" aria-label="评级 ' + esc(x.grade) + '">' + esc(x.grade) + '</div>' +
+          '<div class="hist-mid"><div class="hist-title">' + esc(title) + ' · ' + esc(DIFFICULTY_LABEL[x.difficulty] || x.difficulty) + (x.timed ? ' · ⏱' : '') + '</div>' +
+          '<div class="hist-sub">' + formatDate(x.createdAt) + ' · 答对 ' + x.correct + '/' + x.total + ' · 最高连对 ' + x.bestStreak + '</div></div>' +
+          '<div class="hist-score"><div class="n">' + x.score + '</div><div class="u">分</div></div></div>';
+      });
+      h += '</div><div class="clear-zone">';
+      if (S.confirmClear) {
+        h += '确定清空全部战绩？<button type="button" class="danger-btn" data-action="clear-history">确定清空</button>' +
+          '<button type="button" class="cancel-btn" data-action="cancel-clear">取消</button>';
+      } else {
+        h += '<button type="button" class="clear-btn" data-action="confirm-clear">清空战绩</button>';
+      }
+      h += '</div>';
+    }
+  }
+  h += '</div></section>';
+  return h;
+}
+
+function setupHTML() {
+  var st = S.settings, venue = st.venue;
+  var isGeneral = venue === "general";
+  var curModeObj = MODE_OPTIONS.filter(function(m){ return m.value === st.mode; })[0] || MODE_OPTIONS[0];
+  var curDiffObj = diffOption();
+
+  var activePool = isGeneral ? generalPool(st) : venuePool(venue);
   var poolSize = activePool.length;
-  var playedKey = venue === "general" ? generalPlayedKey(st) : venue;
+  var playedKey = isGeneral ? generalPlayedKey(st) : venue;
   var poolIds = {}; activePool.forEach(function(x){ poolIds[x.id] = 1; });
   var playedCount = (S.playedMap[playedKey] || []).filter(function(id){ return poolIds[id]; }).length;
 
   var actualQCount = Math.min(TOTAL_QUESTIONS, poolSize);
   var canStart = (st.mode === "full" || st.mode === "chain") ? tracksFor(st).length > 0 : poolSize > 0;
   var startLabel = st.mode === "full" ? "开始一整首歌挑战"
-    : st.mode === "chain" ? "开始副歌接龙 · 连对 5 句过关"
+    : st.mode === "chain" ? "开始副歌接龙 · 连对 5 句"
     : st.mode === "endless" ? "开始无尽生存 · 3 颗心"
     : "开始竞猜 · " + actualQCount + " 题";
 
-  var h = '<section>';
-  h += '<div class="hero"><div class="beam" style="left:2%"></div><div class="beam" style="right:2%"></div><div style="position:relative">';
-  h += '<div class="vinyl vinyl-spinning" aria-hidden="true"></div>';
-  h += '<h1>今晚，猜哪首？</h1>';
-  h += '<p class="sub">11 位知名歌手/乐队专场 ' + SPECIAL_TOTAL + ' 首 · 常规题库 ' + SONGS.length + ' 首（覆盖近 20 年热门）</p>';
-  h += '<p class="note">支持按地区、性别、单人/组合筛选；可自由开启限时抢答或无尽生存</p>';
-  if (bestText) h += '<div class="best-badge">' + ICON.trophy + ' ' + esc(bestText) + '</div>';
-  h += '</div></div>';
+  var h = '<section class="pop-in">';
 
-  // 自动存档恢复条
-  if (saved) {
-    var sm = saved.settings || {};
-    var sTitle = (VENUE_LABEL[sm.venue] || "常规题库") + " · " + (MODE_LABEL[sm.mode] || "混合挑战");
-    h += '<div class="resume-card pop-in"><div class="resume-info">' +
-      '<div class="resume-title">🎵 有未完成的对局</div>' +
-      '<div class="resume-sub">' + esc(sTitle) + ' · 第 ' + ((saved.qIndex || 0) + 1) + ' 题 · 当前 ' + (saved.score || 0) + ' 分</div></div>' +
-      '<div class="resume-actions"><button type="button" class="resume-go" data-action="resume-run">继续答题</button>' +
-      '<button type="button" class="resume-drop" data-action="drop-run">放弃</button></div></div>';
-  }
-
-  // 歌手专场 + 分类筛选
-  h += '<h2 class="sec">场次与歌手专场</h2>';
-  h += '<div class="filter-panel" aria-label="筛选歌手专场">';
-  h += '<div class="filter-row"><span class="filter-lab">地区</span>' + pillGroup("venueFilterRegion", REGION_OPTIONS, st.venueFilterRegion) + '</div>';
-  h += '<div class="filter-row"><span class="filter-lab">性别</span>' + pillGroup("venueFilterGender", GENDER_OPTIONS, st.venueFilterGender) + '</div>';
-  h += '<div class="filter-row"><span class="filter-lab">形式</span>' + pillGroup("venueFilterAct", ACT_OPTIONS, st.venueFilterAct) + '</div>';
+  // 顶部返回封面 + 当前玩法标题
+  h += '<div class="setup-top">';
+  h += '<button type="button" class="setup-back" data-action="home">← 换玩法</button>';
+  h += '<div class="setup-head-info"><h1 class="setup-head-title">' + curModeObj.icon + ' ' + esc(curModeObj.label) + '</h1>' +
+    '<p class="setup-head-desc">' + esc(curModeObj.desc) + '</p></div>';
   h += '</div>';
 
-  var visArtists = filteredArtists({ region: st.venueFilterRegion, gender: st.venueFilterGender, act: st.venueFilterAct });
-  h += '<div class="grid2" role="group" aria-label="选择场次">';
-  h += optCard("venue", "all_special", "全部专场大混战", "11 位华语与欧美大咖共 " + SPECIAL_TOTAL + " 首", venue === "all_special", true);
-  h += optCard("venue", "cn_mix", "华语专场混场", "周杰伦 · 林俊杰 · 陈奕迅 · 邓紫棋 · 五月天", venue === "cn_mix", false);
-  h += optCard("venue", "mixed4", "欧美四天后混场", "Taylor · Olivia · Billie · Ariana", venue === "mixed4", false);
-
-  visArtists.forEach(function(a) {
-    var badges = [a.region === "cn" ? "华语" : "欧美", a.gender === "female" ? "女" : "男", a.act === "group" ? "组合" : "单人"];
-    h += optCard("venue", a.id, a.name, specialSongsOf(a.id).length + " 首 · " + a.tagline, venue === a.id, false, badges);
-  });
-  if (!visArtists.length) {
-    h += '<div class="span2 empty-filter-note">当前组合条件下暂无对应歌手专场，可切换筛选条件或选择下方「常规题库」。</div>';
-  }
-  h += optCard("venue", "general", "常规题库（自由筛选）", "内地/华语 " + CN_COUNT + " 首 + 欧美 " + WEST_COUNT + " 首，支持按年代/地区/性别/组合筛选", venue === "general", true);
+  // 双标签切换：歌手专场 vs 常规题库
+  h += '<div class="seg-tabs" role="tablist" aria-label="选择题库类型">';
+  h += '<button type="button" class="seg-tab' + (!isGeneral ? " sel" : "") + '" role="tab" aria-selected="' + (!isGeneral) + '" data-action="switch-tab" data-tab="special">🎤 歌手专场</button>';
+  h += '<button type="button" class="seg-tab' + (isGeneral ? " sel" : "") + '" role="tab" aria-selected="' + isGeneral + '" data-action="switch-tab" data-tab="general">🌍 常规题库</button>';
   h += '</div>';
 
-  // 常规题库多维筛选面板
-  if (venue === "general") {
-    h += '<h2 class="sec">常规题库筛选</h2>';
-    h += '<div class="grid2" role="group" aria-label="选择年代">';
-    ERA_OPTIONS.forEach(function(opt) { h += optCard("era", opt.value, opt.label, opt.desc, st.era === opt.value, false); });
+  // 题库筛选卡
+  h += '<div class="home-card">';
+  if (!isGeneral) {
+    h += '<div class="compact-filters" aria-label="筛选歌手专场">';
+    h += '<div class="filter-row"><span class="filter-lab">地区</span>' + pillGroup("venueFilterRegion", REGION_OPTIONS, st.venueFilterRegion) + '</div>';
+    h += '<div class="filter-row"><span class="filter-lab">性别</span>' + pillGroup("venueFilterGender", GENDER_OPTIONS, st.venueFilterGender) + '</div>';
+    h += '<div class="filter-row"><span class="filter-lab">形式</span>' + pillGroup("venueFilterAct", ACT_OPTIONS, st.venueFilterAct) + '</div>';
     h += '</div>';
-    h += '<div class="filter-panel" aria-label="按歌手特征筛选常规题库">';
+
+    h += '<div class="mix-row">';
+    h += '<button type="button" class="chip-btn' + (venue === "all_special" ? " sel" : "") + '" data-action="set" data-group="venue" data-value="all_special"><span class="c-name">全部大混战</span><span class="c-sub">' + SPECIAL_TOTAL + ' 首</span></button>';
+    h += '<button type="button" class="chip-btn' + (venue === "cn_mix" ? " sel" : "") + '" data-action="set" data-group="venue" data-value="cn_mix"><span class="c-name">华语混场</span><span class="c-sub">5 位大咖</span></button>';
+    h += '<button type="button" class="chip-btn' + (venue === "mixed4" ? " sel" : "") + '" data-action="set" data-group="venue" data-value="mixed4"><span class="c-name">欧美四天后</span><span class="c-sub">4 位天后</span></button>';
+    h += '</div>';
+
+    var visArtists = filteredArtists({ region: st.venueFilterRegion, gender: st.venueFilterGender, act: st.venueFilterAct });
+    if (visArtists.length) {
+      h += '<div class="artist-grid">';
+      visArtists.forEach(function(a) {
+        h += '<button type="button" class="chip-btn' + (venue === a.id ? " sel" : "") + '" data-action="set" data-group="venue" data-value="' + esc(a.id) + '">' +
+          '<span class="c-name">' + esc(a.name) + '</span>' +
+          '<span class="c-sub">' + specialSongsOf(a.id).length + ' 首</span></button>';
+      });
+      h += '</div>';
+    } else {
+      h += '<div class="empty-filter-note">该筛选组合暂无专场，可放宽条件或切到「常规题库」。</div>';
+    }
+  } else {
+    h += '<div class="compact-filters" style="border-bottom:none;padding-bottom:0;margin-bottom:0" aria-label="常规题库筛选">';
+    h += '<div class="filter-row"><span class="filter-lab">年代</span>' + pillGroup("era", ERA_OPTIONS, st.era) + '</div>';
     h += '<div class="filter-row"><span class="filter-lab">地区</span>' + pillGroup("region", REGION_OPTIONS, st.region) + '</div>';
     h += '<div class="filter-row"><span class="filter-lab">性别</span>' + pillGroup("gender", GENDER_OPTIONS, st.gender) + '</div>';
     h += '<div class="filter-row"><span class="filter-lab">形式</span>' + pillGroup("act", ACT_OPTIONS, st.act) + '</div>';
     h += '</div>';
   }
 
-  // 防重进度条（专场和常规题库都支持）
-  h += '<div class="progress-card"><div class="progress-row"><span style="font-weight:700">' +
-    esc(VENUE_LABEL[venue]) + '曲池：已玩 ' + playedCount + ' / ' + poolSize + ' 首</span>' +
-    '<span style="color:var(--dim)">' + (poolSize > 0 ? '还剩 ' + (poolSize - playedCount) + ' 首未出过' : '当前筛选无匹配歌曲') + '</span></div>';
-  h += '<div class="progress-bar" role="progressbar" aria-valuenow="' + playedCount + '" aria-valuemin="0" aria-valuemax="' + poolSize + '"><div style="width:' + (poolSize > 0 ? (playedCount / poolSize) * 100 : 0) + '%"></div></div>';
-  h += '<div class="progress-foot"><span class="hint">同一筛选池抽完一轮前不重复出题</span>' +
-    '<button type="button" class="link-btn" data-action="reset-played" ' + (playedCount === 0 ? "disabled" : "") + '>重置进度</button></div></div>';
-
-  // 玩法
-  h += '<h2 class="sec">玩法</h2><div class="grid2" role="group" aria-label="选择玩法">';
-  MODE_OPTIONS.forEach(function(opt) {
-    h += optCard("mode", opt.value, opt.label, opt.desc, st.mode === opt.value, false);
-  });
+  h += '<div class="pool-strip"><span><b>' + esc(VENUE_LABEL[venue]) + '</b> · 已玩 ' + playedCount + ' / ' + poolSize + ' 首</span>' +
+    '<button type="button" class="link-btn" data-action="reset-played" ' + (playedCount === 0 ? "disabled" : "") + '>重置进度</button>' +
+    '<div class="pool-bar"><div style="width:' + (poolSize > 0 ? (playedCount / poolSize) * 100 : 0) + '%"></div></div></div>';
   h += '</div>';
 
-  // 一整首歌挑战：自选曲目列表
+  // 一整首歌自选曲目（仅 full 模式显示）
   if (st.mode === "full") {
     var availTracks = tracksFor(st);
     var selKey = st.selectedTrack || "random";
     var hasSel = selKey === "random" || availTracks.some(function(t){ return t.trackKey === selKey; });
     if (!hasSel) selKey = "random";
-    h += '<h2 class="sec">选择整首挑战曲目（共 ' + availTracks.length + ' 首）</h2>';
-    h += '<div class="track-picker">';
+    h += '<div class="home-card">';
+    h += '<div class="home-card-head"><h2 class="home-card-title">选择曲目（共 ' + availTracks.length + ' 首）</h2></div>';
+    h += '<div class="track-scroll" style="margin-top:0"><div class="track-picker">';
     h += '<button type="button" class="track-btn' + (selKey === "random" ? " sel" : "") + '" data-action="set" data-group="selectedTrack" data-value="random">' +
-      '<span class="t-name">🎲 随机抽一首</span><span class="t-sub"><span>每次充满惊喜</span><span>共 ' + availTracks.length + ' 首</span></span></button>';
+      '<span class="t-name">🎲 随机抽一首</span><span class="t-sub"><span>每次充满惊喜</span></span></button>';
     availTracks.forEach(function(t) {
       var tb = S.trackBest[t.trackKey];
       h += '<button type="button" class="track-btn' + (selKey === t.trackKey ? " sel" : "") + '" data-action="set" data-group="selectedTrack" data-value="' + esc(t.trackKey) + '">' +
         '<span class="t-name">《' + esc(t.title) + '》</span>' +
-        '<span class="t-sub"><span>' + esc(t.artist) + ' · ' + t.year + '</span><span>' + (tb != null ? '最佳 ' + tb + '%' : t.blanks.length + ' 空') + '</span></span></button>';
+        '<span class="t-sub"><span>' + esc(t.artist) + '</span><span>' + (tb != null ? '最佳 ' + tb + '%' : t.blanks.length + ' 空') + '</span></span></button>';
     });
-    h += '</div>';
+    h += '</div></div></div>';
   }
 
-  // 难度 + 限时抢答开关
-  h += '<h2 class="sec">难度与规则</h2><div class="grid3" role="group" aria-label="选择难度">';
-  DIFFICULTY_OPTIONS.forEach(function(opt) { h += optCard("difficulty", opt.value, opt.label, opt.desc, st.difficulty === opt.value, false); });
+  // 难度 + 限时开关
+  h += '<div class="home-card">';
+  h += '<div class="home-card-head"><h2 class="home-card-title">难度与规则</h2><span class="home-card-meta">' + esc(curDiffObj.desc) + '</span></div>';
+  h += '<div class="rule-row" style="margin-top:0;padding-top:0;border-top:none">';
+  h += '<div class="diff-seg" role="group" aria-label="选择难度">';
+  DIFFICULTY_OPTIONS.forEach(function(opt) {
+    h += '<button type="button" class="diff-btn' + (st.difficulty === opt.value ? " sel" : "") + '" data-action="set" data-group="difficulty" data-value="' + esc(opt.value) + '">' + esc(opt.label) + '</button>';
+  });
   h += '</div>';
+  h += '<button type="button" class="timed-pill' + (st.timed ? " on" : "") + '" role="switch" aria-checked="' + st.timed + '" data-action="toggle-timed">' +
+    '<span>⏱ 限时 ' + TIMED_SECONDS + 's</span><span class="toggle-switch" aria-hidden="true"></span></button>';
+  h += '</div></div>';
 
-  h += '<button type="button" class="toggle-card' + (st.timed ? " on" : "") + '" role="switch" aria-checked="' + st.timed + '" data-action="toggle-timed">' +
-    '<div><div style="font-size:.9375rem;font-weight:900">⏱ 限时抢答模式</div>' +
-    '<div style="font-size:.75rem;color:var(--dim);margin-top:.15rem">' + (st.timed ? "已开启：每题 " + TIMED_SECONDS + " 秒倒计时，剩余时间折算额外加分" : "已关闭：不限时间，轻松慢慢想") + '</div></div>' +
-    '<div class="toggle-switch" aria-hidden="true"></div></button>';
-
-  if (st.mode === "full") {
-    h += '<p class="full-note">一整首歌挑战固定 3 次提示：首字 / ' + (isSingleArtistVenue(venue) ? '专辑年份' : '歌手年份') + ' / 排除两错项（50/50）</p>';
-  }
-
+  // 开始按钮
+  h += '<div class="start-wrap" style="padding-bottom:1.5rem">';
   h += '<button type="button" class="start-btn" data-action="start" ' + (canStart ? "" : "disabled") + '>' + ICON.play + ' ' +
     (venue !== "general" ? esc(VENUE_LABEL[venue]) + " · " : "") + esc(startLabel) + '</button>';
-  h += '<p class="start-note">' + (canStart ? '答对得分随连对数增加；猜歌名模式已自动遮罩歌词中的歌名' : '当前筛选条件没有匹配曲目，请放宽上方筛选条件') + '</p>';
-
-  // 历史战绩
-  var total = S.history.length;
-  var avg = total ? Math.round(S.history.reduce(function(a, x){ return a + x.correct; }, 0) / total * 10) / 10 : null;
-  h += '<div class="history"><div class="history-head"><h2>历史战绩</h2>';
-  if (total > 0) h += '<span>共 ' + total + ' 局' + (avg != null ? " · 平均答对 " + avg + " 题" : "") + '</span>';
+  if (!canStart) h += '<p class="start-note">当前筛选条件下没有匹配歌曲，请放宽筛选。</p>';
   h += '</div>';
-  if (total === 0) {
-    h += '<p class="empty">还没有战绩，开一局试试手感吧。</p>';
-  } else {
-    h += '<div class="hist-list">';
-    S.history.slice(0, 20).forEach(function(x) {
-      var bg = (x.grade === "S" || x.grade === "A") ? "var(--accent)" : x.grade === "B" ? "var(--accent-2)" : "var(--dim)";
-      var title = x.venue !== "general"
-        ? (VENUE_LABEL[x.venue] || x.venue) + " · " + (MODE_LABEL[x.mode] || x.mode)
-        : (MODE_LABEL[x.mode] || x.mode) + " · " + (ERA_LABEL[x.era] || x.era) + " · " + (REGION_LABEL[x.region] || x.region);
-      h += '<div class="hist-row"><div class="grade-dot" style="background:' + bg + '" aria-label="评级 ' + esc(x.grade) + '">' + esc(x.grade) + '</div>' +
-        '<div class="hist-mid"><div class="hist-title">' + esc(title) + ' · ' + esc(DIFFICULTY_LABEL[x.difficulty] || x.difficulty) + (x.timed ? ' · ⏱' : '') + '</div>' +
-        '<div class="hist-sub">' + formatDate(x.createdAt) + ' · 答对 ' + x.correct + '/' + x.total + ' · 最高连对 ' + x.bestStreak + '</div></div>' +
-        '<div class="hist-score"><div class="n">' + x.score + '</div><div class="u">分</div></div></div>';
-    });
-    h += '</div><div class="clear-zone">';
-    if (S.confirmClear) {
-      h += '确定清空全部战绩？<button type="button" class="danger-btn" data-action="clear-history">确定清空</button>' +
-        '<button type="button" class="cancel-btn" data-action="cancel-clear">取消</button>';
-    } else {
-      h += '<button type="button" class="clear-btn" data-action="confirm-clear">清空战绩</button>';
-    }
-    h += '</div>';
-  }
-  h += '</div></section>';
+
+  h += '</section>';
   return h;
 }
 
@@ -2050,7 +2206,7 @@ function fillPromptHTML(prompt, revealed) {
 
 function playingHTML() {
   var st = S.settings, q = current();
-  if (!q) return homeHTML();
+  if (!q) return coverHTML();
   var endlessDead = st.mode === "endless" && S.lives <= 0;
   var isLast = endlessDead || (st.mode !== "endless" && (S.qIndex + 1 >= S.questions.length || (st.mode === "chain" && S.chainPassed)));
 
@@ -2205,7 +2361,8 @@ function resultHTML() {
 
   h += '<div class="result-actions">' +
     '<button type="button" class="again-btn" data-action="start">' + ICON.play + ' 再来一局</button>' +
-    '<button type="button" class="home-btn" data-action="home">换个玩法</button></div>';
+    '<button type="button" class="home-btn" data-action="to-setup">重新筛选</button>' +
+    '<button type="button" class="home-btn" data-action="home">返回封面</button></div>';
   h += '</section>';
   return h;
 }
@@ -2227,6 +2384,7 @@ function startGame() {
   S.chainPassed = false; S.isBest = false; S.lives = ENDLESS_LIVES;
   S.hintsLeft = st.mode === "full" ? 3 : diffOption().hints;
   S.gameId++; S.screen = "playing";
+  pushScreenState("playing");
   SFX.click();
   saveActiveRun();
   render(true);
@@ -2386,7 +2544,7 @@ backConfirmLeave.addEventListener("click", function(e) {
     e.preventDefault();
     hideBackConfirm();
     stopTimer();
-    S.screen = "home";
+    S.screen = "cover";
     render(true);
   }
 });
@@ -2409,6 +2567,22 @@ app.addEventListener("click", function(e) {
     lsSet("guess-song-settings-v2", S.settings);
     SFX.click();
     render(false);
+  } else if (action === "switch-tab") {
+    var tab = btn.getAttribute("data-tab");
+    if (tab === "general") {
+      if (S.settings.venue !== "general") S.lastSpecialVenue = S.settings.venue;
+      S.settings.venue = "general";
+    } else {
+      if (S.settings.venue === "general") S.settings.venue = S.lastSpecialVenue || "all_special";
+    }
+    S.settings.selectedTrack = "random";
+    lsSet("guess-song-settings-v2", S.settings);
+    SFX.click();
+    render(false);
+  } else if (action === "toggle-history") {
+    S.showHistory = !S.showHistory;
+    SFX.click();
+    render(false);
   } else if (action === "toggle-timed") {
     S.settings.timed = !S.settings.timed;
     lsSet("guess-song-settings-v2", S.settings);
@@ -2425,9 +2599,22 @@ app.addEventListener("click", function(e) {
     render(false);
   } else if (action === "quit") {
     showConfirm("quit");
+  } else if (action === "enter-mode") {
+    S.settings.mode = btn.getAttribute("data-mode");
+    S.settings.selectedTrack = "random";
+    lsSet("guess-song-settings-v2", S.settings);
+    S.screen = "setup";
+    pushScreenState("setup");
+    SFX.click();
+    render(true);
+  } else if (action === "to-setup") {
+    stopTimer();
+    S.screen = "setup";
+    SFX.click();
+    render(true);
   } else if (action === "home") {
     stopTimer();
-    S.screen = "home";
+    S.screen = "cover";
     SFX.click();
     render(true);
   } else if (action === "answer") {
@@ -2497,6 +2684,127 @@ document.addEventListener("keydown", function(e) {
     }
   }
 });
+
+
+// ---------- 手机端左侧边缘侧滑返回 + 系统返回键拦截 ----------
+function pushScreenState(scr) {
+  try {
+    if (window.history && window.history.pushState) {
+      window.history.pushState({ guessSongScreen: scr }, "");
+    }
+  } catch(e) {}
+}
+
+function goBackOneLevel() {
+  if (!backConfirm.hidden) {
+    hideBackConfirm();
+    return true;
+  }
+  if (S.screen === "setup") {
+    S.screen = "cover";
+    SFX.click();
+    render(true);
+    return true;
+  }
+  if (S.screen === "result") {
+    stopTimer();
+    S.screen = "setup";
+    SFX.click();
+    render(true);
+    return true;
+  }
+  if (S.screen === "playing") {
+    showConfirm("quit");
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener("popstate", function() {
+  if (S.screen !== "cover" || !backConfirm.hidden) {
+    if (S.screen === "playing") {
+      // 答题中先弹出确认框并补回历史记录，避免直接离开页面
+      pushScreenState("playing");
+      showConfirm("quit");
+    } else {
+      goBackOneLevel();
+    }
+  }
+});
+
+(function initEdgeSwipeBack() {
+  var pill = document.getElementById("swipeBackPill");
+  var tracking = false, locked = false;
+  var startX = 0, startY = 0, curDx = 0;
+  var EDGE_ZONE = 48;
+  var TRIGGER_DX = 72;
+
+  function canSwipeNow() {
+    return S.screen !== "cover" || !backConfirm.hidden;
+  }
+  function backLabelForScreen() {
+    if (!backConfirm.hidden) return "← 关闭弹窗";
+    if (S.screen === "setup") return "← 返回封面";
+    if (S.screen === "result") return "← 返回筛选";
+    if (S.screen === "playing") return "← 退出本局";
+    return "← 返回上一级";
+  }
+  function resetPill() {
+    tracking = false; locked = false; curDx = 0;
+    if (!pill) return;
+    pill.classList.remove("active", "ready");
+    pill.style.transform = "translate(-110%,-50%)";
+  }
+
+  document.addEventListener("touchstart", function(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (!canSwipeNow()) return;
+    var t = e.touches[0];
+    if (t.clientX <= EDGE_ZONE) {
+      tracking = true;
+      locked = false;
+      startX = t.clientX;
+      startY = t.clientY;
+      curDx = 0;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function(e) {
+    if (!tracking || !e.touches || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    var dx = t.clientX - startX;
+    var dy = t.clientY - startY;
+    if (!locked) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) * 1.2 > Math.abs(dx)) {
+        resetPill();
+        return;
+      }
+      if (dx > 12 && dx > Math.abs(dy) * 1.4) {
+        locked = true;
+      } else {
+        return;
+      }
+    }
+    curDx = Math.max(0, Math.min(dx, 130));
+    if (pill) {
+      var ready = curDx >= TRIGGER_DX;
+      pill.textContent = ready ? ("松手" + backLabelForScreen().replace("← ", "")) : backLabelForScreen();
+      pill.classList.add("active");
+      pill.classList.toggle("ready", ready);
+      var offset = Math.min(curDx * 0.85, 84) - 96;
+      pill.style.transform = "translate(" + Math.round(offset) + "px,-50%)";
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchend", function() {
+    if (!tracking) return;
+    var fire = locked && curDx >= TRIGGER_DX;
+    resetPill();
+    if (fire) goBackOneLevel();
+  }, { passive: true });
+
+  document.addEventListener("touchcancel", resetPill, { passive: true });
+})();
 
 syncBestRecord();
 render(true);
