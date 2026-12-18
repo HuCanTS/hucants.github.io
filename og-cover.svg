@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff8ef" /><stop offset="100%" stop-color="#f3ece0" /></linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b35" /><stop offset="100%" stop-color="#e03e2d" /></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)" />
+  <rect x="72" y="72" width="120" height="120" rx="28" fill="url(#a)" />
+  <text x="132" y="156" text-anchor="middle" fill="#fff" font-family="&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif" font-size="68" font-weight="900">游</text>
+  <text x="218" y="148" fill="#1d2427" font-family="&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif" font-size="42" font-weight="900">HuCanTS 的游戏角落</text>
+  <text x="72" y="290" fill="#1d2427" font-family="&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif" font-size="76" font-weight="900">不写博客了，来玩游戏吧。</text>
+  <text x="72" y="368" fill="#4f5d66" font-family="&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif" font-size="34" font-weight="700">3D 赛车 · 小丑牌 · 猜歌词 · 每日填字（手机电脑打开即玩）</text>
+  <rect x="72" y="438" width="210" height="68" rx="34" fill="#ff6b35" />
+  <text x="177" y="483" text-anchor="middle" fill="#fff" font-family="&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif" font-size="28" font-weight="900">game007.top</text>
+</svg>
