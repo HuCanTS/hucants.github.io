@@ -60,20 +60,6 @@
     z-index: 0;
   }
 
-  /* Optional CRT Scanlines */
-  #crt-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 900;
-    background:
-      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%),
-      radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,0.45) 100%);
-    background-size: 100% 4px, 100% 100%;
-    opacity: 0.75;
-    transition: opacity 0.3s;
-  }
-  #crt-overlay.off { opacity: 0; }
 
   /* App Container */
   #app {
@@ -639,8 +625,8 @@
   .pcard.enh-stone { background: linear-gradient(145deg, #989e9c, #686e6c); border-color: #434746; color: #fff; }
   .pcard.enh-lucky { background: linear-gradient(145deg, #e7ffef, #b2f2c8); border-color: #36b368; }
 
-  /* Editions (Foil, Holo, Polychrome) */
-  .ed-foil::before, .ed-holo::before, .ed-poly::before {
+  /* Editions (Foil, Holo, Polychrome, Negative) */
+  .ed-foil::before, .ed-holo::before, .ed-poly::before, .ed-negative::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -664,6 +650,37 @@
     background-size: 300% 300%;
     animation: shimmer 2s linear infinite;
   }
+  .ed-negative {
+    background: linear-gradient(160deg, #0b0e18, #1a0f2e) !important;
+    border-color: #6df0ff !important;
+    box-shadow: 0 0 12px rgba(109, 240, 255, 0.45), inset 0 0 12px rgba(180, 70, 255, 0.35);
+  }
+  .ed-negative::before {
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.25), rgba(190, 60, 255, 0.32), rgba(20, 240, 180, 0.25));
+    background-size: 240% 240%;
+    animation: shimmer 2.6s linear infinite;
+  }
+  .ed-negative .jcard-art {
+    filter: invert(1) hue-rotate(180deg) drop-shadow(0 0 5px rgba(109, 240, 255, 0.75));
+  }
+  @keyframes screenShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    18% { transform: translate3d(-5px, 2px, 0); }
+    36% { transform: translate3d(5px, -3px, 0); }
+    54% { transform: translate3d(-4px, -2px, 0); }
+    72% { transform: translate3d(4px, 2px, 0); }
+    88% { transform: translate3d(-2px, 1px, 0); }
+  }
+  @keyframes screenShakeHeavy {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    15% { transform: translate3d(-9px, 4px, 0) rotate(-0.4deg); }
+    30% { transform: translate3d(9px, -5px, 0) rotate(0.4deg); }
+    45% { transform: translate3d(-7px, -3px, 0) rotate(-0.3deg); }
+    62% { transform: translate3d(7px, 4px, 0) rotate(0.3deg); }
+    80% { transform: translate3d(-3px, 2px, 0); }
+  }
+  #app.shake-hit { animation: screenShake 0.26s ease-out; }
+  #app.shake-heavy { animation: screenShakeHeavy 0.42s ease-out; }
   @keyframes shimmer {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
@@ -724,6 +741,42 @@
   .seal-red { background: #e63946; }
   .seal-gold { background: #f5c344; }
   .seal-blue { background: #009dff; }
+  .seal-purple { background: #a855f7; }
+
+  /* Deck Inspector Enhanced UI */
+  .deck-mode-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+  .deck-mode-tab {
+    padding: 6px 13px; border-radius: 8px; border: 2px solid #45565f;
+    background: #1d272c; color: #b7c6ce; font-size: 12px; font-weight: 800; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .deck-mode-tab.active { background: #1e6fa8; border-color: #63c5ff; color: #fff; }
+  .deck-stat-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .deck-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(255,255,255,0.06); border: 1.5px solid #41515a; color: #dce4e8;
+    cursor: pointer; transition: all 0.14s; user-select: none;
+  }
+  .deck-pill:hover { border-color: #82a3b5; background: rgba(255,255,255,0.12); }
+  .deck-pill.active { background: #f59e0b; border-color: #fde68a; color: #1a1204; }
+  .deck-pill.zero { opacity: 0.45; }
+  .deck-rank-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 5px; margin-bottom: 12px; padding: 8px;
+    background: rgba(12, 17, 20, 0.55); border: 1px solid #35444c; border-radius: 9px;
+  }
+  .deck-rank-chip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px 2px; border-radius: 6px; border: 1.5px solid #3d4d56;
+    background: #1f2a30; color: #e2ecf2; cursor: pointer; transition: all 0.14s;
+  }
+  .deck-rank-chip:hover { border-color: #79b8ff; }
+  .deck-rank-chip.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
+  .deck-rank-chip.zero { opacity: 0.38; }
+  .deck-rank-chip .rk-lbl { font-size: 12px; font-weight: 900; line-height: 1.1; }
+  .deck-rank-chip .rk-cnt { font-size: 10px; font-weight: 800; color: var(--gold); }
+  .deck-rank-chip.active .rk-cnt { color: #fef08a; }
 
   /* Joker & Consumable Cards */
   .jcard {
@@ -764,6 +817,11 @@
   .jcard.type-planet {
     background: linear-gradient(160deg, #17445e, #0e2436);
     border-color: #4ad0ff;
+  }
+  .jcard.type-spectral {
+    background: linear-gradient(160deg, #1e2f78, #0c1338);
+    border-color: #7ca7ff;
+    box-shadow: 0 0 10px rgba(100, 155, 255, 0.35);
   }
   .jcard.type-voucher {
     background: linear-gradient(160deg, #5e3817, #331c0a);
@@ -1504,6 +1562,24 @@
     background: linear-gradient(160deg, #174a66, #0d2436);
     border-color: #4ad0ff;
   }
+  .col-card-mini.kind-spectral {
+    background: linear-gradient(160deg, #1f3382, #0d153b);
+    border-color: #7ca7ff;
+  }
+  .col-card-mini.kind-seal-red { background: linear-gradient(160deg, #5e1b22, #2b0d11); border-color: #fe5f55; }
+  .col-card-mini.kind-seal-gold { background: linear-gradient(160deg, #634914, #2e2008); border-color: #f5c344; }
+  .col-card-mini.kind-seal-blue { background: linear-gradient(160deg, #12446e, #0a2038); border-color: #4ad0ff; }
+  .col-card-mini.kind-seal-purple { background: linear-gradient(160deg, #4b2378, #220e38); border-color: #c576ff; }
+  .col-disc-badge {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: auto;
+  }
+  .col-disc-badge.found { background: rgba(75, 194, 146, 0.2); color: #7df2bf; border: 1px solid rgba(75, 194, 146, 0.45); }
+  .col-disc-badge.unseen { background: rgba(255, 255, 255, 0.06); color: #8c9aa2; border: 1px solid rgba(255, 255, 255, 0.14); }
+  .col-item.unseen { opacity: 0.78; }
   .col-card-mini.kind-voucher {
     background: linear-gradient(160deg, #633b18, #331c0a);
     border-color: #ffb84d;
@@ -1917,7 +1993,28 @@
   body.portrait-mode .shop-bottom-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   body.portrait-mode .shop-shelf { min-height: 104px; padding: 18px 6px 6px; gap: 8px; }
   body.portrait-mode .modal-box { max-width: calc(100vw - 16px); max-height: 90dvh; }
+  body.portrait-mode .modal-head { padding: 10px 12px; }
+  body.portrait-mode .modal-title { font-size: 15px; }
+  body.portrait-mode .modal-body { padding: 10px 10px 14px; }
   body.portrait-mode .col-grid { grid-template-columns: minmax(0, 1fr); }
+  body.portrait-mode .deck-mode-tabs { gap: 5px; margin-bottom: 8px; }
+  body.portrait-mode .deck-mode-tab { flex: 1 1 0; text-align: center; padding: 7px 6px; font-size: 11.5px; }
+  body.portrait-mode .deck-stat-row { gap: 4px; margin-bottom: 6px; }
+  body.portrait-mode .deck-pill { padding: 4px 7px; font-size: 10.5px; }
+  body.portrait-mode .deck-rank-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+    margin-bottom: 9px;
+  }
+  body.portrait-mode .deck-rank-chip { padding: 4px 1px; }
+  body.portrait-mode .deck-rank-chip .rk-lbl { font-size: 11px; }
+  body.portrait-mode .deck-rank-chip .rk-cnt { font-size: 9.5px; }
+  @media (max-width: 600px) {
+    .deck-mode-tab { flex: 1 1 0; text-align: center; padding: 6px 6px; font-size: 11.5px; }
+    .deck-rank-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 6px; }
+    .deck-pill { padding: 4px 7px; font-size: 10.5px; }
+  }
 
   /* Pure CSS Mobile Fallback (guarantees portrait layout even before JS settles) */
   @media (max-width: 820px), (orientation: portrait) and (max-width: 1024px) {
@@ -1935,18 +2032,17 @@
       grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr) !important;
     }
   }
-
 </style>
 </head>
 <body>
 
 <canvas id="bg-canvas"></canvas>
-<div id="crt-overlay"></div>
 <div id="toast"></div>
 <div id="tooltip"></div>
 
 <!-- Main Menu & Deck Select Screen -->
 <div id="title-screen">
+  <a id="btn-title-home" href="https://game007.top/" target="_top" style="position:fixed;top:12px;left:12px;z-index:420;padding:7px 12px;font-size:12px;border-radius:999px;background:rgba(24,32,36,0.92);border:2px solid #596d78;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 10px rgba(0,0,0,0.4);">← 游戏角落</a>
   <button id="btn-title-layout">📱 竖版视图</button>
   <!-- Main Menu View -->
   <div class="title-view" id="main-menu-view">
@@ -2094,7 +2190,6 @@
 
     <div class="sidebar-footer">
       <button class="mini-pill-btn active" id="btn-toggle-sound">🔊 音效</button>
-      <button class="mini-pill-btn active" id="btn-toggle-crt">📺 CRT</button>
       <button class="mini-pill-btn" id="btn-speed">⚡ 1x</button>
       <button class="mini-pill-btn" id="btn-layout">📱 竖版</button>
     </div>
@@ -2127,10 +2222,13 @@
           <div id="hand-controls">
             <button class="bal-btn btn-blue" id="btn-play" disabled>出牌</button>
             <div class="sort-group">
-              <div class="sort-label">手牌排序</div>
+              <div class="sort-label">手牌排序 / 调序</div>
               <div class="sort-btns">
                 <button class="bal-btn btn-orange" id="btn-sort-rank">点数</button>
                 <button class="bal-btn btn-orange" id="btn-sort-suit">花色</button>
+                <button class="bal-btn btn-gray" id="btn-shift-left" title="将选中手牌左移" disabled>←</button>
+                <button class="bal-btn btn-gray" id="btn-shift-right" title="将选中手牌右移" disabled>→</button>
+                <button class="bal-btn btn-gray" id="btn-clear-sel" title="一键取消选牌" disabled>✕</button>
               </div>
             </div>
             <button class="bal-btn btn-red" id="btn-discard" disabled>弃牌</button>
@@ -2245,7 +2343,6 @@
     <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
       <button class="bal-btn btn-gold" id="opt-collection" style="padding:11px;">📖 查看图鉴（塔罗 / 消耗牌 / 小丑）</button>
       <button class="bal-btn btn-blue" id="opt-speed" style="padding:11px;">动画速度: 1x</button>
-      <button class="bal-btn btn-purple" id="opt-crt" style="padding:11px;">CRT 扫描线: 开</button>
       <button class="bal-btn btn-green" id="opt-sound" style="padding:11px;">音效: 开</button>
       <button class="bal-btn btn-blue" id="opt-layout" style="padding:11px;">画面布局: 自动 (横版)</button>
       <button class="bal-btn btn-orange" id="opt-main-menu" style="padding:11px;margin-top:6px;">返回主界面</button>
@@ -2266,9 +2363,11 @@
         <div class="col-tabs" id="col-tabs">
           <button class="col-tab active" data-tab="tarot">塔罗牌</button>
           <button class="col-tab" data-tab="planet">星球牌</button>
+          <button class="col-tab" data-tab="spectral">幻灵牌</button>
           <button class="col-tab" data-tab="consumables">全部消耗牌</button>
           <button class="col-tab" data-tab="joker">小丑牌</button>
           <button class="col-tab" data-tab="voucher_pack">优惠券与补充包</button>
+          <button class="col-tab" data-tab="seals">蜡封</button>
           <button class="col-tab" data-tab="enhance">增强与版本</button>
         </div>
         <input class="col-search" id="col-search" type="text" placeholder="搜索名称或效果..." />
@@ -2353,24 +2452,35 @@
     }
   };
 
-  /* ======================== BACKGROUND SWIRL CANVAS ======================== */
+  /* ======================== BACKGROUND SWIRL CANVAS (OPTIMIZED) ======================== */
   const bgCanvas = document.getElementById('bg-canvas');
   const bgCtx = bgCanvas.getContext('2d');
   let bgTheme = 'play'; // 'play' | 'boss' | 'shop'
+  let bgImgData = null;
 
   function resizeBg() {
-    bgCanvas.width = Math.max(240, Math.floor(window.innerWidth / 3));
-    bgCanvas.height = Math.max(160, Math.floor(window.innerHeight / 3));
+    const scale = window.innerWidth < 768 ? 5 : 4;
+    bgCanvas.width = Math.max(160, Math.min(360, Math.floor(window.innerWidth / scale)));
+    bgCanvas.height = Math.max(120, Math.min(240, Math.floor(window.innerHeight / scale)));
+    bgImgData = bgCtx.createImageData(bgCanvas.width, bgCanvas.height);
   }
   window.addEventListener('resize', resizeBg);
   resizeBg();
 
   let bgTime = 0;
-  function animateBg() {
-    bgTime += 0.012;
+  let lastBgFrame = 0;
+  function animateBg(ts) {
+    requestAnimationFrame(animateBg);
+    if (document.hidden) return;
+    if (ts && ts - lastBgFrame < 42) return; // ~24fps power-saving throttle
+    lastBgFrame = ts || 0;
+    bgTime += 0.028;
+
     const w = bgCanvas.width, h = bgCanvas.height;
-    const img = bgCtx.createImageData(w, h);
-    const d = img.data;
+    if (!bgImgData || bgImgData.width !== w || bgImgData.height !== h) {
+      bgImgData = bgCtx.createImageData(w, h);
+    }
+    const d = bgImgData.data;
 
     let c1, c2, c3;
     if (bgTheme === 'boss') {
@@ -2405,8 +2515,7 @@
         d[idx + 3] = 255;
       }
     }
-    bgCtx.putImageData(img, 0, 0);
-    requestAnimationFrame(animateBg);
+    bgCtx.putImageData(bgImgData, 0, 0);
   }
   requestAnimationFrame(animateBg);
 
@@ -2477,7 +2586,8 @@
   const EDITIONS = {
     foil: { name: '闪箔', desc: '+50 筹码', priceAdd: 2 },
     holo: { name: '镭射', desc: '+10 倍率', priceAdd: 3 },
-    poly: { name: '多彩', desc: 'X1.5 倍率', priceAdd: 5 }
+    poly: { name: '多彩', desc: 'X1.5 倍率', priceAdd: 5 },
+    negative: { name: '负片', desc: '+1 小丑牌槽位', priceAdd: 5 }
   };
 
   const BOSS_BLINDS = [
@@ -2655,7 +2765,55 @@
     { id: 'blueprint', name: '蓝图', icon: '📐', rarity: 'rare', cost: 10, desc: '复制右侧相邻小丑牌的能力' },
     { id: 'brainstorm', name: '头脑风暴', icon: '🧠', rarity: 'rare', cost: 10, desc: '复制最左侧小丑牌的能力' },
     { id: 'triboulet', name: '特里布莱', icon: '🎭', rarity: 'legendary', cost: 12, desc: '打出的 K 和 Q 计分时提供 <span class="tt-hl-red">X2</span> 倍率',
-      onCard: (j, c) => ((c.rank === 12 || c.rank === 13) && c.enh !== 'stone') ? { xmult: 2 } : null }
+      onCard: (j, c) => ((c.rank === 12 || c.rank === 13) && c.enh !== 'stone') ? { xmult: 2 } : null },
+    { id: 'splash', name: '水花四溅', icon: '💦', rarity: 'common', cost: 3, desc: '每次打出的所有扑克牌都会参与计分' },
+    { id: 'pareidolia', name: '空想性错视', icon: '👁️', rarity: 'uncommon', cost: 5, desc: '所有扑克牌均视为人头牌 (J/Q/K)' },
+    { id: 'mime', name: '哑剧演员', icon: '🤡', rarity: 'uncommon', cost: 5, desc: '所有「留在手中」的卡牌效果额外触发 <span class="tt-hl-gold">1</span> 次' },
+    { id: 'sock_and_buskin', name: '喜悲剧面具', icon: '🎭', rarity: 'uncommon', cost: 6, desc: '所有计分的人头牌额外重新触发 <span class="tt-hl-gold">1</span> 次' },
+    { id: 'hack', name: '蹩脚喜剧演员', icon: '🎤', rarity: 'uncommon', cost: 6, desc: '所有计分的 2、3、4、5 额外重新触发 <span class="tt-hl-gold">1</span> 次' },
+    { id: 'fibonacci', name: '斐波那契', icon: '🐚', rarity: 'uncommon', cost: 8, desc: '每张计分的 A、2、3、5、8 提供 <span class="tt-hl-red">+8</span> 倍率',
+      onCard: (j, c) => (c.enh !== 'stone' && [14, 2, 3, 5, 8].includes(c.rank)) ? { mult: 8 } : null },
+    { id: 'constellation', name: '星座', icon: '🌌', rarity: 'uncommon', cost: 6, desc: '每使用一张星球牌，永久获得 <span class="tt-hl-red">+X0.1</span> 倍率',
+      initData: { xmult: 1 },
+      dynDesc: (j) => `当前：<span class="tt-hl-red">X${(j.data.xmult || 1).toFixed(1)}</span> 倍率`,
+      onScore: (j) => (j.data.xmult || 1) > 1 ? { xmult: +(j.data.xmult || 1).toFixed(2) } : null },
+    { id: 'hologram', name: '全息影像', icon: '🔷', rarity: 'uncommon', cost: 7, desc: '牌组每新增一张扑克牌，永久获得 <span class="tt-hl-red">+X0.25</span> 倍率',
+      initData: { xmult: 1 },
+      dynDesc: (j) => `当前：<span class="tt-hl-red">X${(j.data.xmult || 1).toFixed(2)}</span> 倍率`,
+      onScore: (j) => (j.data.xmult || 1) > 1 ? { xmult: +(j.data.xmult || 1).toFixed(2) } : null },
+    { id: 'dna', name: 'DNA', icon: '🧬', rarity: 'rare', cost: 8, desc: '若本回合首次出牌仅打出 1 张牌，永久复制 1 张到牌组并抽入手牌' },
+    { id: 'baseball_card', name: '棒球卡', icon: '⚾', rarity: 'rare', cost: 8, desc: '你拥有的每张「罕见」小丑提供 <span class="tt-hl-red">X1.5</span> 倍率',
+      dynDesc: () => {
+        const cnt = state.jokers.filter(x => !x.perished && JOKER_MAP[x.id] && JOKER_MAP[x.id].rarity === 'uncommon').length;
+        return `当前罕见小丑 ${cnt} 张（<span class="tt-hl-red">X${Math.pow(1.5, cnt).toFixed(2)}</span>）`;
+      },
+      onScore: () => {
+        const cnt = state.jokers.filter(x => !x.perished && JOKER_MAP[x.id] && JOKER_MAP[x.id].rarity === 'uncommon').length;
+        return cnt > 0 ? { xmult: +Math.pow(1.5, cnt).toFixed(2) } : null;
+      } },
+    { id: 'wee_joker', name: '微小小丑', icon: '🐣', rarity: 'rare', cost: 8, desc: '每张计分的 2 使其永久 <span class="tt-hl-blue">+8</span> 筹码',
+      initData: { chips: 0 },
+      dynDesc: (j) => `当前：<span class="tt-hl-blue">+${j.data.chips || 0}</span> 筹码`,
+      onCard: (j, c) => {
+        if (c.enh !== 'stone' && c.rank === 2) {
+          j.data.chips = (j.data.chips || 0) + 8;
+          return { info: '成长 +8筹码' };
+        }
+        return null;
+      },
+      onScore: (j) => (j.data.chips || 0) > 0 ? { chips: j.data.chips } : null },
+    { id: 'yorick', name: '约里克', icon: '💀', rarity: 'legendary', cost: 12, desc: '每弃掉 10 张牌，永久获得 <span class="tt-hl-red">+X1</span> 倍率（初始 X1）',
+      initData: { xmult: 1, left: 10 },
+      dynDesc: (j) => `当前：<span class="tt-hl-red">X${j.data.xmult || 1}</span> 倍率（还需弃 ${j.data.left ?? 10} 张升级）`,
+      onDiscardCards: (j, n) => {
+        j.data.left = (j.data.left ?? 10) - n;
+        while (j.data.left <= 0) {
+          j.data.xmult = (j.data.xmult || 1) + 1;
+          j.data.left += 10;
+          showToast(`约里克升级！当前 X${j.data.xmult} 倍率！`);
+        }
+      },
+      onScore: (j) => (j.data.xmult || 1) > 1 ? { xmult: j.data.xmult } : null }
   ];
   const JOKER_MAP = Object.fromEntries(JOKERS.map(j => [j.id, j]));
 
@@ -2716,15 +2874,223 @@
     { id: 'sun', name: '太阳', icon: '☀️', cost: 3, needSel: [1, 3], desc: '将最多 3 张选定牌变为红桃 ♥',
       use: (sel) => { sel.forEach(c => c.suit = 'H'); return '已转为红桃'; } },
     { id: 'world', name: '世界', icon: '🌍', cost: 3, needSel: [1, 3], desc: '将最多 3 张选定牌变为黑桃 ♠',
-      use: (sel) => { sel.forEach(c => c.suit = 'S'); return '已转为黑桃'; } }
+      use: (sel) => { sel.forEach(c => c.suit = 'S'); return '已转为黑桃'; } },
+    { id: 'fool', name: '愚者', icon: '🃏', cost: 3, needSel: [0, 0], desc: '复制本局上一次使用的塔罗牌或星球牌（不含愚者，需消耗牌空槽）',
+      use: () => {
+        if (!state.lastConsumable) return '本局尚未使用过塔罗或星球牌';
+        if (state.consumables.length >= state.consumableSlots) return '消耗牌槽位已满';
+        const copy = state.lastConsumable.kind === 'planet'
+          ? { uid: uid(), kind: 'planet', handId: state.lastConsumable.handId, cost: 3 }
+          : { uid: uid(), kind: 'tarot', id: state.lastConsumable.id, cost: 3 };
+        state.consumables.push(copy);
+        const nm = copy.kind === 'planet' ? HAND_MAP[copy.handId].planet : TAROT_MAP[copy.id].name;
+        return `已复制 ${nm} 到消耗牌槽位！`;
+      } },
+    { id: 'high_priestess', name: '女祭司', icon: '🔮', cost: 3, needSel: [0, 0], desc: '随机生成最多 2 张星球牌（消耗牌槽位有空时）',
+      use: () => {
+        let added = 0;
+        while (added < 2 && state.consumables.length < state.consumableSlots) {
+          const p = makePlanetInstance();
+          state.consumables.push(p);
+          markDiscovered('planet', p.handId);
+          added++;
+        }
+        return added ? `生成了 ${added} 张星球牌！` : '消耗牌槽位已满';
+      } },
+    { id: 'emperor', name: '皇帝', icon: '👑', cost: 3, needSel: [0, 0], desc: '随机生成最多 2 张塔罗牌（消耗牌槽位有空时）',
+      use: () => {
+        let added = 0;
+        while (added < 2 && state.consumables.length < state.consumableSlots) {
+          const t = makeTarotInstance();
+          state.consumables.push(t);
+          markDiscovered('tarot', t.id);
+          added++;
+        }
+        return added ? `生成了 ${added} 张塔罗牌！` : '消耗牌槽位已满';
+      } },
+    { id: 'judgement', name: '审判', icon: '⚖️', cost: 3, needSel: [0, 0], desc: '随机生成 1 张小丑牌（需小丑牌空槽）',
+      use: () => {
+        if (state.jokers.length >= getEffectiveJokerSlots()) return '小丑牌槽位已满';
+        const j = makeJokerInstance();
+        state.jokers.push(j);
+        markDiscovered('joker', j.id);
+        return `召唤了小丑：${JOKER_MAP[j.id].name}！`;
+      } }
   ];
   const TAROT_MAP = Object.fromEntries(TAROTS.map(t => [t.id, t]));
+
+  const SPECTRALS = [
+    { id: 'black_hole', name: '黑洞', icon: '🕳️', cost: 4, needSel: [0, 0], desc: '所有 12 种扑克牌型同时永久提升 1 级',
+      use: () => {
+        HAND_DEFS.forEach(h => { state.handLevels[h.id] = (state.handLevels[h.id] || 1) + 1; });
+        return '宇宙坍缩！全部 12 种牌型均升 1 级！';
+      } },
+    { id: 'immolate', name: '火祭', icon: '🔥', cost: 4, needSel: [0, 0], desc: '随机摧毁当前手牌中 5 张牌，立即获得 $20',
+      use: () => {
+        const pool = (state.phase === 'pack' && state.packContext && state.packContext.hand) ? state.packContext.hand : state.hand;
+        const victims = shuffle([...pool]).slice(0, Math.min(5, pool.length));
+        victims.forEach(c => removeCardFromDeck(c.uid));
+        if (state.phase === 'pack' && state.packContext && state.packContext.hand) {
+          const vIds = new Set(victims.map(v => v.uid));
+          state.packContext.hand = state.packContext.hand.filter(c => !vIds.has(c.uid));
+        }
+        state.money += 20;
+        return `摧毁了 ${victims.length} 张牌，获得 $20！`;
+      } },
+    { id: 'ectoplasm', name: '灵质', icon: '👻', cost: 4, needSel: [0, 0], desc: '随机使 1 张无版本小丑变为「负片」(+1 槽位)，但本局手牌上限 -1',
+      use: () => {
+        const elig = state.jokers.filter(j => !j.edition);
+        if (!elig.length) return '没有可附加版本的普通小丑';
+        const t = pick(elig);
+        t.edition = 'negative';
+        state.handSizeBase = Math.max(3, state.handSizeBase - 1);
+        return `${JOKER_MAP[t.id].name} 变为负片版本！手牌上限 -1`;
+      } },
+    { id: 'ankh', name: '安卡', icon: '☥', cost: 4, needSel: [0, 0], desc: '随机复制 1 张你拥有的小丑，并摧毁其余所有非永恒小丑',
+      use: () => {
+        if (!state.jokers.length) return '当前没有小丑可复制';
+        const chosen = pick(state.jokers);
+        const clone = JSON.parse(JSON.stringify(chosen));
+        clone.uid = uid();
+        if (clone.edition === 'negative') clone.edition = null;
+        state.jokers = state.jokers.filter(j => j.uid === chosen.uid || j.eternal);
+        if (state.jokers.length < getEffectiveJokerSlots()) {
+          state.jokers.push(clone);
+          return `复制了 ${JOKER_MAP[chosen.id].name}，其余非永恒小丑已摧毁！`;
+        }
+        return `保留了 ${JOKER_MAP[chosen.id].name}（槽位已满未能复制）`;
+      } },
+    { id: 'hex', name: '妖法', icon: '🔮', cost: 4, needSel: [0, 0], desc: '随机使 1 张无版本小丑变为「多彩」(X1.5)，并摧毁其余所有非永恒小丑',
+      use: () => {
+        const elig = state.jokers.filter(j => !j.edition);
+        if (!elig.length) return '没有可附加版本的普通小丑';
+        const chosen = pick(elig);
+        chosen.edition = 'poly';
+        state.jokers = state.jokers.filter(j => j.uid === chosen.uid || j.eternal);
+        return `${JOKER_MAP[chosen.id].name} 变为多彩版本！其余非永恒小丑已摧毁`;
+      } },
+    { id: 'deja_vu', name: '既视感', icon: '🔴', cost: 4, needSel: [1, 1], desc: '为选定的 1 张手牌添加「红蜡封」(计分/手持额外重触发 1 次)',
+      use: (sel) => { sel[0].seal = 'red'; markDiscovered('seal', 'red'); return '已为该牌添加红蜡封！'; } },
+    { id: 'talisman', name: '护身符', icon: '🟡', cost: 4, needSel: [1, 1], desc: '为选定的 1 张手牌添加「金蜡封」(计分时获得 $3)',
+      use: (sel) => { sel[0].seal = 'gold'; markDiscovered('seal', 'gold'); return '已为该牌添加金蜡封！'; } },
+    { id: 'trance', name: '恍惚', icon: '🔵', cost: 4, needSel: [1, 1], desc: '为选定的 1 张手牌添加「蓝蜡封」(回合结束留在手牌中生成最后打出牌型的星球牌)',
+      use: (sel) => { sel[0].seal = 'blue'; markDiscovered('seal', 'blue'); return '已为该牌添加蓝蜡封！'; } },
+    { id: 'medium', name: '灵媒', icon: '🟣', cost: 4, needSel: [1, 1], desc: '为选定的 1 张手牌添加「紫蜡封」(弃掉该牌时随机生成 1 张塔罗牌)',
+      use: (sel) => { sel[0].seal = 'purple'; markDiscovered('seal', 'purple'); return '已为该牌添加紫蜡封！'; } },
+    { id: 'aura', name: '光环', icon: '✨', cost: 4, needSel: [1, 1], desc: '为选定的 1 张手牌随机添加闪箔、镭射或多彩版本',
+      use: (sel) => {
+        const ed = pick(['foil', 'holo', 'poly']);
+        sel[0].edition = ed;
+        return `该牌获得了 ${EDITIONS[ed].name} 版本！`;
+      } },
+    { id: 'wraith', name: '幽灵', icon: '👤', cost: 4, needSel: [0, 0], desc: '随机生成 1 张「稀有」小丑牌（需空槽），并将金钱归零',
+      use: () => {
+        if (state.jokers.length >= getEffectiveJokerSlots()) return '小丑牌槽位已满';
+        const j = makeJokerInstance('rare');
+        state.jokers.push(j);
+        markDiscovered('joker', j.id);
+        state.money = 0;
+        return `获得稀有小丑 ${JOKER_MAP[j.id].name}，金钱已归零！`;
+      } },
+    { id: 'soul', name: '灵魂', icon: '💎', cost: 4, needSel: [0, 0], desc: '召唤 1 张「传奇」小丑牌（需空槽）',
+      use: () => {
+        if (state.jokers.length >= getEffectiveJokerSlots()) return '小丑牌槽位已满';
+        const j = makeJokerInstance('legendary');
+        state.jokers.push(j);
+        markDiscovered('joker', j.id);
+        return `灵魂觉醒！获得传奇小丑 ${JOKER_MAP[j.id].name}！`;
+      } },
+    { id: 'sigil', name: '印记', icon: '♠️', cost: 4, needSel: [0, 0], desc: '将当前手牌全部变为同一种随机花色',
+      use: () => {
+        const pool = (state.phase === 'pack' && state.packContext && state.packContext.hand) ? state.packContext.hand : state.hand;
+        const targetSuit = pick(SUITS);
+        pool.forEach(c => { if (c.enh !== 'stone') c.suit = targetSuit.id; });
+        return `当前手牌已全部变为 ${targetSuit.sym} ${targetSuit.name}！`;
+      } },
+    { id: 'ouija', name: '占卜板', icon: '🔤', cost: 4, needSel: [0, 0], desc: '将当前手牌全部变为同一种随机点数，但本局手牌上限 -1',
+      use: () => {
+        const pool = (state.phase === 'pack' && state.packContext && state.packContext.hand) ? state.packContext.hand : state.hand;
+        const targetRank = pick(RANKS);
+        pool.forEach(c => { if (c.enh !== 'stone') c.rank = targetRank.v; });
+        state.handSizeBase = Math.max(3, state.handSizeBase - 1);
+        return `当前手牌全部变为 ${targetRank.label}！手牌上限 -1`;
+      } },
+    { id: 'familiar', name: '使魔', icon: '🦉', cost: 4, needSel: [0, 0], desc: '随机摧毁当前手牌中 1 张牌，并向牌组与手牌添加 3 张随机强化人头牌 (J/Q/K)',
+      use: () => {
+        const isPack = state.phase === 'pack' && state.packContext && state.packContext.hand;
+        const pool = isPack ? state.packContext.hand : state.hand;
+        if (pool.length) {
+          const victim = pick(pool);
+          removeCardFromDeck(victim.uid);
+          if (isPack) state.packContext.hand = state.packContext.hand.filter(c => c.uid !== victim.uid);
+        }
+        const enhs = ['bonus', 'mult', 'wild', 'glass', 'steel', 'gold', 'lucky'];
+        for (let i = 0; i < 3; i++) {
+          const nc = { uid: uid(), suit: pick(SUITS).id, rank: pick([11, 12, 13]), enh: pick(enhs), edition: null, seal: null, faceDown: false };
+          state.deck.push(nc);
+          if (isPack) state.packContext.hand.push(nc); else state.hand.push(nc);
+        }
+        notifyCardAddedToDeck(3);
+        return '摧毁 1 张手牌，新增 3 张强化人头牌！';
+      } },
+    { id: 'grim', name: '冷酷', icon: '⚔️', cost: 4, needSel: [0, 0], desc: '随机摧毁当前手牌中 1 张牌，并向牌组与手牌添加 2 张随机强化 A',
+      use: () => {
+        const isPack = state.phase === 'pack' && state.packContext && state.packContext.hand;
+        const pool = isPack ? state.packContext.hand : state.hand;
+        if (pool.length) {
+          const victim = pick(pool);
+          removeCardFromDeck(victim.uid);
+          if (isPack) state.packContext.hand = state.packContext.hand.filter(c => c.uid !== victim.uid);
+        }
+        const enhs = ['bonus', 'mult', 'wild', 'glass', 'steel', 'gold', 'lucky'];
+        for (let i = 0; i < 2; i++) {
+          const nc = { uid: uid(), suit: pick(SUITS).id, rank: 14, enh: pick(enhs), edition: null, seal: null, faceDown: false };
+          state.deck.push(nc);
+          if (isPack) state.packContext.hand.push(nc); else state.hand.push(nc);
+        }
+        notifyCardAddedToDeck(2);
+        return '摧毁 1 张手牌，新增 2 张强化 A！';
+      } },
+    { id: 'incantation', name: '咒语', icon: '📜', cost: 4, needSel: [0, 0], desc: '随机摧毁当前手牌中 1 张牌，并向牌组与手牌添加 4 张随机强化数字牌 (2-10)',
+      use: () => {
+        const isPack = state.phase === 'pack' && state.packContext && state.packContext.hand;
+        const pool = isPack ? state.packContext.hand : state.hand;
+        if (pool.length) {
+          const victim = pick(pool);
+          removeCardFromDeck(victim.uid);
+          if (isPack) state.packContext.hand = state.packContext.hand.filter(c => c.uid !== victim.uid);
+        }
+        const enhs = ['bonus', 'mult', 'wild', 'glass', 'steel', 'gold', 'lucky'];
+        const nums = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+        for (let i = 0; i < 4; i++) {
+          const nc = { uid: uid(), suit: pick(SUITS).id, rank: pick(nums), enh: pick(enhs), edition: null, seal: null, faceDown: false };
+          state.deck.push(nc);
+          if (isPack) state.packContext.hand.push(nc); else state.hand.push(nc);
+        }
+        notifyCardAddedToDeck(4);
+        return '摧毁 1 张手牌，新增 4 张强化数字牌！';
+      } },
+    { id: 'cryptid', name: '神秘生物', icon: '🧬', cost: 4, needSel: [1, 1], desc: '选择 1 张手牌，永久复制 2 张完全相同的牌加入牌组与手牌',
+      use: (sel) => {
+        const isPack = state.phase === 'pack' && state.packContext && state.packContext.hand;
+        const srcCard = sel[0];
+        for (let i = 0; i < 2; i++) {
+          const clone = { ...srcCard, uid: uid(), faceDown: false };
+          state.deck.push(clone);
+          if (isPack) state.packContext.hand.push(clone); else state.hand.push(clone);
+        }
+        notifyCardAddedToDeck(2);
+        return '已永久复制 2 张选定扑克牌！';
+      } }
+  ];
+  const SPECTRAL_MAP = Object.fromEntries(SPECTRALS.map(s => [s.id, s]));
 
   const PACK_TYPES = [
     { id: 'arcana', name: '秘术包', icon: '🔮', cost: 4, color: '#7b43b8', desc: '从 3 张塔罗牌中选择 1 张立即使用' },
     { id: 'celestial', name: '天体包', icon: '🪐', cost: 4, color: '#1b79a8', desc: '从 3 张星球牌中选择 1 张升级牌型' },
     { id: 'buffoon', name: '小丑包', icon: '🤡', cost: 4, color: '#c44536', desc: '从 2 张小丑牌中选择 1 张加入' },
-    { id: 'standard', name: '标准包', icon: '🃏', cost: 4, color: '#2b8a64', desc: '从 3 张强化扑克牌中选择 1 张加入牌组' }
+    { id: 'standard', name: '标准包', icon: '🃏', cost: 4, color: '#2b8a64', desc: '从 3 张强化扑克牌中选择 1 张加入牌组' },
+    { id: 'spectral', name: '幻灵包', icon: '👻', cost: 4, color: '#2643a8', desc: '从 2 张高风险高回报的幻灵牌中选择 1 张立即使用' }
   ];
 
   /* ======================== STAKES & CHALLENGES ======================== */
@@ -2872,7 +3238,6 @@
     currentBlind: null,
     sortMode: 'rank',
     speed: 1,
-    crt: true,
     deck: [],
     drawPile: [],
     hand: [],
@@ -2888,6 +3253,9 @@
     packContext: null,
     bestHandScore: 0,
     wonAnte8: false,
+    lastHandId: null,
+    lastConsumable: null,
+    handsPlayedThisRound: 0,
     activePopover: null
   };
 
@@ -2909,8 +3277,312 @@
     showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
   }
 
+  /* ======================== EFFECTIVE SLOTS, SHAKE, AUTO-SAVE & DISCOVERY ======================== */
+  const SAVE_RUN_KEY = 'game007_balatro_run_v1';
+  const DISCOVERED_KEY = 'game007_balatro_discovered_v1';
+
+  function getEffectiveJokerSlots() {
+    const negCount = state.jokers.filter(j => j.edition === 'negative').length;
+    return state.jokerSlots + negCount;
+  }
+
+  function triggerScreenShake(heavy = false) {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const cls = heavy ? 'shake-heavy' : 'shake-hit';
+    app.classList.remove('shake-hit', 'shake-heavy');
+    void app.offsetWidth;
+    app.classList.add(cls);
+    clearTimeout(triggerScreenShake._t);
+    triggerScreenShake._t = setTimeout(() => app.classList.remove('shake-hit', 'shake-heavy'), heavy ? 440 : 280);
+  }
+
+  let discoveredCache = null;
+  function loadDiscovered() {
+    if (discoveredCache) return discoveredCache;
+    try {
+      const raw = JSON.parse(localStorage.getItem(DISCOVERED_KEY) || '{}');
+      discoveredCache = {
+        joker: Array.isArray(raw.joker) ? raw.joker : [],
+        tarot: Array.isArray(raw.tarot) ? raw.tarot : [],
+        planet: Array.isArray(raw.planet) ? raw.planet : [],
+        spectral: Array.isArray(raw.spectral) ? raw.spectral : [],
+        voucher: Array.isArray(raw.voucher) ? raw.voucher : [],
+        seal: Array.isArray(raw.seal) ? raw.seal : []
+      };
+    } catch (e) {
+      discoveredCache = { joker: [], tarot: [], planet: [], spectral: [], voucher: [], seal: [] };
+    }
+    return discoveredCache;
+  }
+
+  function markDiscovered(cat, id) {
+    if (!id) return;
+    const d = loadDiscovered();
+    if (!d[cat]) d[cat] = [];
+    if (!d[cat].includes(id)) {
+      d[cat].push(id);
+      try { localStorage.setItem(DISCOVERED_KEY, JSON.stringify(d)); } catch (e) {}
+    }
+  }
+
+  function isDiscovered(cat, id) {
+    const d = loadDiscovered();
+    return Array.isArray(d[cat]) && d[cat].includes(id);
+  }
+
+  function saveRunToStorage() {
+    if (state.phase === 'title' || state.phase === 'gameover' || state.phase === 'scoring') return;
+    try {
+      const savePhase = state.phase === 'pack' ? 'shop' : (state.phase === 'cashout' ? 'blind_select' : state.phase);
+      const payload = {
+        v: 1,
+        ts: Date.now(),
+        gameMode: state.gameMode,
+        stakeId: state.stakeId,
+        challengeId: state.challengeId,
+        seedStr: state.seedStr,
+        winAnte: state.winAnte,
+        scoreMultMod: state.scoreMultMod,
+        noBlindReward: state.noBlindReward,
+        noInterest: state.noInterest,
+        deckType: state.deckType,
+        phase: savePhase,
+        ante: state.ante,
+        round: state.round,
+        blindIdx: state.blindIdx,
+        blinds: state.blinds.map(b => ({ ...b, bossId: b.boss ? b.boss.id : null, boss: undefined })),
+        money: state.money,
+        handsMax: state.handsMax,
+        discardsMax: state.discardsMax,
+        handsLeft: state.handsLeft,
+        discardsLeft: state.discardsLeft,
+        handSizeBase: state.handSizeBase,
+        jokerSlots: state.jokerSlots,
+        consumableSlots: state.consumableSlots,
+        interestCap: state.interestCap,
+        shopCardSlots: state.shopCardSlots,
+        discount: state.discount,
+        freeRerolls: state.freeRerolls,
+        rerollCost: state.rerollCost,
+        vouchersOwned: state.vouchersOwned,
+        grosExtinct: state.grosExtinct,
+        roundScore: state.roundScore,
+        targetScore: state.targetScore,
+        sortMode: state.sortMode,
+        speed: state.speed,
+        deck: state.deck,
+        drawPileIds: state.drawPile.map(c => c.uid),
+        handIds: state.hand.map(c => c.uid),
+        jokers: state.jokers,
+        consumables: state.consumables,
+        handLevels: state.handLevels,
+        handPlayCounts: state.handPlayCounts,
+        shopItems: state.shopItems,
+        shopVoucher: state.shopVoucher,
+        shopPacks: state.shopPacks,
+        bestHandScore: state.bestHandScore,
+        wonAnte8: state.wonAnte8,
+        lastHandId: state.lastHandId,
+        lastConsumable: state.lastConsumable,
+        handsPlayedThisRound: state.handsPlayedThisRound
+      };
+      localStorage.setItem(SAVE_RUN_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function clearSavedRun() {
+    try { localStorage.removeItem(SAVE_RUN_KEY); } catch (e) {}
+  }
+
+  function getSavedRunMeta() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_RUN_KEY) || 'null');
+      if (raw && raw.v === 1 && Array.isArray(raw.deck) && raw.deck.length > 0 && Array.isArray(raw.blinds) && raw.blinds.length === 3) {
+        return raw;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function loadRunFromStorage() {
+    const saved = getSavedRunMeta();
+    if (!saved) return false;
+    try {
+      const bossMap = Object.fromEntries(BOSS_BLINDS.map(b => [b.id, b]));
+      state.gameMode = saved.gameMode || 'standard';
+      state.stakeId = saved.stakeId || 'white';
+      state.challengeId = saved.challengeId || 'glass_cannon';
+      state.seedStr = saved.seedStr || '';
+      state.winAnte = saved.winAnte || 8;
+      state.scoreMultMod = saved.scoreMultMod || 1;
+      state.noBlindReward = !!saved.noBlindReward;
+      state.noInterest = !!saved.noInterest;
+      state.deckType = saved.deckType || 'red';
+      state.ante = saved.ante || 1;
+      state.round = saved.round || 0;
+      state.blindIdx = saved.blindIdx || 0;
+      state.blinds = saved.blinds.map(b => ({ ...b, boss: b.bossId ? (bossMap[b.bossId] || BOSS_BLINDS[0]) : null }));
+      state.currentBlind = state.blinds[state.blindIdx] || state.blinds[0];
+      state.money = saved.money ?? 4;
+      state.handsMax = saved.handsMax ?? 4;
+      state.discardsMax = saved.discardsMax ?? 3;
+      state.handsLeft = saved.handsLeft ?? state.handsMax;
+      state.discardsLeft = saved.discardsLeft ?? state.discardsMax;
+      state.handSizeBase = saved.handSizeBase ?? 8;
+      state.jokerSlots = saved.jokerSlots ?? 5;
+      state.consumableSlots = saved.consumableSlots ?? 2;
+      state.interestCap = saved.interestCap ?? 5;
+      state.shopCardSlots = saved.shopCardSlots ?? 2;
+      state.discount = saved.discount ?? 1;
+      state.freeRerolls = saved.freeRerolls ?? 0;
+      state.rerollCost = saved.rerollCost ?? 5;
+      state.vouchersOwned = Array.isArray(saved.vouchersOwned) ? saved.vouchersOwned : [];
+      state.grosExtinct = !!saved.grosExtinct;
+      state.roundScore = saved.roundScore || 0;
+      state.targetScore = saved.targetScore || (state.currentBlind ? state.currentBlind.target : 300);
+      state.sortMode = saved.sortMode || 'rank';
+      state.speed = saved.speed || 1;
+      state.deck = saved.deck;
+      const byId = new Map(state.deck.map(c => [c.uid, c]));
+      state.drawPile = (saved.drawPileIds || []).map(id => byId.get(id)).filter(Boolean);
+      state.hand = (saved.handIds || []).map(id => byId.get(id)).filter(Boolean);
+      state.selectedIds = [];
+      state.playedCards = [];
+      state.jokers = Array.isArray(saved.jokers) ? saved.jokers : [];
+      state.consumables = Array.isArray(saved.consumables) ? saved.consumables : [];
+      state.handLevels = saved.handLevels || {};
+      HAND_DEFS.forEach(h => { if (!state.handLevels[h.id]) state.handLevels[h.id] = 1; });
+      state.handPlayCounts = saved.handPlayCounts || {};
+      state.shopItems = Array.isArray(saved.shopItems) ? saved.shopItems : [];
+      state.shopVoucher = saved.shopVoucher || null;
+      state.shopPacks = Array.isArray(saved.shopPacks) ? saved.shopPacks : [];
+      state.packContext = null;
+      state.bestHandScore = saved.bestHandScore || 0;
+      state.wonAnte8 = !!saved.wonAnte8;
+      state.lastHandId = saved.lastHandId || null;
+      state.lastConsumable = saved.lastConsumable || null;
+      state.handsPlayedThisRound = saved.handsPlayedThisRound || 0;
+      state.phase = saved.phase || 'blind_select';
+
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('modal-end').classList.remove('active');
+      if (state.phase === 'shop') {
+        bgTheme = 'shop';
+        showStageScreen('shop-screen');
+        renderShop();
+      } else if (state.phase === 'play') {
+        bgTheme = state.currentBlind && state.currentBlind.boss ? 'boss' : 'play';
+        hideAllStageScreens();
+      } else {
+        state.phase = 'blind_select';
+        bgTheme = 'play';
+        showStageScreen('blind-screen');
+        renderBlindSelect();
+      }
+      renderAll();
+      showToast(`已恢复进度：底注 ${state.ante} · 回合 ${state.round}`);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ======================== GAME007.TOP INTEGRATION ======================== */
+  function syncGame007LastPlayed() {
+    try {
+      localStorage.setItem('game007_last_played_v1', JSON.stringify({
+        id: 'balatro',
+        title: '小丑牌',
+        url: 'games/balatro/',
+        ts: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function syncGame007BestRecord(won = false) {
+    try {
+      const raw = localStorage.getItem('game007_best_records_v1');
+      const records = raw ? JSON.parse(raw) : {};
+      const prevMetaRaw = localStorage.getItem('game007_balatro_meta_v1');
+      const prevMeta = prevMetaRaw ? JSON.parse(prevMetaRaw) : { bestScore: 0, bestAnte: 0, wins: 0 };
+      const nextMeta = {
+        bestScore: Math.max(prevMeta.bestScore || 0, state.bestHandScore || 0),
+        bestAnte: Math.max(prevMeta.bestAnte || 0, state.ante || 1),
+        wins: (prevMeta.wins || 0) + (won ? 1 : 0)
+      };
+      localStorage.setItem('game007_balatro_meta_v1', JSON.stringify(nextMeta));
+      const prefix = nextMeta.wins > 0 ? `通关${nextMeta.wins}次` : `最高底注${nextMeta.bestAnte}`;
+      records.balatro = `${prefix} · 单手 ${formatNum(nextMeta.bestScore)}`;
+      localStorage.setItem('game007_best_records_v1', JSON.stringify(records));
+    } catch (_) {}
+  }
+
+  function buildShareText(won) {
+    const modeName = state.gameMode === 'standard'
+      ? `标准·${STAKE_MAP[state.stakeId].name}`
+      : (state.gameMode === 'challenge'
+        ? `挑战·${CHALLENGE_MAP[state.challengeId].name}`
+        : (state.gameMode === 'seeded' ? `种子(${state.seed})` : '狂欢爽局'));
+    const jIcons = state.jokers.slice(0, 6).map(j => JOKER_MAP[j.id].icon).join('') || '🃏';
+    const status = won ? `🏆 通关底注 ${state.winAnte}` : `💀 止步底注 ${state.ante}`;
+    return [
+      `🃏 Balatro 小丑牌 | ${status}`,
+      `模式：${modeName} | 回合：${state.round}`,
+      `最高单手：${formatNum(state.bestHandScore)}`,
+      `核心小丑：${jIcons}`,
+      `来玩一局 👉 https://game007.top/games/balatro/`
+    ].join('\n');
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('战绩已复制，快去分享吧！')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;left:-9999px;';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('战绩已复制，快去分享吧！');
+    } catch (_) {
+      showToast('复制失败，请手动截图分享');
+    }
+    ta.remove();
+  }
+
+  function hasActiveJoker(id) {
+    return state.jokers.some(j => !j.perished && j.id === id);
+  }
+
+  function countActiveJoker(id) {
+    let n = 0;
+    for (let i = 0; i < state.jokers.length; i++) {
+      const eff = resolveCopiedJoker(i);
+      if (eff && eff.id === id) n++;
+    }
+    return n;
+  }
+
+  function notifyCardAddedToDeck(count = 1) {
+    if (count <= 0) return;
+    state.jokers.forEach(j => {
+      if (!j.perished && j.id === 'hologram') {
+        j.data.xmult = +((j.data.xmult || 1) + 0.25 * count).toFixed(2);
+      }
+    });
+  }
+
   function isFace(card) {
-    return card.enh !== 'stone' && card.rank >= 11 && card.rank <= 13;
+    if (card.enh === 'stone') return false;
+    if (hasActiveJoker('pareidolia')) return true;
+    return card.rank >= 11 && card.rank <= 13;
   }
 
   function isSuit(card, suitId) {
@@ -3096,6 +3768,7 @@
   }
 
   function startNewRun(deckType) {
+    clearSavedRun();
     Sound.init();
     state.deckType = deckType || state.deckType;
     const activeSeed = state.gameMode === 'seeded'
@@ -3150,6 +3823,7 @@
       if (ch && ch.apply) ch.apply();
     }
 
+    syncGame007LastPlayed();
     document.getElementById('title-screen').classList.add('hidden');
     document.getElementById('modal-end').classList.remove('active');
     generateAnteBlinds();
@@ -3200,6 +3874,7 @@
     showStageScreen('blind-screen');
     renderBlindSelect();
     renderAll();
+    saveRunToStorage();
   }
 
   function renderBlindSelect() {
@@ -3274,6 +3949,7 @@
     state.blindIdx++;
     renderBlindSelect();
     renderAll();
+    saveRunToStorage();
   }
 
   function applySkipTag(tag) {
@@ -3285,10 +3961,11 @@
       state.money += 15;
       showToast('投资标签：获得 $15！');
     } else if (tag.id === 'joker_rare' || tag.id === 'joker_uncommon') {
-      if (state.jokers.length < state.jokerSlots) {
+      if (state.jokers.length < getEffectiveJokerSlots()) {
         const rar = tag.id === 'joker_rare' ? 'rare' : 'uncommon';
         const j = makeJokerInstance(rar);
         state.jokers.push(j);
+        markDiscovered('joker', j.id);
         showToast(`获得小丑：${JOKER_MAP[j.id].name}！`);
       } else {
         showToast('小丑槽位已满，改为获得 $8！');
@@ -3322,6 +3999,8 @@
     state.targetScore = state.currentBlind.target;
     state.round += 1;
     state.roundScore = 0;
+    state.handsPlayedThisRound = 0;
+    state.lastHandId = null;
     state.handsLeft = state.handsMax;
     state.discardsLeft = state.discardsMax;
     state.playedCards = [];
@@ -3341,6 +4020,7 @@
     hideAllStageScreens();
     drawToFull();
     renderAll();
+    saveRunToStorage();
   }
 
   function drawToFull() {
@@ -3393,8 +4073,15 @@
     const discBtn = document.getElementById('btn-discard');
 
     const canAct = state.phase === 'play';
-    playBtn.disabled = !canAct || selCards.length === 0 || state.handsLeft <= 0;
-    discBtn.disabled = !canAct || selCards.length === 0 || state.discardsLeft <= 0;
+    const hasSel = canAct && selCards.length > 0;
+    playBtn.disabled = !hasSel || state.handsLeft <= 0;
+    discBtn.disabled = !hasSel || state.discardsLeft <= 0;
+    const shiftL = document.getElementById('btn-shift-left');
+    const shiftR = document.getElementById('btn-shift-right');
+    const clrSel = document.getElementById('btn-clear-sel');
+    if (shiftL) shiftL.disabled = !hasSel;
+    if (shiftR) shiftR.disabled = !hasSel;
+    if (clrSel) clrSel.disabled = !hasSel;
 
     if (!selCards.length) {
       nameEl.textContent = '选择卡牌';
@@ -3418,15 +4105,63 @@
     closePopover();
     Sound.cardDeal();
     state.discardsLeft--;
+    const set = new Set(state.selectedIds);
+    const discardedCards = state.hand.filter(c => set.has(c.uid));
     state.jokers.forEach(j => {
+      if (j.perished) return;
       const def = JOKER_MAP[j.id];
       if (def.onDiscard) def.onDiscard(j);
+      if (def.onDiscardCards) def.onDiscardCards(j, discardedCards.length);
     });
-    const set = new Set(state.selectedIds);
+    let purpleGen = 0;
+    discardedCards.forEach(c => {
+      if (c.seal === 'purple' && !isDebuffed(c) && state.consumables.length < state.consumableSlots) {
+        const t = makeTarotInstance();
+        state.consumables.push(t);
+        markDiscovered('tarot', t.id);
+        purpleGen++;
+      }
+    });
+    if (purpleGen > 0) showToast(`紫蜡封触发：生成了 ${purpleGen} 张塔罗牌！`);
     state.hand = state.hand.filter(c => !set.has(c.uid));
     state.selectedIds = [];
     drawToFull();
     renderAll();
+    saveRunToStorage();
+  }
+
+  function shiftSelectedHand(dir) {
+    if (state.phase !== 'play' || !state.selectedIds.length) return;
+    const selSet = new Set(state.selectedIds);
+    let moved = false;
+    if (dir < 0) {
+      for (let i = 1; i < state.hand.length; i++) {
+        if (selSet.has(state.hand[i].uid) && !selSet.has(state.hand[i - 1].uid)) {
+          [state.hand[i - 1], state.hand[i]] = [state.hand[i], state.hand[i - 1]];
+          moved = true;
+        }
+      }
+    } else {
+      for (let i = state.hand.length - 2; i >= 0; i--) {
+        if (selSet.has(state.hand[i].uid) && !selSet.has(state.hand[i + 1].uid)) {
+          [state.hand[i + 1], state.hand[i]] = [state.hand[i], state.hand[i + 1]];
+          moved = true;
+        }
+      }
+    }
+    if (moved) {
+      Sound.select();
+      renderHand();
+      saveRunToStorage();
+    }
+  }
+
+  function clearHandSelection() {
+    if (!state.selectedIds.length) return;
+    state.selectedIds = [];
+    Sound.deselect();
+    renderHand();
+    updateHandPreview();
   }
 
   /* ======================== SCORING ENGINE ======================== */
@@ -3477,9 +4212,29 @@
       showToast('钩子效果：随机弃掉了手牌！');
     }
 
+    state.handsPlayedThisRound = (state.handsPlayedThisRound || 0) + 1;
     const ev = evaluateHand(state.playedCards);
+    if (hasActiveJoker('splash')) {
+      ev.scoring = [...state.playedCards];
+    }
+    state.lastHandId = ev.handId;
     state.handPlayCounts[ev.handId] = (state.handPlayCounts[ev.handId] || 0) + 1;
     const base = getHandStats(ev.handId);
+
+    // DNA: first hand of round with 1 card clones it permanently into deck & hand
+    if (state.handsPlayedThisRound === 1 && state.playedCards.length === 1) {
+      const dnaCnt = countActiveJoker('dna');
+      if (dnaCnt > 0) {
+        const srcCard = state.playedCards[0];
+        for (let di = 0; di < dnaCnt; di++) {
+          const clone = { ...srcCard, uid: uid(), faceDown: false };
+          state.deck.push(clone);
+          state.hand.push(clone);
+          notifyCardAddedToDeck(1);
+        }
+        showToast(`🧬 DNA 触发：已永久复制 ${dnaCnt} 张手牌！`);
+      }
+    }
 
     // Trigger onPlayStart jokers
     state.jokers.forEach(j => {
@@ -3524,10 +4279,10 @@
 
     // 1. Score each scoring card left-to-right
     const glassBroken = [];
-    const hangingCount = state.jokers.filter((j, idx) => {
-      const eff = resolveCopiedJoker(idx);
-      return eff && eff.id === 'hanging_chad';
-    }).length;
+    const hangingCount = countActiveJoker('hanging_chad');
+    const sockCount = countActiveJoker('sock_and_buskin');
+    const hackCount = countActiveJoker('hack');
+    const mimeCount = countActiveJoker('mime');
 
     for (let si = 0; si < ev.scoring.length; si++) {
       const card = ev.scoring[si];
@@ -3542,6 +4297,8 @@
 
       let triggers = 1;
       if (si === 0 && hangingCount > 0) triggers += hangingCount * 2;
+      if (sockCount > 0 && isFace(card)) triggers += sockCount;
+      if (hackCount > 0 && card.enh !== 'stone' && [2, 3, 4, 5].includes(card.rank)) triggers += hackCount;
       if (card.seal === 'red') triggers += 1;
 
       for (let t = 0; t < triggers; t++) {
@@ -3622,7 +4379,7 @@
       const hc = state.hand[hi];
       if (isDebuffed(hc)) continue;
       const hEl = handEls[hi];
-      const triggers = hc.seal === 'red' ? 2 : 1;
+      const triggers = 1 + (hc.seal === 'red' ? 1 : 0) + mimeCount;
 
       for (let t = 0; t < triggers; t++) {
         if (hc.enh === 'steel') {
@@ -3699,7 +4456,12 @@
     const startScore = state.roundScore;
     const endScore = startScore + handTotal;
     const scoreBox = document.getElementById('round-score-box');
-    if (handTotal >= state.targetScore) scoreBox.classList.add('on-fire');
+    if (handTotal >= state.targetScore) {
+      scoreBox.classList.add('on-fire');
+      triggerScreenShake(true);
+    } else if (mult >= 20 || handTotal >= state.targetScore * 0.65) {
+      triggerScreenShake(false);
+    }
 
     // Roll score counter
     const steps = 14;
@@ -3745,6 +4507,7 @@
       state.phase = 'play';
       drawToFull();
       renderAll();
+      saveRunToStorage();
     }
   }
 
@@ -3754,6 +4517,7 @@
     if (res.xmult) {
       Sound.xmult(pitchStep);
       spawnFloat(el, `X${res.xmult} 倍率`, 'xmult');
+      if (res.xmult >= 2) triggerScreenShake(false);
     } else if (res.mult) {
       Sound.mult(pitchStep);
       spawnFloat(el, `+${res.mult} 倍率`, 'mult');
@@ -3808,9 +4572,25 @@
       }
     }
 
-    // Gold cards held in hand
+    // Gold cards held in hand (retriggered by Mime)
+    const mimeMult = 1 + countActiveJoker('mime');
     const goldHeld = state.hand.filter(c => c.enh === 'gold' && !isDebuffed(c)).length;
-    if (goldHeld > 0) lines.push({ label: `手牌黄金牌 (${goldHeld} × $3)`, amt: goldHeld * 3 });
+    if (goldHeld > 0) lines.push({ label: `手牌黄金牌 (${goldHeld * mimeMult} × $3)`, amt: goldHeld * mimeMult * 3 });
+
+    // Blue Seal held in hand -> generate Planet card of last played hand
+    const blueHeld = state.hand.filter(c => c.seal === 'blue' && !isDebuffed(c));
+    if (blueHeld.length > 0 && state.lastHandId) {
+      let blueGen = 0;
+      const totalTrig = blueHeld.length * mimeMult;
+      for (let bi = 0; bi < totalTrig; bi++) {
+        if (state.consumables.length < state.consumableSlots) {
+          state.consumables.push({ uid: uid(), kind: 'planet', handId: state.lastHandId, cost: 3 });
+          markDiscovered('planet', state.lastHandId);
+          blueGen++;
+        }
+      }
+      if (blueGen > 0) showToast(`蓝蜡封触发：获得 ${blueGen} 张 ${HAND_MAP[state.lastHandId].planet}！`);
+    }
 
     // Golden Joker & Rental Joker deductions
     state.jokers.forEach(j => {
@@ -3853,12 +4633,15 @@
         最高单手得分：<strong style="color:var(--gold);">${formatNum(state.bestHandScore)}</strong><br>
         当前回合：<strong>${state.round}</strong> · 拥有小丑：<strong>${state.jokers.length}</strong>
       </div>
+      <button class="bal-btn btn-gold" id="btn-win-share" style="width:100%;padding:10px;font-size:14px;">📋 复制战绩文本分享</button>
       <div style="display:flex;gap:10px;width:100%;">
         <button class="bal-btn btn-purple" id="btn-endless" style="flex:1;padding:12px;">进入无尽模式</button>
         <button class="bal-btn btn-blue" id="btn-win-new" style="flex:1;padding:12px;">开始新局</button>
       </div>
     `;
     modal.classList.add('active');
+    syncGame007BestRecord(true);
+    document.getElementById('btn-win-share').onclick = () => copyTextToClipboard(buildShareText(true));
     document.getElementById('btn-endless').onclick = () => {
       modal.classList.remove('active');
       state.money += pendingCash;
@@ -3871,6 +4654,7 @@
   }
 
   function handleGameOver() {
+    clearSavedRun();
     Sound.lose();
     state.phase = 'gameover';
     const modal = document.getElementById('modal-end');
@@ -3882,10 +4666,13 @@
         最高单手得分：<strong style="color:var(--gold);">${formatNum(state.bestHandScore)}</strong><br>
         存活回合数：<strong>${state.round}</strong>
       </div>
+      <button class="bal-btn btn-gold" id="btn-lose-share" style="width:100%;padding:10px;font-size:14px;">📋 复制战绩文本分享</button>
       <button class="bal-btn btn-blue" id="btn-retry-run" style="width:100%;padding:12px;font-size:16px;">再来一局</button>
       <button class="bal-btn btn-gray" id="btn-back-title" style="width:100%;padding:10px;font-size:14px;">切换牌组</button>
     `;
     modal.classList.add('active');
+    syncGame007BestRecord(false);
+    document.getElementById('btn-lose-share').onclick = () => copyTextToClipboard(buildShareText(false));
     document.getElementById('btn-retry-run').onclick = () => startNewRun(state.deckType);
     document.getElementById('btn-back-title').onclick = () => {
       modal.classList.remove('active');
@@ -3919,13 +4706,15 @@
     let edition = null;
     const er = rand();
     if (isChaos) {
-      if (er < 0.22) edition = 'poly';
-      else if (er < 0.42) edition = 'holo';
-      else if (er < 0.62) edition = 'foil';
+      if (er < 0.08) edition = 'negative';
+      else if (er < 0.28) edition = 'poly';
+      else if (er < 0.48) edition = 'holo';
+      else if (er < 0.66) edition = 'foil';
     } else {
-      if (er < 0.04) edition = 'poly';
-      else if (er < 0.09) edition = 'holo';
-      else if (er < 0.16) edition = 'foil';
+      if (er < 0.02) edition = 'negative';
+      else if (er < 0.06) edition = 'poly';
+      else if (er < 0.11) edition = 'holo';
+      else if (er < 0.18) edition = 'foil';
     }
 
     const stakeLvl = (state.gameMode === 'standard' || state.gameMode === 'seeded') ? STAKE_MAP[state.stakeId].level : 1;
@@ -3961,13 +4750,23 @@
     return { uid: uid(), kind: 'planet', handId: h.id, cost: 3 };
   }
 
+  function makeSpectralInstance() {
+    const def = pick(SPECTRALS);
+    return { uid: uid(), kind: 'spectral', id: def.id, cost: def.cost };
+  }
+
   function rollShopCards() {
     state.shopItems = [];
     for (let i = 0; i < state.shopCardSlots; i++) {
       const r = Math.random();
-      if (r < 0.66) state.shopItems.push(makeJokerInstance());
-      else if (r < 0.84) state.shopItems.push(makeTarotInstance());
-      else state.shopItems.push(makePlanetInstance());
+      let item;
+      if (r < 0.66) item = makeJokerInstance();
+      else if (r < 0.84) item = makeTarotInstance();
+      else item = makePlanetInstance();
+      state.shopItems.push(item);
+      if (item.kind === 'joker') markDiscovered('joker', item.id);
+      else if (item.kind === 'tarot') markDiscovered('tarot', item.id);
+      else if (item.kind === 'planet') markDiscovered('planet', item.handId);
     }
   }
 
@@ -3981,9 +4780,11 @@
       { uid: uid(), ...pick(PACK_TYPES), purchased: false },
       { uid: uid(), ...pick(PACK_TYPES), purchased: false }
     ];
+    if (state.shopVoucher) markDiscovered('voucher', state.shopVoucher.id);
     showStageScreen('shop-screen');
     renderShop();
     renderAll();
+    saveRunToStorage();
   }
 
   function renderShop() {
@@ -4005,14 +4806,26 @@
       const btns = document.createElement('div');
       btns.className = 'shop-item-btns';
 
+      const canBuyJoker = item.kind === 'joker' && (item.edition === 'negative' || state.jokers.length < getEffectiveJokerSlots());
+      const canBuySlot = item.kind === 'joker' ? canBuyJoker : (state.consumables.length < state.consumableSlots);
+      const canBuyNow = state.money >= price && canBuySlot;
+      const canUseNow = item.kind === 'planet' || (item.kind === 'tarot' && TAROT_MAP[item.id].needSel[0] === 0) || (item.kind === 'spectral' && SPECTRAL_MAP[item.id].needSel[0] === 0);
+
+      cardEl.onclick = (e) => {
+        e.stopPropagation();
+        const actions = [{ label: `买 $${price}`, cls: 'btn-gold', disabled: !canBuyNow, onClick: () => { closePopover(); buyShopItem(idx, false); } }];
+        if (canUseNow) actions.push({ label: '买并使用', cls: 'btn-red', disabled: state.money < price, onClick: () => { closePopover(); buyShopItem(idx, true); } });
+        openDetailPopover(cardEl, getItemDetailHtml(item), actions);
+      };
+
       const buyBtn = document.createElement('button');
       buyBtn.className = 'bal-btn btn-gold';
       buyBtn.textContent = `买 $${price}`;
-      buyBtn.disabled = state.money < price || (item.kind === 'joker' && state.jokers.length >= state.jokerSlots) || (item.kind !== 'joker' && state.consumables.length >= state.consumableSlots);
+      buyBtn.disabled = !canBuyNow;
       buyBtn.onclick = () => buyShopItem(idx, false);
       btns.appendChild(buyBtn);
 
-      if (item.kind === 'planet' || (item.kind === 'tarot' && TAROT_MAP[item.id].needSel[0] === 0)) {
+      if (canUseNow) {
         const useBtn = document.createElement('button');
         useBtn.className = 'bal-btn btn-red';
         useBtn.textContent = '买并使用';
@@ -4037,6 +4850,12 @@
       card.className = 'jcard type-voucher';
       card.innerHTML = `<div class="price-tag">$${price}</div><div class="jcard-art">${v.icon}</div><div class="jcard-title">${v.name}</div><div class="jcard-tag">优惠券</div>`;
       attachTooltip(card, () => ({ title: v.name, sub: '永久优惠券', subBg: '#b87200', body: v.desc }));
+      card.onclick = (e) => {
+        e.stopPropagation();
+        openDetailPopover(card, `<strong style="color:#ffd27a;">${v.name}</strong>（永久优惠券）<br>${v.desc}`, [
+          { label: `兑换 $${price}`, cls: 'btn-gold', disabled: state.money < price, onClick: () => { closePopover(); buyVoucher(); } }
+        ]);
+      };
       wrap.appendChild(card);
 
       const b = document.createElement('button');
@@ -4065,6 +4884,12 @@
       card.style.borderColor = '#e2edf2';
       card.innerHTML = `<div class="price-tag">$${price}</div><div class="jcard-art">${p.icon}</div><div class="jcard-title">${p.name}</div><div class="jcard-tag">补充包</div>`;
       attachTooltip(card, () => ({ title: p.name, sub: '补充包', subBg: p.color, body: p.desc }));
+      card.onclick = (e) => {
+        e.stopPropagation();
+        openDetailPopover(card, `<strong style="color:#fff;">${p.icon} ${p.name}</strong><br>${p.desc}`, [
+          { label: `开启 $${price}`, cls: 'btn-orange', disabled: state.money < price, onClick: () => { closePopover(); openBoosterPack(idx); } }
+        ]);
+      };
       wrap.appendChild(card);
 
       const b = document.createElement('button');
@@ -4088,15 +4913,20 @@
 
     if (item.kind === 'joker') {
       state.jokers.push(item);
-      showToast(`已购买：${JOKER_MAP[item.id].name}`);
+      markDiscovered('joker', item.id);
+      showToast(`已购买：${JOKER_MAP[item.id].name}${item.edition === 'negative' ? '（负片 +1槽）' : ''}`);
     } else if (useNow) {
       useConsumableDirect(item);
     } else {
       state.consumables.push(item);
+      if (item.kind === 'tarot') markDiscovered('tarot', item.id);
+      if (item.kind === 'planet') markDiscovered('planet', item.handId);
+      if (item.kind === 'spectral') markDiscovered('spectral', item.id);
       showToast('已放入消耗牌槽位');
     }
     renderShop();
     renderAll();
+    saveRunToStorage();
   }
 
   function buyVoucher() {
@@ -4115,15 +4945,24 @@
     if (v.id === 'clearance') state.discount = 0.75;
     if (v.id === 'overstock') state.shopCardSlots += 1;
     if (v.id === 'antimatter') state.jokerSlots += 1;
+    markDiscovered('voucher', v.id);
     showToast(`优惠券生效：${v.name}！`);
     renderShop();
     renderAll();
+    saveRunToStorage();
   }
 
   function useConsumableDirect(item, selectedCards = []) {
     if (item.kind === 'planet') {
       const h = HAND_MAP[item.handId];
       state.handLevels[item.handId] = (state.handLevels[item.handId] || 1) + 1;
+      state.lastConsumable = { kind: 'planet', handId: item.handId };
+      state.jokers.forEach(j => {
+        if (!j.perished && j.id === 'constellation') {
+          j.data.xmult = +((j.data.xmult || 1) + 0.1).toFixed(2);
+        }
+      });
+      markDiscovered('planet', item.handId);
       Sound.win();
       showToast(`${h.planet}：${h.name} 升至 Lv.${state.handLevels[item.handId]}！`);
       return true;
@@ -4135,9 +4974,25 @@
         showToast(`${t.name}需要选择 ${minS === maxS ? minS : `${minS}~${maxS}`} 张手牌`);
         return false;
       }
+      markDiscovered('tarot', item.id);
       const msg = t.use(selectedCards);
+      if (item.id !== 'fool') state.lastConsumable = { kind: 'tarot', id: item.id };
       Sound.coin();
       showToast(`${t.name}：${msg}`);
+      return true;
+    }
+    if (item.kind === 'spectral') {
+      const sp = SPECTRAL_MAP[item.id];
+      const [minS, maxS] = sp.needSel;
+      if (minS > 0 && (selectedCards.length < minS || selectedCards.length > maxS)) {
+        showToast(`${sp.name}需要选择 ${minS === maxS ? minS : `${minS}~${maxS}`} 张手牌`);
+        return false;
+      }
+      markDiscovered('spectral', item.id);
+      const msg = sp.use(selectedCards);
+      Sound.win();
+      triggerScreenShake(false);
+      showToast(`${sp.name}：${msg}`);
       return true;
     }
     return false;
@@ -4167,6 +5022,14 @@
       }
     } else if (pack.id === 'buffoon') {
       for (let i = 0; i < 2; i++) choices.push(makeJokerInstance());
+    } else if (pack.id === 'spectral') {
+      const seen = new Set();
+      while (choices.length < 2) {
+        const sp = makeSpectralInstance();
+        if (!seen.has(sp.id)) { seen.add(sp.id); choices.push(sp); }
+      }
+      tempHand = shuffle(state.deck).slice(0, getHandSize());
+      tempHand.sort((a, b) => b.rank - a.rank);
     } else if (pack.id === 'standard') {
       const enhs = ['bonus', 'mult', 'wild', 'glass', 'steel', 'gold', 'lucky'];
       for (let i = 0; i < 3; i++) {
@@ -4177,10 +5040,17 @@
           rank: pick(RANKS).v,
           enh: Math.random() < 0.75 ? pick(enhs) : null,
           edition: Math.random() < 0.25 ? pick(['foil', 'holo', 'poly']) : null,
-          seal: Math.random() < 0.2 ? pick(['red', 'gold']) : null
+          seal: Math.random() < 0.25 ? pick(['red', 'gold', 'blue', 'purple']) : null
         });
       }
     }
+    choices.forEach(ch => {
+      if (ch.kind === 'joker') markDiscovered('joker', ch.id);
+      else if (ch.kind === 'tarot') markDiscovered('tarot', ch.id);
+      else if (ch.kind === 'planet') markDiscovered('planet', ch.handId);
+      else if (ch.kind === 'spectral') markDiscovered('spectral', ch.id);
+      else if (ch.kind === 'playing' && ch.seal) markDiscovered('seal', ch.seal);
+    });
 
     state.packContext = { pack, choices, hand: tempHand, sel: [] };
     showStageScreen('pack-screen');
@@ -4204,6 +5074,13 @@
         el = createPlayingCardEl(item, false);
       } else {
         el = createShopCardEl(item, null);
+        el.onclick = (e) => {
+          e.stopPropagation();
+          const actLabel = item.kind === 'joker' ? '选择小丑' : '使用';
+          openDetailPopover(el, getItemDetailHtml(item), [
+            { label: actLabel, cls: 'btn-green', disabled: false, onClick: () => { closePopover(); selectPackChoice(idx); } }
+          ]);
+        };
       }
       wrap.appendChild(el);
 
@@ -4241,20 +5118,22 @@
     const pc = state.packContext;
     const item = pc.choices[idx];
     if (item.kind === 'joker') {
-      if (state.jokers.length >= state.jokerSlots) {
+      if (item.edition !== 'negative' && state.jokers.length >= getEffectiveJokerSlots()) {
         showToast('小丑槽位已满，请先出售一张小丑');
         return;
       }
       state.jokers.push(item);
+      markDiscovered('joker', item.id);
       Sound.coin();
-      showToast(`获得小丑：${JOKER_MAP[item.id].name}`);
+      showToast(`获得小丑：${JOKER_MAP[item.id].name}${item.edition === 'negative' ? '（负片 +1槽）' : ''}`);
     } else if (item.kind === 'playing') {
       state.deck.push({ uid: item.uid, suit: item.suit, rank: item.rank, enh: item.enh, edition: item.edition, seal: item.seal, faceDown: false });
+      notifyCardAddedToDeck(1);
       Sound.coin();
       showToast('已将新扑克牌加入牌组！');
     } else if (item.kind === 'planet') {
       useConsumableDirect(item);
-    } else if (item.kind === 'tarot') {
+    } else if (item.kind === 'tarot' || item.kind === 'spectral') {
       const selCards = (pc.hand || []).filter(c => pc.sel.includes(c.uid));
       if (!useConsumableDirect(item, selCards)) return;
     }
@@ -4267,6 +5146,7 @@
     showStageScreen('shop-screen');
     renderShop();
     renderAll();
+    saveRunToStorage();
   }
 
   function leaveShop() {
@@ -4364,6 +5244,8 @@
         if (c.edition) lines.push(`<strong>${EDITIONS[c.edition].name}</strong>：${EDITIONS[c.edition].desc}`);
         if (c.seal === 'red') lines.push('<strong style="color:#ff7a72;">红蜡封</strong>：重新触发该牌 1 次');
         if (c.seal === 'gold') lines.push('<strong style="color:#ffd359;">金蜡封</strong>：计分时获得 $3');
+        if (c.seal === 'blue') lines.push('<strong style="color:#5cc8ff;">蓝蜡封</strong>：回合结束留在手牌时，生成最后打出牌型的星球牌');
+        if (c.seal === 'purple') lines.push('<strong style="color:#d29bff;">紫蜡封</strong>：弃掉该牌时，随机生成 1 张塔罗牌');
         if (isDebuffed(c)) lines.push('<span class="tt-hl-red">被 Boss 盲注削弱，无法计分</span>');
         return { title: c.enh === 'stone' ? '石头牌' : `${sInfo.sym} ${rInfo.label}`, sub: c.enh ? ENHANCEMENTS[c.enh].name : '扑克牌', subBg: '#37474f', body: lines.join('<br>') };
       });
@@ -4420,13 +5302,79 @@
         subBg: '#1b79a8',
         body: `升级 <strong>${h.name}</strong>：<br><span class="tt-hl-blue">+${h.addC}</span> 筹码，<span class="tt-hl-red">+${h.addM}</span> 倍率`
       }));
+    } else if (item.kind === 'spectral') {
+      const def = SPECTRAL_MAP[item.id];
+      el.className = 'jcard type-spectral';
+      el.innerHTML = `
+        ${price !== null ? `<div class="price-tag">$${price}</div>` : ''}
+        <div class="jcard-art">${def.icon}</div>
+        <div class="jcard-title">${def.name}</div>
+        <div class="jcard-tag">幻灵牌</div>
+      `;
+      attachTooltip(el, () => ({ title: def.name, sub: '幻灵牌', subBg: '#2643a8', body: def.desc }));
     }
     return el;
   }
 
+  function getItemDetailHtml(item) {
+    if (item.kind === 'joker') {
+      const def = JOKER_MAP[item.id];
+      const rarLabel = { common: '普通', uncommon: '罕见', rare: '稀有', legendary: '传奇' }[def.rarity];
+      let html = `<strong style="color:#fff;">${def.name}</strong> <span style="font-size:10px;color:#9eb3be;">(${rarLabel})</span><br>${def.desc}`;
+      if (def.dynDesc) html += `<br>${def.dynDesc(item)}`;
+      if (item.edition) html += `<br><span class="tt-hl-gold">[${EDITIONS[item.edition].name}] ${EDITIONS[item.edition].desc}</span>`;
+      if (item.eternal) html += `<br><span style="color:#d6b3ff;">[永恒] 无法出售或摧毁</span>`;
+      if (item.perishable) html += `<br><span style="color:#7dd3fc;">[易腐] ${item.perished ? '已失效' : `剩余 ${item.perishLeft} 回合`}</span>`;
+      if (item.rental) html += `<br><span style="color:#ffd27a;">[租用] 每回合结束扣 $3</span>`;
+      return html;
+    }
+    if (item.kind === 'tarot') {
+      const t = TAROT_MAP[item.id];
+      return `<strong style="color:#d6b3ff;">${t.name}</strong>（塔罗牌）<br>${t.desc}`;
+    }
+    if (item.kind === 'planet') {
+      const h = HAND_MAP[item.handId];
+      return `<strong style="color:#6ad4ff;">${h.planet}</strong>（Lv.${state.handLevels[item.handId]}）<br>升级 <strong>${h.name}</strong>：+${h.addC} 筹码，+${h.addM} 倍率`;
+    }
+    if (item.kind === 'spectral') {
+      const sp = SPECTRAL_MAP[item.id];
+      return `<strong style="color:#93c5fd;">${sp.name}</strong>（幻灵牌）<br>${sp.desc}`;
+    }
+    return '';
+  }
+
+  function openDetailPopover(anchorEl, infoHtml, actions = []) {
+    closePopover();
+    const bar = document.createElement('div');
+    bar.className = 'card-action-bar';
+    bar.style.flexDirection = 'column';
+    bar.style.maxWidth = '248px';
+    bar.onclick = e => e.stopPropagation();
+
+    const info = document.createElement('div');
+    info.style.cssText = 'font-size:11px;color:#dce4e8;line-height:1.4;margin-bottom:5px;padding:0 2px;';
+    info.innerHTML = infoHtml;
+    bar.appendChild(info);
+
+    if (actions.length) {
+      const btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:flex;gap:5px;justify-content:center;flex-wrap:wrap;';
+      actions.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = `bal-btn ${a.cls || 'btn-gold'}`;
+        btn.textContent = a.label;
+        btn.disabled = !!a.disabled;
+        btn.onclick = a.onClick;
+        btnRow.appendChild(btn);
+      });
+      bar.appendChild(btnRow);
+    }
+    positionPopover(bar, anchorEl);
+  }
+
   function renderJokers() {
     const tray = document.getElementById('joker-tray');
-    tray.innerHTML = `<span class="tray-counter" id="joker-counter">小丑牌 ${state.jokers.length} / ${state.jokerSlots}</span>`;
+    tray.innerHTML = `<span class="tray-counter" id="joker-counter">小丑牌 ${state.jokers.length} / ${getEffectiveJokerSlots()}</span>`;
     state.jokers.forEach((j, idx) => {
       const el = createShopCardEl(j, null);
       el.onclick = (e) => {
@@ -4482,7 +5430,6 @@
 
   function openJokerPopover(anchorEl, idx) {
     closePopover();
-    hideTooltip(); // popover already shows the info; don't leave tooltip stuck over it
     const j = state.jokers[idx];
     const def = JOKER_MAP[j.id];
     const bar = document.createElement('div');
@@ -4510,6 +5457,7 @@
         Sound.select();
         closePopover();
         renderJokers();
+        saveRunToStorage();
       };
       btnRow.appendChild(l);
     }
@@ -4522,6 +5470,7 @@
         Sound.select();
         closePopover();
         renderJokers();
+        saveRunToStorage();
       };
       btnRow.appendChild(r);
     }
@@ -4537,6 +5486,7 @@
       closePopover();
       renderAll();
       if (state.phase === 'shop') renderShop();
+      saveRunToStorage();
     };
     btnRow.appendChild(sell);
 
@@ -4545,7 +5495,6 @@
 
   function openConsumablePopover(anchorEl, idx) {
     closePopover();
-    hideTooltip();
     const item = state.consumables[idx];
     const bar = document.createElement('div');
     bar.className = 'card-action-bar';
@@ -4560,6 +5509,9 @@
     } else if (item.kind === 'planet') {
       const h = HAND_MAP[item.handId];
       info.innerHTML = `<strong style="color:#6ad4ff;">${h.planet}</strong>：升级 ${h.name} (+${h.addC}筹/+${h.addM}倍)`;
+    } else if (item.kind === 'spectral') {
+      const sp = SPECTRAL_MAP[item.id];
+      info.innerHTML = `<strong style="color:#93c5fd;">${sp.name}</strong>：${sp.desc}`;
     }
     bar.appendChild(info);
     const btnRow = document.createElement('div');
@@ -4577,6 +5529,7 @@
         closePopover();
         renderAll();
         if (state.phase === 'shop') renderShop();
+        saveRunToStorage();
       }
     };
     btnRow.appendChild(useBtn);
@@ -4592,6 +5545,7 @@
       closePopover();
       renderAll();
       if (state.phase === 'shop') renderShop();
+      saveRunToStorage();
     };
     btnRow.appendChild(sell);
 
@@ -4609,50 +5563,20 @@
 
   /* ======================== TOOLTIP SYSTEM ======================== */
   const tooltipEl = document.getElementById('tooltip');
-  let tooltipOwner = null;
-  let lastTouchAt = 0;
-  function hideTooltip() {
-    tooltipOwner = null;
-    tooltipEl.classList.remove('show');
-  }
-  function showTooltip(el, getData, e) {
-    const d = getData();
-    tooltipEl.innerHTML = `
-      <div class="tt-title">${d.title}</div>
-      <div class="tt-sub" style="background:${d.subBg};color:#fff;">${d.sub}</div>
-      <div class="tt-body">${d.body}</div>
-    `;
-    tooltipOwner = el;
-    tooltipEl.classList.add('show');
-    moveTooltip(e);
-    // No auto-hide: stays until the user taps elsewhere / another card / an action.
-  }
   function attachTooltip(el, getData) {
-    el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
-      lastTouchAt = Date.now();
-      if (tooltipOwner === el && tooltipEl.classList.contains('show')) { hideTooltip(); return; }
-      showTooltip(el, getData, e);
-    });
     el.addEventListener('mouseenter', (e) => {
-      if (Date.now() - lastTouchAt < 1000) return; // emulated mouse event after a tap
-      showTooltip(el, getData, e);
+      const d = getData();
+      tooltipEl.innerHTML = `
+        <div class="tt-title">${d.title}</div>
+        <div class="tt-sub" style="background:${d.subBg};color:#fff;">${d.sub}</div>
+        <div class="tt-body">${d.body}</div>
+      `;
+      tooltipEl.classList.add('show');
+      moveTooltip(e);
     });
-    el.addEventListener('mousemove', (e) => {
-      if (Date.now() - lastTouchAt < 1000) return;
-      if (tooltipOwner === el) moveTooltip(e);
-    });
-    el.addEventListener('mouseleave', () => { if (tooltipOwner === el) hideTooltip(); });
+    el.addEventListener('mousemove', moveTooltip);
+    el.addEventListener('mouseleave', () => tooltipEl.classList.remove('show'));
   }
-  // Touch: tapping anywhere else, scrolling, or pressing any action button dismisses it.
-  document.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse') lastTouchAt = Date.now();
-    if (tooltipOwner && e.target !== tooltipOwner && !tooltipOwner.contains(e.target)) hideTooltip();
-  }, true);
-  document.addEventListener('click', (e) => {
-    if (e.target.closest && e.target.closest('button')) hideTooltip();
-  }, true);
-  window.addEventListener('scroll', hideTooltip, true);
   function moveTooltip(e) {
     const pad = 14;
     let x = e.clientX + pad;
@@ -4686,32 +5610,184 @@
     document.getElementById('modal-run-info').classList.add('active');
   }
 
+  const deckFilterState = {
+    mode: 'remaining', // 'remaining' | 'full'
+    color: 'all',      // 'all' | 'red' | 'black'
+    suit: 'all',       // 'all' | 'S' | 'H' | 'C' | 'D' | 'STONE'
+    group: 'all',      // 'all' | 'face' | 'ace' | 'number' | 'special'
+    rank: 'all'        // 'all' | 2..14
+  };
+
   function openDeckModal() {
-    document.getElementById('deck-modal-total').textContent = state.deck.length;
+    deckFilterState.mode = (state.phase === 'play' || state.phase === 'scoring') ? 'remaining' : 'full';
+    deckFilterState.color = 'all';
+    deckFilterState.suit = 'all';
+    deckFilterState.group = 'all';
+    deckFilterState.rank = 'all';
+    renderDeckModal();
+    document.getElementById('modal-deck').classList.add('active');
+  }
+
+  function renderDeckModal() {
     const inDraw = new Set(state.drawPile.map(c => c.uid));
+    const isRem = deckFilterState.mode === 'remaining';
+    const basePool = isRem ? state.drawPile : state.deck;
+
+    document.getElementById('deck-modal-total').textContent = isRem
+      ? `剩余 ${state.drawPile.length} / 总计 ${state.deck.length}`
+      : `完整 ${state.deck.length}`;
+
+    // Compute category counts on active pool (remaining or full)
+    let redCnt = 0, blackCnt = 0, faceCnt = 0, aceCnt = 0, numCnt = 0, specCnt = 0;
+    const suitCnt = { S: 0, H: 0, C: 0, D: 0, STONE: 0 };
+    const rankCnt = {};
+    RANKS.forEach(r => { rankCnt[r.v] = 0; });
+
+    basePool.forEach(c => {
+      if (c.enh || c.edition || c.seal) specCnt++;
+      if (c.enh === 'stone') {
+        suitCnt.STONE++;
+        return;
+      }
+      suitCnt[c.suit]++;
+      if (c.suit === 'H' || c.suit === 'D') redCnt++;
+      else blackCnt++;
+      if (c.rank >= 11 && c.rank <= 13) faceCnt++;
+      else if (c.rank === 14) aceCnt++;
+      else numCnt++;
+      rankCnt[c.rank] = (rankCnt[c.rank] || 0) + 1;
+    });
+
+    // Apply active filters
+    const filtered = basePool.filter(c => {
+      if (deckFilterState.color === 'red' && (c.enh === 'stone' || (c.suit !== 'H' && c.suit !== 'D'))) return false;
+      if (deckFilterState.color === 'black' && (c.enh === 'stone' || (c.suit !== 'S' && c.suit !== 'C'))) return false;
+      if (deckFilterState.suit !== 'all') {
+        if (deckFilterState.suit === 'STONE' && c.enh !== 'stone') return false;
+        if (deckFilterState.suit !== 'STONE' && (c.enh === 'stone' || c.suit !== deckFilterState.suit)) return false;
+      }
+      if (deckFilterState.group === 'face' && (c.enh === 'stone' || c.rank < 11 || c.rank > 13)) return false;
+      if (deckFilterState.group === 'ace' && (c.enh === 'stone' || c.rank !== 14)) return false;
+      if (deckFilterState.group === 'number' && (c.enh === 'stone' || c.rank < 2 || c.rank > 10)) return false;
+      if (deckFilterState.group === 'special' && !c.enh && !c.edition && !c.seal) return false;
+      if (deckFilterState.rank !== 'all' && (c.enh === 'stone' || c.rank !== Number(deckFilterState.rank))) return false;
+      return true;
+    });
+
+    const hasFilter = deckFilterState.color !== 'all' || deckFilterState.suit !== 'all' || deckFilterState.group !== 'all' || deckFilterState.rank !== 'all';
+    const sealIcons = { red: '🔴', gold: '🟡', blue: '🔵', purple: '🟣' };
+
     const body = document.getElementById('deck-modal-body');
+    let html = `
+      <div class="deck-mode-tabs">
+        <button class="deck-mode-tab ${isRem ? 'active' : ''}" data-deck-mode="remaining">📦 剩余牌堆 (${state.drawPile.length})</button>
+        <button class="deck-mode-tab ${!isRem ? 'active' : ''}" data-deck-mode="full">🃏 完整牌组 (${state.deck.length})</button>
+        ${hasFilter ? '<button class="deck-pill" data-deck-reset="1" style="margin-left:auto;border-color:#fe5f55;color:#ffb4ae;">✕ 重置筛选</button>' : ''}
+      </div>
+
+      <div class="deck-stat-row">
+        <span class="deck-pill ${deckFilterState.color === 'red' ? 'active' : ''} ${redCnt === 0 ? 'zero' : ''}" data-f-color="red" style="color:${deckFilterState.color === 'red' ? '#1a1204' : '#ff8c85'};">♥♦ 红牌 ${redCnt}</span>
+        <span class="deck-pill ${deckFilterState.color === 'black' ? 'active' : ''} ${blackCnt === 0 ? 'zero' : ''}" data-f-color="black">♠♣ 黑牌 ${blackCnt}</span>
+        <span class="deck-pill ${deckFilterState.suit === 'S' ? 'active' : ''} ${suitCnt.S === 0 ? 'zero' : ''}" data-f-suit="S">♠ 黑桃 ${suitCnt.S}</span>
+        <span class="deck-pill ${deckFilterState.suit === 'H' ? 'active' : ''} ${suitCnt.H === 0 ? 'zero' : ''}" data-f-suit="H" style="color:${deckFilterState.suit === 'H' ? '#1a1204' : '#ff8c85'};">♥ 红桃 ${suitCnt.H}</span>
+        <span class="deck-pill ${deckFilterState.suit === 'C' ? 'active' : ''} ${suitCnt.C === 0 ? 'zero' : ''}" data-f-suit="C" style="color:${deckFilterState.suit === 'C' ? '#1a1204' : '#7dd3fc'};">♣ 梅花 ${suitCnt.C}</span>
+        <span class="deck-pill ${deckFilterState.suit === 'D' ? 'active' : ''} ${suitCnt.D === 0 ? 'zero' : ''}" data-f-suit="D" style="color:${deckFilterState.suit === 'D' ? '#1a1204' : '#fdba74'};">♦ 方片 ${suitCnt.D}</span>
+        ${suitCnt.STONE > 0 ? `<span class="deck-pill ${deckFilterState.suit === 'STONE' ? 'active' : ''}" data-f-suit="STONE">🪨 石头 ${suitCnt.STONE}</span>` : ''}
+      </div>
+
+      <div class="deck-stat-row">
+        <span class="deck-pill ${deckFilterState.group === 'face' ? 'active' : ''} ${faceCnt === 0 ? 'zero' : ''}" data-f-group="face">👑 人头牌(JQK) ${faceCnt}</span>
+        <span class="deck-pill ${deckFilterState.group === 'ace' ? 'active' : ''} ${aceCnt === 0 ? 'zero' : ''}" data-f-group="ace">🅰️ A ${aceCnt}</span>
+        <span class="deck-pill ${deckFilterState.group === 'number' ? 'active' : ''} ${numCnt === 0 ? 'zero' : ''}" data-f-group="number">🔢 数字牌(2-10) ${numCnt}</span>
+        <span class="deck-pill ${deckFilterState.group === 'special' ? 'active' : ''} ${specCnt === 0 ? 'zero' : ''}" data-f-group="special">✨ 强化/蜡封 ${specCnt}</span>
+      </div>
+
+      <div class="deck-rank-grid">
+        ${[...RANKS].reverse().map(r => {
+          const cnt = rankCnt[r.v] || 0;
+          const act = deckFilterState.rank === String(r.v);
+          return `<button class="deck-rank-chip ${act ? 'active' : ''} ${cnt === 0 ? 'zero' : ''}" data-f-rank="${r.v}"><span class="rk-lbl">${r.label}</span><span class="rk-cnt">${cnt}张</span></button>`;
+        }).join('')}
+      </div>
+
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">
+        当前筛选命中 <strong style="color:var(--gold);">${filtered.length}</strong> 张${!isRem ? '（高亮为仍在抽牌堆，半透明为已抽/已打出）' : '（当前抽牌堆中剩余待抽卡牌）'}
+      </div>
+    `;
+
     const bySuit = { S: [], H: [], C: [], D: [], STONE: [] };
-    state.deck.forEach(c => {
+    filtered.forEach(c => {
       if (c.enh === 'stone') bySuit.STONE.push(c);
       else bySuit[c.suit].push(c);
     });
 
-    let html = '<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">高亮表示仍在抽牌堆中，半透明表示已抽到或已打出。</div>';
-    ['S', 'H', 'C', 'D'].forEach(s => {
-      const arr = bySuit[s].sort((a, b) => b.rank - a.rank);
-      html += `<div style="margin-bottom:10px;"><div style="font-weight:900;margin-bottom:4px;" class="suit-${s}">${SUIT_MAP[s].sym} ${SUIT_MAP[s].name} (${arr.length})</div><div style="display:flex;flex-wrap:wrap;gap:4px;">`;
-      arr.forEach(c => {
-        const rem = inDraw.has(c.uid);
-        const tag = c.enh ? `·${ENHANCEMENTS[c.enh].badge}` : '';
-        html += `<span style="padding:3px 7px;border-radius:5px;font-size:12px;font-weight:800;background:${rem ? '#f4f6f7' : '#2f3a40'};color:${rem ? (s === 'H' ? '#d62828' : s === 'D' ? '#e85d04' : '#1d2833') : '#7f919b'};opacity:${rem ? 1 : 0.6};">${RANK_MAP[c.rank].label}${SUIT_MAP[s].sym}${tag}</span>`;
+    if (!filtered.length) {
+      html += '<div style="text-align:center;padding:18px;color:var(--text-dim);font-size:13px;">没有符合当前筛选条件的卡牌</div>';
+    } else {
+      ['S', 'H', 'C', 'D'].forEach(s => {
+        const arr = bySuit[s].sort((a, b) => b.rank - a.rank);
+        if (!arr.length) return;
+        html += `<div style="margin-bottom:10px;"><div style="font-weight:900;margin-bottom:4px;font-size:13px;" class="suit-${s}">${SUIT_MAP[s].sym} ${SUIT_MAP[s].name} (${arr.length})</div><div style="display:flex;flex-wrap:wrap;gap:4px;">`;
+        arr.forEach(c => {
+          const rem = inDraw.has(c.uid);
+          const tag = c.enh ? `·${ENHANCEMENTS[c.enh].badge}` : '';
+          const edTag = c.edition ? `·${EDITIONS[c.edition].name}` : '';
+          const sealTag = c.seal ? sealIcons[c.seal] : '';
+          html += `<span style="padding:3px 7px;border-radius:5px;font-size:12px;font-weight:800;background:${rem ? '#f4f6f7' : '#2f3a40'};color:${rem ? (s === 'H' ? '#d62828' : s === 'D' ? '#e85d04' : '#1d2833') : '#7f919b'};opacity:${rem ? 1 : 0.6};">${RANK_MAP[c.rank].label}${SUIT_MAP[s].sym}${tag}${edTag}${sealTag}</span>`;
+        });
+        html += '</div></div>';
       });
-      html += '</div></div>';
-    });
-    if (bySuit.STONE.length) {
-      html += `<div style="font-size:13px;font-weight:800;">🪨 石头牌：${bySuit.STONE.length} 张</div>`;
+      if (bySuit.STONE.length) {
+        html += `<div style="font-size:13px;font-weight:800;">🪨 石头牌：${bySuit.STONE.length} 张</div>`;
+      }
     }
+
     body.innerHTML = html;
-    document.getElementById('modal-deck').classList.add('active');
+
+    // Bind filter clicks
+    body.querySelectorAll('[data-deck-mode]').forEach(btn => {
+      btn.onclick = () => { deckFilterState.mode = btn.dataset.deckMode; Sound.select(); renderDeckModal(); };
+    });
+    const resetBtn = body.querySelector('[data-deck-reset]');
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        deckFilterState.color = 'all'; deckFilterState.suit = 'all';
+        deckFilterState.group = 'all'; deckFilterState.rank = 'all';
+        Sound.deselect(); renderDeckModal();
+      };
+    }
+    body.querySelectorAll('[data-f-color]').forEach(el => {
+      el.onclick = () => {
+        const v = el.dataset.fColor;
+        deckFilterState.color = deckFilterState.color === v ? 'all' : v;
+        if (deckFilterState.color !== 'all') deckFilterState.suit = 'all';
+        Sound.select(); renderDeckModal();
+      };
+    });
+    body.querySelectorAll('[data-f-suit]').forEach(el => {
+      el.onclick = () => {
+        const v = el.dataset.fSuit;
+        deckFilterState.suit = deckFilterState.suit === v ? 'all' : v;
+        if (deckFilterState.suit !== 'all') deckFilterState.color = 'all';
+        Sound.select(); renderDeckModal();
+      };
+    });
+    body.querySelectorAll('[data-f-group]').forEach(el => {
+      el.onclick = () => {
+        const v = el.dataset.fGroup;
+        deckFilterState.group = deckFilterState.group === v ? 'all' : v;
+        if (deckFilterState.group !== 'all') deckFilterState.rank = 'all';
+        Sound.select(); renderDeckModal();
+      };
+    });
+    body.querySelectorAll('[data-f-rank]').forEach(el => {
+      el.onclick = () => {
+        const v = el.dataset.fRank;
+        deckFilterState.rank = deckFilterState.rank === v ? 'all' : v;
+        if (deckFilterState.rank !== 'all') deckFilterState.group = 'all';
+        Sound.select(); renderDeckModal();
+      };
+    });
   }
 
   /* ======================== DECK SELECT & EVENT BINDINGS ======================== */
@@ -4787,12 +5863,6 @@
     document.getElementById('btn-speed').textContent = `⚡ ${state.speed}x`;
     document.getElementById('opt-speed').textContent = `动画速度: ${state.speed}x`;
   }
-  function toggleCRT() {
-    state.crt = !state.crt;
-    document.getElementById('crt-overlay').classList.toggle('off', !state.crt);
-    document.getElementById('btn-toggle-crt').classList.toggle('active', state.crt);
-    document.getElementById('opt-crt').textContent = `CRT 扫描线: ${state.crt ? '开' : '关'}`;
-  }
   function toggleSound() {
     Sound.enabled = !Sound.enabled;
     document.getElementById('btn-toggle-sound').classList.toggle('active', Sound.enabled);
@@ -4838,8 +5908,11 @@
   document.getElementById('btn-start-game').onclick = () => startNewRun(state.deckType);
   document.getElementById('btn-play').onclick = doPlayHand;
   document.getElementById('btn-discard').onclick = doDiscard;
-  document.getElementById('btn-sort-rank').onclick = () => { state.sortMode = 'rank'; sortHand(); renderHand(); Sound.select(); };
-  document.getElementById('btn-sort-suit').onclick = () => { state.sortMode = 'suit'; sortHand(); renderHand(); Sound.select(); };
+  document.getElementById('btn-sort-rank').onclick = () => { state.sortMode = 'rank'; sortHand(); renderHand(); Sound.select(); saveRunToStorage(); };
+  document.getElementById('btn-sort-suit').onclick = () => { state.sortMode = 'suit'; sortHand(); renderHand(); Sound.select(); saveRunToStorage(); };
+  document.getElementById('btn-shift-left').onclick = () => shiftSelectedHand(-1);
+  document.getElementById('btn-shift-right').onclick = () => shiftSelectedHand(1);
+  document.getElementById('btn-clear-sel').onclick = clearHandSelection;
   document.getElementById('btn-next-round').onclick = leaveShop;
   document.getElementById('btn-reroll').onclick = () => {
     const rCost = state.freeRerolls > 0 ? 0 : state.rerollCost;
@@ -4850,6 +5923,7 @@
     rollShopCards();
     renderShop();
     renderHUD();
+    saveRunToStorage();
   };
   document.getElementById('btn-skip-pack').onclick = finishPack;
 
@@ -4862,8 +5936,6 @@
 
   document.getElementById('btn-speed').onclick = cycleSpeed;
   document.getElementById('opt-speed').onclick = cycleSpeed;
-  document.getElementById('btn-toggle-crt').onclick = toggleCRT;
-  document.getElementById('opt-crt').onclick = toggleCRT;
   document.getElementById('btn-toggle-sound').onclick = toggleSound;
   document.getElementById('opt-sound').onclick = toggleSound;
   document.getElementById('btn-layout').onclick = toggleLayoutMode;
@@ -4892,8 +5964,17 @@
     } else {
       deckView.classList.add('hidden');
       mainView.classList.remove('hidden');
-      const hasRun = state.round > 0 && state.phase !== 'title' && state.phase !== 'gameover';
-      contBtn.style.display = hasRun ? 'inline-flex' : 'none';
+      const inMemRun = state.round > 0 && state.phase !== 'title' && state.phase !== 'gameover';
+      const savedRun = !inMemRun ? getSavedRunMeta() : null;
+      if (inMemRun) {
+        contBtn.style.display = 'inline-flex';
+        contBtn.textContent = `继续对局 (底注 ${state.ante})`;
+      } else if (savedRun) {
+        contBtn.style.display = 'inline-flex';
+        contBtn.textContent = `继续上次存档 (底注 ${savedRun.ante})`;
+      } else {
+        contBtn.style.display = 'none';
+      }
     }
   }
 
@@ -4925,7 +6006,8 @@
           badge: '塔罗牌',
           badgeBg: '#6b3eb3',
           desc: t.desc,
-          meta: `售价 $${t.cost} · ${selText}`
+          meta: `售价 $${t.cost} · ${selText}`,
+          disc: isDiscovered('tarot', t.id)
         });
       });
     };
@@ -4940,7 +6022,26 @@
           badge: h.secret ? '隐藏星球' : '星球牌',
           badgeBg: h.secret ? '#9e6ce6' : '#1b79a8',
           desc: `永久升级 <strong>${h.name}</strong>：<span class="tt-hl-blue">+${h.addC}</span> 筹码，<span class="tt-hl-red">+${h.addM}</span> 倍率`,
-          meta: `售价 $3 · 初始 ${h.chips} × ${h.mult}`
+          meta: `售价 $3 · 初始 ${h.chips} × ${h.mult}`,
+          disc: isDiscovered('planet', h.id)
+        });
+      });
+    };
+
+    const addSpectrals = () => {
+      SPECTRALS.forEach(s => {
+        const [minS, maxS] = s.needSel;
+        const selText = minS === 0 ? '无需选牌（直接使用）' : `需选定 ${minS} 张手牌`;
+        items.push({
+          name: s.name,
+          icon: s.icon,
+          miniCls: 'kind-spectral',
+          miniTag: '幻灵牌',
+          badge: '幻灵牌',
+          badgeBg: '#2643a8',
+          desc: s.desc,
+          meta: `幻灵包专属 · ${selText}`,
+          disc: isDiscovered('spectral', s.id)
         });
       });
     };
@@ -4949,9 +6050,12 @@
       addTarots();
     } else if (activeColTab === 'planet') {
       addPlanets();
+    } else if (activeColTab === 'spectral') {
+      addSpectrals();
     } else if (activeColTab === 'consumables') {
       addTarots();
       addPlanets();
+      addSpectrals();
     } else if (activeColTab === 'joker') {
       const rarMap = {
         common: { label: '普通', bg: '#0077cc' },
@@ -4969,7 +6073,8 @@
           badge: r.label,
           badgeBg: r.bg,
           desc: j.desc,
-          meta: `基础售价 $${j.cost}`
+          meta: `基础售价 $${j.cost}`,
+          disc: isDiscovered('joker', j.id)
         });
       });
     } else if (activeColTab === 'voucher_pack') {
@@ -4982,7 +6087,8 @@
           badge: '永久优惠券',
           badgeBg: '#b87200',
           desc: v.desc,
-          meta: `售价 $${v.cost}`
+          meta: `售价 $${v.cost}`,
+          disc: isDiscovered('voucher', v.id)
         });
       });
       PACK_TYPES.forEach(p => {
@@ -4998,65 +6104,75 @@
           meta: `售价 $${p.cost}`
         });
       });
-    } else if (activeColTab === 'enhance') {
-      Object.entries(ENHANCEMENTS).forEach(([k, e]) => {
-        items.push({
-          name: e.name,
-          icon: '🃏',
-          miniCls: `enh-${k}`,
-          miniTag: e.badge,
-          badge: '卡牌增强',
-          badgeBg: '#37474f',
-          desc: e.desc,
-          meta: '可通过塔罗牌或标准包获得'
+    } else if (activeColTab === 'seals' || activeColTab === 'enhance') {
+      const addSeals = () => {
+        const sealDefs = [
+          { id: 'red', name: '红蜡封', icon: '🔴', cls: 'kind-seal-red', bg: '#c9372c', desc: '该扑克牌在计分或留在手牌触发效果时，额外重新触发 <strong>1 次</strong>', meta: '获取途径：标准包 / 幻灵牌「既视感」' },
+          { id: 'gold', name: '金蜡封', icon: '🟡', cls: 'kind-seal-gold', bg: '#b88a1e', desc: '该扑克牌每次计分时立即获得 <strong>$3</strong>', meta: '获取途径：标准包 / 幻灵牌「护身符」' },
+          { id: 'blue', name: '蓝蜡封', icon: '🔵', cls: 'kind-seal-blue', bg: '#0077cc', desc: '回合结束时若留在手牌中，生成本回合最后打出牌型的<strong>星球牌</strong>（需消耗牌空槽）', meta: '获取途径：标准包 / 幻灵牌「恍惚」' },
+          { id: 'purple', name: '紫蜡封', icon: '🟣', cls: 'kind-seal-purple', bg: '#7b43b8', desc: '弃掉该扑克牌时，随机生成 <strong>1 张塔罗牌</strong>（需消耗牌空槽）', meta: '获取途径：标准包 / 幻灵牌「灵媒」' }
+        ];
+        sealDefs.forEach(s => {
+          items.push({
+            name: s.name,
+            icon: s.icon,
+            miniCls: s.cls,
+            miniTag: '蜡封',
+            badge: '卡牌蜡封',
+            badgeBg: s.bg,
+            desc: s.desc,
+            meta: s.meta,
+            disc: isDiscovered('seal', s.id)
+          });
         });
-      });
-      Object.entries(EDITIONS).forEach(([k, ed]) => {
-        items.push({
-          name: `${ed.name}版本`,
-          icon: '✨',
-          miniCls: `ed-${k}`,
-          miniTag: ed.name,
-          badge: '卡牌版本',
-          badgeBg: '#8c3bc9',
-          desc: `计分时提供 <strong>${ed.desc}</strong>（可附加于小丑或扑克牌）`,
-          meta: `商店溢价 +$${ed.priceAdd}`
+      };
+      if (activeColTab === 'seals') {
+        addSeals();
+      } else {
+        Object.entries(ENHANCEMENTS).forEach(([k, e]) => {
+          items.push({
+            name: e.name,
+            icon: '🃏',
+            miniCls: `enh-${k}`,
+            miniTag: e.badge,
+            badge: '卡牌增强',
+            badgeBg: '#37474f',
+            desc: e.desc,
+            meta: '可通过塔罗牌或标准包获得'
+          });
         });
-      });
-      items.push({
-        name: '红蜡封',
-        icon: '🔴',
-        miniCls: '',
-        miniTag: '蜡封',
-        badge: '卡牌蜡封',
-        badgeBg: '#c9372c',
-        desc: '该扑克牌在计分或手持触发时额外重新触发 1 次',
-        meta: '可通过标准包获得'
-      });
-      items.push({
-        name: '金蜡封',
-        icon: '🟡',
-        miniCls: '',
-        miniTag: '蜡封',
-        badge: '卡牌蜡封',
-        badgeBg: '#b88a1e',
-        desc: '该扑克牌每次计分时获得 $3',
-        meta: '可通过标准包获得'
-      });
+        Object.entries(EDITIONS).forEach(([k, ed]) => {
+          items.push({
+            name: `${ed.name}版本`,
+            icon: '✨',
+            miniCls: `ed-${k}`,
+            miniTag: ed.name,
+            badge: '卡牌版本',
+            badgeBg: '#8c3bc9',
+            desc: `计分时提供 <strong>${ed.desc}</strong>（可附加于小丑或扑克牌）`,
+            meta: `商店溢价 +$${ed.priceAdd}`
+          });
+        });
+        addSeals();
+      }
     }
 
     const filtered = q
       ? items.filter(it => (it.name + ' ' + it.desc + ' ' + it.badge + ' ' + it.meta).toLowerCase().includes(q))
       : items;
 
-    document.getElementById('col-count-label').textContent = `共 ${filtered.length} 项`;
+    const trackable = filtered.filter(it => typeof it.disc === 'boolean');
+    const foundCnt = trackable.filter(it => it.disc).length;
+    document.getElementById('col-count-label').textContent = trackable.length
+      ? `共 ${filtered.length} 项 · 已发现 ${foundCnt}/${trackable.length}`
+      : `共 ${filtered.length} 项`;
     if (!filtered.length) {
       grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-dim);padding:24px;">未找到匹配的图鉴条目</div>';
       return;
     }
 
     grid.innerHTML = filtered.map(it => `
-      <div class="col-item">
+      <div class="col-item ${it.disc === false ? 'unseen' : ''}">
         <div class="col-card-mini ${it.miniCls || ''}" style="${it.miniStyle || ''}">
           <div class="col-card-mini-icon">${it.icon}</div>
           <div class="col-card-mini-tag">${it.miniTag}</div>
@@ -5065,6 +6181,7 @@
           <div class="col-name-row">
             <span class="col-name">${it.name}</span>
             <span class="col-badge" style="background:${it.badgeBg};">${it.badge}</span>
+            ${typeof it.disc === 'boolean' ? `<span class="col-disc-badge ${it.disc ? 'found' : 'unseen'}">${it.disc ? '✓ 已发现' : '未发现'}</span>` : ''}
           </div>
           <div class="col-desc">${it.desc}</div>
           <div class="col-meta">${it.meta}</div>
@@ -5097,7 +6214,12 @@
   };
   document.getElementById('btn-menu-continue').onclick = () => {
     Sound.select();
-    document.getElementById('title-screen').classList.add('hidden');
+    const inMemRun = state.round > 0 && state.phase !== 'title' && state.phase !== 'gameover';
+    if (inMemRun) {
+      document.getElementById('title-screen').classList.add('hidden');
+    } else if (!loadRunFromStorage()) {
+      showToast('未找到可恢复的存档');
+    }
   };
   document.getElementById('btn-menu-collection').onclick = () => openCollection('tarot');
   document.getElementById('btn-menu-options').onclick = () => {
@@ -5172,41 +6294,6 @@
 
   initTitleScreen();
   showMainMenu('main');
-  /* ===== game007.top integration: back button + best records ===== */
-  (function(){
-    var btn=document.createElement('a');
-    btn.textContent='← 游戏角落';
-    btn.href='../../';
-    btn.id='game007-back-btn';
-    btn.setAttribute('aria-label','返回游戏角落');
-    btn.style.cssText='position:fixed;top:6px;left:6px;z-index:99999;background:rgba(20,24,32,.72);color:#fff;text-decoration:none;font:700 11px/1 system-ui,sans-serif;padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3);box-shadow:0 2px 8px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;';
-    btn.addEventListener('click',function(e){
-      var inRun = state && state.phase && state.phase!=='title' && state.phase!=='gameover';
-      if(inRun && !window.confirm('返回游戏角落？当前这一局没有存档，进度会丢失。')) e.preventDefault();
-    });
-    document.body.appendChild(btn);
-    var OWN='game007_balatro_best', UNI='game007_best_records_v1';
-    function read(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}')||{}; }catch(e){ return {}; } }
-    function sync(){
-      try{
-        if(!state) return;
-        var best=read(OWN);
-        var ante=state.ante||1, hand=state.bestHandScore||0;
-        var changed=false;
-        if(ante>(best.ante||0) && (hand>0 || ante>1)){ best.ante=ante; changed=true; }
-        if(hand>(best.hand||0)){ best.hand=hand; changed=true; }
-        if(changed) localStorage.setItem(OWN, JSON.stringify(best));
-        if(best.ante || best.hand){
-          var uni=read(UNI);
-          var text='最高底注 '+(best.ante||1)+' · 最佳单手 '+formatNum(best.hand||0);
-          if(uni.balatro!==text){ uni.balatro=text; localStorage.setItem(UNI, JSON.stringify(uni)); }
-        }
-      }catch(e){}
-    }
-    setInterval(sync, 2000);
-    window.addEventListener('pagehide', sync);
-    sync();
-  })();
 })();
 </script>
 </body>
