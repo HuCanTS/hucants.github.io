@@ -11,7 +11,7 @@
   ];
   function getTodayStr() {
     const s = new Date(Date.now() - 7 * 3600 * 1000);
-    return `${s.getFullYear()}-${String(s.getMonth()+1).padStart(2,'0')}-${String(s.getDate()).padStart(2,'0')}`;
+    return `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, '0')}-${String(s.getDate()).padStart(2, '0')}`;
   }
   function isDailyDone() {
     try { return JSON.parse(localStorage.getItem(DAILY_KEY) || '{}').lastDoneDate === getTodayStr(); } catch (_) { return false; }
@@ -51,14 +51,17 @@
       #dlg-x{display:inline-flex;align-items:center;justify-content:center}
     `;
     document.head.appendChild(st);
+
     const xBtn = document.getElementById('dlg-x');
     if (xBtn) xBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]');
       if (!a) return;
       const m = GAME_META.find((g) => (a.getAttribute('href') || '').includes(g.url));
       if (m) try { localStorage.setItem(LAST_KEY, JSON.stringify({ ...m, ts: Date.now() })); } catch (_) {}
     });
+
     const cta = document.querySelector('.hero-cta');
     if (cta) {
       try {
@@ -69,11 +72,23 @@
           cta.appendChild(r);
         }
       } catch (_) {}
-      const d = document.createElement('a');
-      d.className = 'g007-cta g007-daily'; d.href = 'games/crossword/';
-      d.textContent = isDailyDone() ? '✓ 今日填字已完成' : '📰 直达今日填字';
-      cta.appendChild(d);
+
+      const rnd = document.createElement('button');
+      rnd.type = 'button';
+      rnd.className = 'g007-cta g007-daily';
+      rnd.textContent = '🎲 随机挑一款';
+      rnd.onclick = () => {
+        let lastId = '';
+        try { lastId = JSON.parse(localStorage.getItem(LAST_KEY) || '{}').id || ''; } catch (_) {}
+        const pool = GAME_META.filter((g) => g.id !== lastId);
+        const list = pool.length ? pool : GAME_META;
+        const picked = list[Math.floor(Math.random() * list.length)];
+        try { localStorage.setItem(LAST_KEY, JSON.stringify({ ...picked, ts: Date.now() })); } catch (_) {}
+        location.href = picked.url;
+      };
+      cta.appendChild(rnd);
     }
+
     const cw = document.querySelector('.best-record[data-record="crossword"]');
     if (cw) {
       const done = isDailyDone(), sk = getDailyStreak();
@@ -82,6 +97,7 @@
       b.textContent = done ? `✓ 今日新题已完成${sk > 1 ? ` · 连胜 ${sk} 天` : ''}` : '● 今日 07:00 新题待挑战';
       cw.insertAdjacentElement('beforebegin', b);
     }
+
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     let dp = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -92,6 +108,7 @@
       b.onclick = async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; b.remove(); };
       cta.appendChild(b);
     });
+
     const ft = document.querySelector('footer');
     if (ft) {
       const w = document.createElement('div'); w.className = 'g007-ft';
