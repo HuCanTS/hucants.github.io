@@ -1371,7 +1371,7 @@ var ERA_OPTIONS = [
 ];
 var REGION_OPTIONS = [
   { value: "mixed", label: "全部地区" },
-  { value: "cn", label: "内地 / 华语" },
+  { value: "cn", label: "华语" },
   { value: "west", label: "欧美" }
 ];
 var GENDER_OPTIONS = [
@@ -1389,17 +1389,17 @@ var DIFFICULTY_OPTIONS = [
   { value: "normal", label: "普通", multiplier: 1.5, hints: 3, desc: "干扰项相近 · 3 次提示 · 分 ×1.5" },
   { value: "hard", label: "困难", multiplier: 2, hints: 0, desc: "干扰项很像 · 无提示 · 分 ×2" }
 ];
-var MODE_LABEL = { title: "猜歌名", fill: "歌词填空", mixed: "混合挑战", full: "一整首歌挑战", chain: "副歌接龙", endless: "无尽生存" };
-var REGION_LABEL = { cn: "内地/华语", west: "欧美", mixed: "全部地区" };
+var MODE_LABEL = { title: "猜歌名", fill: "歌词填空", mixed: "混合挑战", full: "一整首歌", chain: "副歌接龙", endless: "无尽生存" };
+var REGION_LABEL = { cn: "华语", west: "欧美", mixed: "全部地区" };
 var GENDER_LABEL = { all: "全部性别", male: "男歌手", female: "女歌手" };
 var ACT_LABEL = { all: "全部形式", solo: "单人", group: "组合/乐队" };
 var ERA_LABEL = { all: "全部年代", recent: "近五年", mid: "2016–2021", early: "2006–2015", classic: "经典老歌", legacy: "旧版题库" };
 var DIFFICULTY_LABEL = { easy: "简单", normal: "普通", hard: "困难" };
 var VENUE_LABEL = {
   general: "常规题库",
-  all_special: "全部专场混场",
-  cn_mix: "华语专场混场",
-  mixed4: "欧美四天后混场"
+  all_special: "全部大混战",
+  cn_mix: "华语混场",
+  mixed4: "欧美四天后"
 };
 ARTISTS.forEach(function(a) { VENUE_LABEL[a.id] = a.name + " 专场"; });
 var VENUES = ["all_special", "cn_mix", "mixed4"].concat(ARTISTS.map(function(a){ return a.id; })).concat(["general"]);
@@ -2018,7 +2018,7 @@ function coverHTML() {
   h += '<div class="cover-hero"><div class="beam" style="left:2%"></div><div class="beam" style="right:2%"></div><div style="position:relative;z-index:2">';
   h += '<div class="vinyl vinyl-spinning" aria-hidden="true"></div>';
   h += '<h1>今晚，猜哪首？</h1>';
-  h += '<p class="sub">11 位歌手专场 ' + SPECIAL_TOTAL + ' 首 · 常规题库 ' + SONGS.length + ' 首</p>';
+  h += '<p class="sub">' + ARTISTS.length + ' 位歌手专场 ' + SPECIAL_TOTAL + ' 首 · 常规题库 ' + SONGS.length + ' 首</p>';
   if (bestText) h += '<div class="best-badge">' + ICON.trophy + ' ' + esc(bestText) + '</div>';
   h += '</div></div>';
 
@@ -2093,7 +2093,7 @@ function setupHTML() {
 
   var actualQCount = Math.min(TOTAL_QUESTIONS, poolSize);
   var canStart = (st.mode === "full" || st.mode === "chain") ? tracksFor(st).length > 0 : poolSize > 0;
-  var startLabel = st.mode === "full" ? "开始一整首歌挑战"
+  var startLabel = st.mode === "full" ? "开始一整首歌"
     : st.mode === "chain" ? "开始副歌接龙 · 连对 5 句"
     : st.mode === "endless" ? "开始无尽生存 · 3 颗心"
     : "开始竞猜 · " + actualQCount + " 题";
@@ -2102,7 +2102,7 @@ function setupHTML() {
 
   // 顶部返回封面 + 当前玩法标题
   h += '<div class="setup-top">';
-  h += '<button type="button" class="setup-back" data-action="home">← 换玩法</button>';
+  h += '<button type="button" class="setup-back" data-action="home">← 返回封面</button>';
   h += '<div class="setup-head-info"><h1 class="setup-head-title">' + curModeObj.icon + ' ' + esc(curModeObj.label) + '</h1>' +
     '<p class="setup-head-desc">' + esc(curModeObj.desc) + '</p></div>';
   h += '</div>';
@@ -2149,9 +2149,14 @@ function setupHTML() {
     h += '</div>';
   }
 
-  h += '<div class="pool-strip"><span><b>' + esc(VENUE_LABEL[venue]) + '</b> · 已玩 ' + playedCount + ' / ' + poolSize + ' 首</span>' +
-    '<button type="button" class="link-btn" data-action="reset-played" ' + (playedCount === 0 ? "disabled" : "") + '>重置进度</button>' +
-    '<div class="pool-bar"><div style="width:' + (poolSize > 0 ? (playedCount / poolSize) * 100 : 0) + '%"></div></div></div>';
+  if (st.mode === "full" || st.mode === "chain") {
+    var tCount = tracksFor(st).length;
+    h += '<div class="pool-strip"><span><b>' + esc(VENUE_LABEL[venue]) + '</b> · 当前场次共 ' + tCount + ' 首整首曲目可用</span></div>';
+  } else {
+    h += '<div class="pool-strip"><span><b>' + esc(VENUE_LABEL[venue]) + '</b> · 已玩 ' + playedCount + ' / ' + poolSize + ' 首</span>' +
+      '<button type="button" class="link-btn" data-action="reset-played" ' + (playedCount === 0 ? "disabled" : "") + '>重置进度</button>' +
+      '<div class="pool-bar"><div style="width:' + (poolSize > 0 ? (playedCount / poolSize) * 100 : 0) + '%"></div></div></div>';
+  }
   h += '</div>';
 
   // 一整首歌自选曲目（仅 full 模式显示）
@@ -2176,7 +2181,8 @@ function setupHTML() {
 
   // 难度 + 限时开关
   h += '<div class="home-card">';
-  h += '<div class="home-card-head"><h2 class="home-card-title">难度与规则</h2><span class="home-card-meta">' + esc(curDiffObj.desc) + '</span></div>';
+  var diffMetaDesc = st.mode === "full" ? curDiffObj.desc.replace(/(?:\d+ 次提示|无提示)/, "固定 3 次提示") : curDiffObj.desc;
+  h += '<div class="home-card-head"><h2 class="home-card-title">难度与规则</h2><span class="home-card-meta">' + esc(diffMetaDesc) + '</span></div>';
   h += '<div class="rule-row" style="margin-top:0;padding-top:0;border-top:none">';
   h += '<div class="diff-seg" role="group" aria-label="选择难度">';
   DIFFICULTY_OPTIONS.forEach(function(opt) {
@@ -2242,7 +2248,7 @@ function playingHTML() {
       '<div class="timer-bar"><div class="timer-fill' + (urg ? " urgent" : "") + '" id="timerFill" style="width:' + pct + '%"></div></div></div>';
   }
 
-  h += '<div class="tags"><span class="tag">' + esc(st.venue !== "general" ? q.artist : (q.region === "cn" ? "内地/华语" : "欧美")) + '</span>' +
+  h += '<div class="tags"><span class="tag">' + esc(st.venue !== "general" ? q.artist : (q.region === "cn" ? "华语" : "欧美")) + '</span>' +
     '<span class="tag">' + esc(QMODE_LABEL[q.qmode] + (q.section ? " · " + q.section : "")) + '</span>' +
     '<span class="tag">' + esc(st.venue !== "general" ? VENUE_LABEL[st.venue] : ERA_LABEL[st.era]) + '</span>';
   if (S.streak >= 2) h += '<span class="tag streak score-pop">' + ICON.flame + ' 连对 ×' + S.streak + '</span>';
@@ -2251,9 +2257,9 @@ function playingHTML() {
   h += '<div class="lyric-card"><div class="vinyl' + (S.phase === "answering" ? " vinyl-spinning" : "") + '" aria-hidden="true"></div><div class="lyric-inner">';
   h += '<div class="lyric-kicker">' + ICON.music + ' ' +
     (q.qmode === "title" ? "这句歌词出自哪首歌？"
-     : q.qmode === "chain" ? "上一句之后，下一句是？"
+     : q.qmode === "chain" ? "接上句，把空缺歌词补全"
      : q.qmode === "full" ? esc(q.section || "") + " · 把这一空填上"
-     : "下一句歌词是？") + '</div>';
+     : "把这句歌词补充完整") + '</div>';
   if (q.prevLine) h += '<p class="prev-line serif">「' + esc(q.prevLine) + '」</p>';
   h += '<p class="lyric-text serif">' + (q.qmode === "title"
     ? "「" + fillPromptHTML(q.prompt, S.phase === "revealed" ? q.title : null) + "」"
@@ -2303,7 +2309,7 @@ function playingHTML() {
       h += esc(q.section || "") + '这一空是「' + esc(q.correct) + '」，继续往下唱！';
     } else {
       h += '《' + esc(q.title) + '》· ' + esc(q.artist) + (q.album ? " · 专辑《" + esc(q.album) + "》" : "") + ' · ' + q.year + ' 年';
-      if (st.venue === "general") h += ' · ' + (q.region === "cn" ? "内地/华语热门" : "欧美热门");
+      if (st.venue === "general") h += ' · ' + (q.region === "cn" ? "华语热门" : "欧美热门");
       if (q.qmode !== "title") h += '<br/>完整一句：' + esc(q.prompt.replace("____", q.correct));
     }
     h += '</p><button type="button" class="next-btn" data-action="next">' +
@@ -2351,7 +2357,7 @@ function resultHTML() {
       ? "「" + fillPromptHTML(q.prompt, q.title) + "」"
       : fillPromptHTML(q.prompt, q.correct);
     h += '<div class="wrong-card"><div class="wrong-tag">' + esc(QMODE_LABEL[q.qmode] + (q.section ? " · " + q.section : "")) +
-      ' · ' + esc(st.venue !== "general" ? q.artist : (q.region === "cn" ? "内地/华语" : "欧美")) + '</div>' +
+      ' · ' + esc(st.venue !== "general" ? q.artist : (q.region === "cn" ? "华语" : "欧美")) + '</div>' +
       '<p class="wrong-prompt serif">' + promptView + '</p>' +
       '<p class="wrong-line">正确答案：<b>' + esc(q.correct) + '</b> · 你选了：<span style="color:var(--bad)">' +
       esc(a.picked != null ? a.picked : (a.timedOut ? "（超时）" : a.gaveUp ? "（放弃）" : "（未答）")) + '</span></p>' +
@@ -2441,7 +2447,12 @@ function useHint(kind) {
       : "歌手年份：" + q.artist + " · " + q.year + " 年";
   } else {
     var first = q.correct.replace(/^["“]/, "").charAt(0);
-    S.hintText = (q.qmode === "title" ? "首字提示：歌名第一个字是「" : "首字提示：答案第一个字是「") + first + "」";
+    var isEnAns = /^[A-Za-z0-9]/.test(first);
+    if (isEnAns) {
+      S.hintText = (q.qmode === "title" ? "首字母提示：歌名以「" : "首字母提示：答案以「") + first + "」开头";
+    } else {
+      S.hintText = (q.qmode === "title" ? "首字提示：歌名第一个字是「" : "首字提示：答案第一个字是「") + first + "」";
+    }
   }
   SFX.hint();
   saveActiveRun();
@@ -2515,8 +2526,8 @@ function showConfirm(kind) {
   S.pendingConfirmAction = kind;
   if (kind === "quit") {
     backConfirmTitle.textContent = "确定退出本局？";
-    backConfirmDesc.textContent = "退出后会回到猜歌首页（进度已自动保存，稍后可从首页继续）。";
-    backConfirmLeave.textContent = "返回首页";
+    backConfirmDesc.textContent = "退出后会回到封面（进度已自动保存，稍后可继续）。";
+    backConfirmLeave.textContent = "返回封面";
     backConfirmLeave.setAttribute("href", "#");
   } else {
     backConfirmTitle.textContent = "确定返回游戏角落？";
