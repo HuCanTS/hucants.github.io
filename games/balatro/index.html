@@ -4623,7 +4623,13 @@
     tooltipOwnerEl = null;
     tooltipEl.classList.remove('show');
   }
+  function anyModalOpen() {
+    return !!document.querySelector('.modal-backdrop.active');
+  }
   function showTooltip(el, getData, e, key) {
+    // Bulletproof: a tooltip must never appear (or reappear via emulated
+    // mouse events after a tap) while any modal is open.
+    if (anyModalOpen()) { hideTooltip(); return; }
     const d = getData();
     tooltipEl.innerHTML = `
       <div class="tt-title">${d.title}</div>
@@ -4662,15 +4668,15 @@
       onTouchTap(e);
     }, { passive: true });
     el.addEventListener('mouseenter', (e) => {
-      if (Date.now() - lastTouchAt < 1000) return; // emulated mouse event after a tap
+      if (Date.now() - lastTouchAt < 1500) return; // emulated mouse event after a tap
       showTooltip(el, getData, e, key);
     });
     el.addEventListener('mousemove', (e) => {
-      if (Date.now() - lastTouchAt < 1000) return;
+      if (Date.now() - lastTouchAt < 1500) return;
       if (tooltipOwnerKey === key) moveTooltip(e);
     });
     el.addEventListener('mouseleave', () => {
-      if (Date.now() - lastTouchAt < 1000) return;
+      if (Date.now() - lastTouchAt < 1500) return;
       if (tooltipOwnerKey === key) hideTooltip();
     });
   }
@@ -4697,10 +4703,20 @@
     if (e.pointerType !== 'mouse') lastTouchAt = Date.now();
   }, true);
   document.addEventListener('touchend', () => { lastTouchAt = Date.now(); }, { capture: true, passive: true });
+  document.addEventListener('mousedown', dismissTooltipUnlessOwner, true);
   document.addEventListener('click', (e) => {
-    if (e.target.closest && e.target.closest('button')) { hideTooltip(); return; }
-    if (tooltipOwnerKey && tooltipKeyOf(e.target) === undefined) hideTooltip();
+    // Any click that is not on the owner card dismisses: buttons, blank
+    // areas, modal backdrop and modal contents included.
+    if (tooltipOwnerKey && tooltipKeyOf(e.target) !== tooltipOwnerKey) hideTooltip();
   }, true);
+  // Any modal opening OR closing kills the tooltip, whichever code path
+  // toggled it （选项/图鉴/本局信息/牌组/结算）. This also covers paths where
+  // a tap's click is suppressed or reordered on a real phone.
+  if (window.MutationObserver) {
+    const modalObserver = new MutationObserver(() => hideTooltip());
+    document.querySelectorAll('.modal-backdrop').forEach(m =>
+      modalObserver.observe(m, { attributes: true, attributeFilter: ['class'] }));
+  }
   window.addEventListener('scroll', hideTooltip, true);
   function moveTooltip(e) {
     const pad = 14;
@@ -4732,6 +4748,7 @@
       </table>
       ${state.vouchersOwned.length ? `<div style="margin-top:12px;font-size:12px;color:var(--gold);">已拥有优惠券：${state.vouchersOwned.map(id => VOUCHERS.find(v => v.id === id).name).join('、')}</div>` : ''}
     `;
+    hideTooltip();
     document.getElementById('modal-run-info').classList.add('active');
   }
 
@@ -4760,6 +4777,7 @@
       html += `<div style="font-size:13px;font-weight:800;">🪨 石头牌：${bySuit.STONE.length} 张</div>`;
     }
     body.innerHTML = html;
+    hideTooltip();
     document.getElementById('modal-deck').classList.add('active');
   }
 
@@ -4906,7 +4924,7 @@
   document.getElementById('close-run-info').onclick = () => document.getElementById('modal-run-info').classList.remove('active');
   document.getElementById('deck-pile-wrap').onclick = openDeckModal;
   document.getElementById('close-deck-modal').onclick = () => document.getElementById('modal-deck').classList.remove('active');
-  document.getElementById('btn-options').onclick = () => document.getElementById('modal-options').classList.add('active');
+  document.getElementById('btn-options').onclick = () => { hideTooltip(); document.getElementById('modal-options').classList.add('active'); };
   document.getElementById('close-options').onclick = () => document.getElementById('modal-options').classList.remove('active');
 
   document.getElementById('btn-speed').onclick = cycleSpeed;
@@ -4953,6 +4971,7 @@
       btn.classList.toggle('active', btn.dataset.tab === activeColTab);
     });
     renderCollection();
+    hideTooltip();
     document.getElementById('modal-collection').classList.add('active');
     Sound.select();
   }
@@ -5151,6 +5170,7 @@
   document.getElementById('btn-menu-collection').onclick = () => openCollection('tarot');
   document.getElementById('btn-menu-options').onclick = () => {
     Sound.select();
+    hideTooltip();
     document.getElementById('modal-options').classList.add('active');
   };
   document.getElementById('btn-back-main-menu').onclick = () => {
