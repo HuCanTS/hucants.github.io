@@ -273,12 +273,12 @@
   <section class="hero">
     <div>
       <h1>不写博客了，<br><span class="hl">来玩</span><span class="hl2">游戏</span>吧。</h1>
-      <p class="lead">这里收着我做的四款小游戏：开 3D 赛车、组小丑牌牌组、猜歌词、填字。手机和电脑上打开都能玩，点「开始玩」直接开局。</p>
+      <p class="lead">这里收着我做的六款小游戏：开 3D 赛车、组小丑牌牌组、猜歌词、填字，还有两款推理。手机和电脑上打开都能玩，点「开始玩」直接开局。</p>
       <div class="hero-cta">
         <a class="cta-main" href="#games">看看都有什么 ↓</a>
       </div>
       <div class="hero-stats">
-        <div><b>4</b><span>款游戏</span></div>
+        <div><b>6</b><span>款游戏</span></div>
         <div><b>1</b><span>款每日更新</span></div>
         <div><b>56</b><span>张小丑牌</span></div>
         <div><b>8</b><span>台车同场竞速</span></div>
@@ -310,6 +310,7 @@
       <button class="filter" data-filter="cards" aria-pressed="false">卡牌</button>
       <button class="filter" data-filter="music" aria-pressed="false">音乐</button>
       <button class="filter" data-filter="racing" aria-pressed="false">竞速</button>
+      <button class="filter" data-filter="mystery" aria-pressed="false">推理</button>
     </div>
     <div class="grid" id="grid"></div>
   </section>
@@ -350,7 +351,7 @@
 
   <footer>
     <div class="fname">HuCanTS 的游戏角落</div>
-    <div>赛车、小丑牌、猜歌词、填字——挑一款开始吧。</div>
+    <div>赛车、小丑牌、猜歌词、填字、推理——挑一款开始吧。</div>
   </footer>
 </div>
 
@@ -432,6 +433,8 @@ crossword:
 '</svg>'
 };
 
+ART.story = '<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="260" fill="#1b2340"/><circle cx="320" cy="55" r="30" fill="#f5e6b8"/><path d="M0 210 Q100 180 200 205 T400 200 V260 H0 Z" fill="#2c3a6e"/><rect x="150" y="90" width="100" height="120" rx="6" fill="#f3ead8"/><path d="M150 90 L200 60 L250 90 Z" fill="#8a4b2a"/><rect x="188" y="150" width="24" height="60" fill="#5b3a1e"/><circle cx="200" cy="125" r="14" fill="#ffd66e"/><text x="200" y="245" text-anchor="middle" font-size="22" fill="#fff" font-weight="bold">归潮 · 暴风雨之夜</text></svg>';
+ART.chat = '<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="260" fill="#e8f5e9"/><rect x="50" y="40" width="190" height="52" rx="16" fill="#fff"/><rect x="160" y="110" width="190" height="52" rx="16" fill="#95ec69"/><rect x="50" y="180" width="150" height="52" rx="16" fill="#fff"/><circle cx="330" cy="60" r="26" fill="#ff2442"/><text x="330" y="70" text-anchor="middle" font-size="26" fill="#fff" font-weight="bold">?</text><text x="145" y="73" text-anchor="middle" font-size="20" fill="#333">昨晚谁在撒谎？</text><text x="255" y="143" text-anchor="middle" font-size="20" fill="#333">我没去过那里</text><text x="125" y="213" text-anchor="middle" font-size="20" fill="#333">证据在这 👆</text></svg>';
 /* ---------- 游戏数据 ---------- */
 var GAMES = [
 {
@@ -469,6 +472,24 @@ var GAMES = [
   chips:["游戏主题线索","每日新题","进度保存","往期存档"],
   note:"配早餐食用",
   steps:["早上七点新题上线，点开当天的谜题。","看横向和纵向的线索，在方格里填字，交叉处会互相验证。","填不完没关系，进度会存好，回来接着填。","错过哪天也没事，存档里随时补做。"]
+},
+{
+  id:"story", url:"games/story-deduction/", art:"story", cat:"mystery", badge:"新上架",
+  tag:"故事推理", tagBg:"#dbe4ff", tagInk:"#2c3a6e", when:"想认真动脑的时候",
+  title:"故事推理《归潮》", color:"#3b5bdb",
+  desc:"暴风雨封岛之夜，收藏家死在书房，时钟停在 22:03，窗下留着 43 码鞋印。读 11 章完整故事，在 12 个关键处做判断，最后当众指认谁、怎么、为什么。",
+  chips:["11 章故事","12 个判断点","线索本","四种结局","自动存档"],
+  note:"无时间限制",
+  steps:["点「继续」往下读故事，关键处会出现判断题。","判断对了推理值 +5，错了 -3 并给出具体反馈。","随时翻线索本：线索、人物、时间线自动记录。","最后指认凶手、手法和动机，决定你的结局。"]
+},
+{
+  id:"chat", url:"games/chat-deduction/", art:"chat", cat:"mystery", badge:"新上架",
+  tag:"聊天推理", tagBg:"#d3f9d8", tagInk:"#1e6b34", when:"碎片时间来一案",
+  title:"聊天记录推理", color:"#2f9e44",
+  desc:"在群聊记录里找凶手：标记可疑消息当线索，攒够证据再指认。含高难案《关灯的三分钟》和动态审讯案，凶手每局随机。",
+  chips:["多个案件","标记线索","动态审讯","凶手随机","自动存档"],
+  note:"无时间限制",
+  steps:["选一个案件，先看案情简报。","翻群聊记录，点气泡标记可疑消息，收进证据板。","指认时要选对人，并至少带上 2 条关键线索。","指错会扣可信度，归零案件失败；每案有 3 次提示。"]
 }
 ];
 
@@ -477,7 +498,7 @@ document.querySelectorAll("[data-art]").forEach(function(el){
   el.insertAdjacentHTML("afterbegin", ART[el.getAttribute("data-art")]);
 });
 
-var stripItems = ["赛车游戏","小丑牌","猜歌词 · 猜歌名","每日填字"];
+var stripItems = ["赛车游戏","小丑牌","猜歌词 · 猜歌名","每日填字","故事推理","聊天记录推理"];
 var stripHTML = "";
 for (var r = 0; r < 2; r++) {
   stripItems.forEach(function(name){ stripHTML += "<span>" + name + "</span><i>★</i>"; });
