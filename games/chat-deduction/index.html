@@ -1,0 +1,2206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>聊天记录推理</title>
+<style>
+:root{
+  --bg:#10141c; --panel:#1a2130; --panel2:#232d42; --ink:#eef2f8; --ink-dim:#9aa7bd;
+  --accent:#07c160; --accent-dark:#06a050; --gold:#f2b63c; --danger:#e5484d;
+  --chat-bg:#e7e7e7; --bubble:#ffffff; --chat-text:#191919; --chat-dim:#8a8a8a;
+  --sys-bg:rgba(0,0,0,.14); --sys-text:#ffffff;
+  --line:rgba(255,255,255,.09); --shadow:0 18px 50px rgba(0,0,0,.45);
+  --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+@media (prefers-color-scheme:dark){
+  :root{ --chat-bg:#101010; --bubble:#2b2b2b; --chat-text:#ededed; --chat-dim:#8f8f8f; --sys-bg:rgba(255,255,255,.16); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:
+    radial-gradient(900px 500px at 15% -10%,rgba(7,193,96,.16),transparent 60%),
+    radial-gradient(800px 500px at 90% 110%,rgba(242,182,60,.12),transparent 60%),
+    var(--bg);
+  color:var(--ink); min-height:100dvh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:36px}
+button:active{transform:scale(.97)}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#screen-home{overflow-y:auto}
+@media(min-width:560px){ #app{box-shadow:var(--shadow);border-left:1px solid var(--line);border-right:1px solid var(--line)} }
+.screen{display:none;flex-direction:column;flex:1;min-height:0}
+.screen.on{display:flex}
+
+/* ---------- home ---------- */
+.home-head{padding:26px 20px 6px}
+.home-kicker{font-size:12px;letter-spacing:.35em;color:var(--gold);font-weight:700}
+.home-title{font-size:34px;font-weight:900;margin:8px 0 6px;line-height:1.15}
+.home-sub{color:var(--ink-dim);font-size:14px;line-height:1.6;margin:0}
+.progress-row{display:flex;gap:10px;padding:16px 20px 4px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{font-size:22px;display:block;white-space:nowrap}
+#statRank{font-size:18px;padding-top:3px}
+.stat span{font-size:12px;color:var(--ink-dim)}
+.how{margin:14px 20px 4px;background:linear-gradient(135deg,rgba(7,193,96,.16),rgba(7,193,96,.05));border:1px solid rgba(7,193,96,.35);border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.75;color:#d7e8dd}
+.how b{color:#7be3ab}
+.case-list{padding:14px 16px calc(20px + var(--bottom-pad));display:flex;flex-direction:column;gap:12px}
+.case-card{
+  display:flex;gap:14px;align-items:center;text-align:left;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;
+  transition:border-color .2s,background .2s;color:var(--ink);
+}
+.case-card:not(.locked):hover{border-color:rgba(7,193,96,.55);background:var(--panel2)}
+.case-card.locked{opacity:.55}
+.case-no{
+  flex:0 0 52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;color:#0c1210;background:linear-gradient(145deg,#8ff0b8,#07c160);
+}
+.locked .case-no{background:#39445c;color:#aeb9cf}
+.case-main{flex:1;min-width:0}
+.case-name{font-size:17px;font-weight:800;margin:0 0 3px}
+.case-desc{font-size:13px;color:var(--ink-dim);line-height:1.5;margin:0}
+.case-meta{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--ink-dim)}
+.tag.diff{color:var(--gold);background:rgba(242,182,60,.13)}
+.tag.resume{color:#7be3ab;background:rgba(7,193,96,.15)}
+.stars{color:var(--gold);font-size:15px;letter-spacing:2px}
+.stars .off{color:#46536e}
+.case-arrow{color:var(--ink-dim);font-size:20px;flex:0 0 auto}
+
+/* ---------- chat ---------- */
+.chat-head{
+  display:flex;align-items:center;gap:6px;padding:10px 12px;
+  background:var(--chat-bg);color:var(--chat-text);
+  border-bottom:1px solid rgba(128,128,128,.25);flex:0 0 auto;z-index:5;
+}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:inherit;flex:0 0 auto}
+.icon-btn:hover{background:rgba(128,128,128,.18)}
+.chat-title{flex:1;min-width:0;text-align:center}
+.chat-title b{font-size:16.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-title span{font-size:11.5px;color:var(--chat-dim)}
+.cred{display:flex;align-items:center;gap:2px;flex:0 0 auto;padding-right:4px}
+.heart{width:17px;height:17px}
+.heart path{fill:var(--danger)}
+.heart.off path{fill:rgba(128,128,128,.4)}
+#chatScroll{flex:1;overflow-y:auto;background:var(--chat-bg);padding:14px 12px 18px;min-height:0;scroll-behavior:smooth}
+.brief-card{
+  background:var(--bubble);color:var(--chat-text);border-radius:14px;padding:14px 16px;margin:2px 2px 16px;
+  box-shadow:0 2px 10px rgba(0,0,0,.08);border-top:4px solid var(--gold);
+}
+.brief-card h3{margin:0 0 6px;font-size:15px}
+.brief-card p{margin:0;font-size:13.5px;line-height:1.7;color:var(--chat-text);opacity:.88}
+.brief-card .tip{margin-top:9px;font-size:12.5px;color:var(--accent-dark);font-weight:700}
+.time-sep{text-align:center;margin:16px 0 10px}
+.time-sep span{background:var(--sys-bg);color:var(--sys-text);font-size:11.5px;padding:3px 10px;border-radius:6px}
+.msg{display:flex;gap:9px;margin:0 0 15px;align-items:flex-start;animation:msgIn .3s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.avatar{
+  flex:0 0 40px;width:40px;height:40px;border-radius:9px;color:#fff;font-weight:800;font-size:16px;
+  display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.msg-body{max-width:76%;min-width:0}
+.msg-name{font-size:12px;color:var(--chat-dim);margin:0 0 3px 2px}
+.msg-name time{margin-left:6px;font-size:11px;opacity:.8}
+.bubble{
+  position:relative;background:var(--bubble);color:var(--chat-text);border-radius:6px;
+  padding:10px 12px;font-size:15px;line-height:1.55;word-break:break-word;text-align:left;width:100%;
+  box-shadow:0 1px 3px rgba(0,0,0,.07);transition:box-shadow .15s,outline-color .15s;
+  outline:2px solid transparent;outline-offset:1px;
+}
+.bubble::before{content:"";position:absolute;left:-5px;top:13px;border:5px solid transparent;border-right-color:var(--bubble);border-left:0}
+.bubble.marked{outline-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,60,.25)}
+.pin-badge{
+  position:absolute;top:-9px;right:-7px;background:var(--gold);color:#3a2a00;font-size:11px;font-weight:900;
+  padding:2px 8px;border-radius:99px;display:none;align-items:center;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2;
+}
+.bubble.marked .pin-badge{display:inline-flex}
+.bubble.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px rgba(7,193,96,.65)}100%{box-shadow:0 1px 3px rgba(0,0,0,.07)}}
+.special-card{display:flex;gap:11px;align-items:center;min-width:210px}
+.special-icon{flex:0 0 42px;width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;font-weight:900}
+.rp-icon{background:linear-gradient(150deg,#f6a83c,#e8590c)}
+.tf-icon{background:linear-gradient(150deg,#ffa940,#f76707)}
+.file-icon{background:linear-gradient(150deg,#4dabf7,#1971c2)}
+.img-icon{background:linear-gradient(150deg,#9775fa,#6741d9)}
+.special-main b{font-size:14.5px;display:block;line-height:1.4}
+.special-main span{font-size:12px;color:var(--chat-dim);display:block;margin-top:2px;line-height:1.45}
+.voice-row{display:flex;align-items:center;gap:9px;min-width:150px}
+.voice-wave{display:flex;gap:2.5px;align-items:center}
+.voice-wave i{display:block;width:3px;border-radius:2px;background:var(--accent)}
+.voice-dur{font-size:13px;color:var(--chat-dim)}
+.voice-text{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(128,128,128,.35);font-size:13.5px;line-height:1.6;opacity:.92}
+.sys-row{text-align:center;margin:0 0 15px}
+.sys-pill{
+  background:var(--sys-bg);color:var(--sys-text);font-size:12px;padding:5px 12px;border-radius:7px;
+  display:inline-block;max-width:92%;line-height:1.5;outline:2px solid transparent;outline-offset:1px;position:relative;
+}
+.sys-pill.marked{outline-color:var(--gold);background:rgba(242,182,60,.85);color:#3a2a00;font-weight:700}
+.read-note{text-align:center;font-size:11.5px;color:var(--chat-dim);margin:4px 0 8px}
+
+.bottom-bar{
+  flex:0 0 auto;display:flex;gap:9px;align-items:stretch;
+  padding:10px 12px calc(10px + var(--bottom-pad));
+  background:var(--chat-bg);border-top:1px solid rgba(128,128,128,.25);
+}
+.bar-btn{
+  flex:1;border-radius:13px;background:var(--bubble);color:var(--chat-text);
+  font-size:14px;font-weight:700;padding:10px 4px;box-shadow:0 1px 4px rgba(0,0,0,.1);
+  display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.3;
+}
+.bar-btn small{font-size:11px;color:var(--chat-dim);font-weight:600}
+.bar-btn .cnt{color:var(--accent-dark);font-weight:900}
+.bar-btn.accuse{flex:1.35;background:linear-gradient(145deg,#ff6b6b,var(--danger));color:#fff;font-size:16px;justify-content:center}
+.bar-btn.accuse small{color:rgba(255,255,255,.85)}
+
+/* ---------- sheets / modals ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(5,8,14,.62);z-index:50;display:none;
+  align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);
+}
+.overlay.on{display:flex}
+.sheet{
+  width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;background:var(--panel);color:var(--ink);
+  border-radius:22px 22px 0 0;padding:20px 20px calc(20px + var(--bottom-pad));
+  animation:sheetUp .28s cubic-bezier(.2,.9,.3,1) both;border-top:1px solid var(--line);
+}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sheet .sub{color:var(--ink-dim);font-size:13.5px;line-height:1.65;margin:0 0 14px}
+.sheet-x{float:right;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.08);font-size:17px;color:var(--ink)}
+.suspect-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.suspect{
+  display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel2);
+  border:2px solid transparent;border-radius:15px;padding:11px;color:var(--ink);width:100%;
+}
+.suspect.sel{border-color:var(--danger);background:rgba(229,72,77,.13)}
+.suspect .avatar{flex-basis:38px;width:38px;height:38px;font-size:15px}
+.suspect b{font-size:15px;display:block}
+.suspect span{font-size:12px;color:var(--ink-dim);display:block;margin-top:1px}
+.primary-btn{
+  width:100%;padding:15px;border-radius:15px;font-size:16.5px;font-weight:900;color:#fff;
+  background:linear-gradient(145deg,#0ad06a,var(--accent-dark));margin-top:8px;
+}
+.primary-btn.danger{background:linear-gradient(145deg,#ff6b6b,var(--danger))}
+.primary-btn:disabled{opacity:.42;cursor:not-allowed}
+.ghost-btn{width:100%;padding:13px;border-radius:15px;font-size:15px;font-weight:700;background:rgba(255,255,255,.08);color:var(--ink);margin-top:9px}
+.clue-item{
+  display:flex;gap:10px;background:var(--panel2);border-radius:13px;padding:11px 12px;margin-bottom:9px;align-items:flex-start;
+}
+.clue-item .avatar{flex-basis:34px;width:34px;height:34px;font-size:13.5px;border-radius:8px}
+.clue-main{flex:1;min-width:0}
+.clue-main b{font-size:13px}
+.clue-main time{font-size:11.5px;color:var(--ink-dim);margin-left:6px}
+.clue-main p{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:#dbe4f2;word-break:break-word}
+.clue-acts{display:flex;flex-direction:column;gap:5px}
+.mini-btn{font-size:12px;font-weight:700;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.09);color:var(--ink);min-height:32px}
+.mini-btn.rm{color:#ff9a9d}
+.empty-note{text-align:center;color:var(--ink-dim);font-size:14px;line-height:1.7;padding:22px 8px}
+.hint-item{background:rgba(242,182,60,.1);border:1px solid rgba(242,182,60,.35);border-radius:13px;padding:12px 14px;margin-bottom:9px;font-size:14px;line-height:1.65}
+.hint-item b{color:var(--gold)}
+.rebuttal{
+  background:var(--panel2);border-radius:15px;padding:15px;font-size:15px;line-height:1.75;margin:12px 0;
+}
+.rebuttal .who{font-weight:900;margin-bottom:5px}
+.cred-loss{color:#ff9a9d;font-weight:800;font-size:14px}
+.reveal-step{display:flex;gap:12px;margin-bottom:14px}
+.step-no{flex:0 0 27px;height:27px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.reveal-step p{margin:0;font-size:14.5px;line-height:1.75;color:#e3ebf7}
+.confess{background:rgba(7,193,96,.1);border:1px solid rgba(7,193,96,.4);border-radius:15px;padding:14px 16px;font-size:14.5px;line-height:1.75;margin:6px 0 4px}
+.confess b{color:#7be3ab}
+.big-stars{text-align:center;font-size:42px;letter-spacing:8px;color:var(--gold);margin:8px 0 2px}
+.big-stars .off{color:#3c4a66}
+.result-title{text-align:center;font-size:24px;font-weight:900;margin:4px 0}
+.result-sub{text-align:center;color:var(--ink-dim);font-size:13.5px;margin:0 0 16px;line-height:1.6}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+#toast{
+  position:fixed;left:50%;bottom:calc(96px + var(--bottom-pad));transform:translate(-50%,16px);
+  background:rgba(16,20,28,.94);color:#fff;font-size:13.5px;font-weight:600;padding:11px 18px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88vw;text-align:center;box-shadow:var(--shadow);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.tag.badge{color:#0c1210;background:linear-gradient(145deg,#ffd43b,var(--gold));font-weight:900}
+.bar-btn.private{display:none}
+.bar-btn.private.on{display:flex}
+.bar-btn.private.unlocked{color:var(--accent-dark);box-shadow:0 0 0 2px rgba(7,193,96,.55)}
+.bar-btn.private.pulse{animation:pulseBtn 1s ease 3}
+@keyframes pulseBtn{0%,100%{box-shadow:0 1px 4px rgba(0,0,0,.1)}50%{box-shadow:0 0 0 5px rgba(7,193,96,.55)}}
+.q-label{font-size:15px;font-weight:900;margin:16px 0 8px}
+.q-opts{display:flex;flex-direction:column;gap:8px}
+.q-opt{
+  text-align:left;background:var(--panel2);border:2px solid transparent;border-radius:13px;
+  padding:11px 13px;font-size:14px;line-height:1.55;color:var(--ink);width:100%;
+}
+.q-opt.sel{border-color:var(--danger);background:rgba(229,72,77,.13)}
+.pm{display:flex;gap:9px;margin:0 0 13px;align-items:flex-start}
+.pm .avatar{flex-basis:36px;width:36px;height:36px;font-size:14px}
+.pm-body{max-width:80%;min-width:0}
+.pm-name{font-size:12px;color:var(--ink-dim);margin:0 0 3px 2px}
+.pm-name time{margin-left:6px;font-size:11px}
+.pm-bubble{background:var(--panel2);color:var(--ink);border-radius:6px;padding:9px 12px;font-size:14.5px;line-height:1.6;word-break:break-word}
+.pm-bubble .sub{display:block;font-size:12px;color:var(--ink-dim);margin-top:3px}
+/* ---------- dynamic interrogation ---------- */
+.dyn-status{
+  flex:0 0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:8px 12px;background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);font-size:12.5px;
+}
+.dyn-status .clock{font-size:19px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.dyn-status .clock.urgent{color:#ff9a9d}
+.dyn-meter{flex:1;min-width:92px}
+.dyn-meter span{color:var(--ink-dim);font-size:11px;display:block;margin-bottom:2px}
+.dyn-meter .track{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.dyn-meter .fill{height:100%;border-radius:99px;background:var(--accent);transition:width .4s}
+.dyn-meter .fill.low{background:var(--danger)}
+.dyn-risk{font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(242,182,60,.14);color:var(--gold);white-space:nowrap}
+.dyn-risk.high{background:rgba(229,72,77,.18);color:#ff9a9d}
+.dyn-suspects{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);
+}
+.dyn-chip{display:flex;align-items:center;gap:6px;background:var(--panel2);border-radius:10px;padding:5px 7px;min-width:0}
+.dyn-chip .avatar{flex-basis:26px;width:26px;height:26px;font-size:12px;border-radius:7px}
+.dyn-chip .who{flex:1;min-width:0}
+.dyn-chip b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dyn-chip .track{height:4px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin-top:3px}
+.dyn-chip .fill{height:100%;background:var(--gold);transition:width .4s}
+.dyn-chip .fill.hot{background:var(--danger)}
+.dyn-chip .state{font-size:10px;color:var(--ink-dim);white-space:nowrap}
+.dyn-chip.quit{opacity:.45}
+.dyn-chip.cleared{outline:1px solid rgba(7,193,96,.5)}
+#dynScroll{flex:1;overflow-y:auto;background:var(--chat-bg);padding:14px 12px 18px;min-height:0;scroll-behavior:smooth}
+.msg.me{flex-direction:row-reverse}
+.msg.me .msg-body{display:flex;flex-direction:column;align-items:flex-end}
+.msg.me .msg-name{margin:0 2px 3px 0}
+.msg.me .bubble{background:#95ec69;color:#191919;width:auto}
+.msg.me .bubble::before{left:auto;right:-5px;border-right-color:transparent;border-left-color:#95ec69;border-right:0}
+@media (prefers-color-scheme:dark){ .msg.me .bubble{background:#3eb575;color:#0c1a12} .msg.me .bubble::before{border-left-color:#3eb575} }
+.msg-name .priv{color:var(--gold);font-weight:800}
+.ev-card{
+  background:linear-gradient(135deg,rgba(242,182,60,.16),rgba(242,182,60,.05));
+  border:1px solid rgba(242,182,60,.55);color:var(--chat-text);border-radius:13px;
+  padding:11px 13px;margin:0 2px 15px;font-size:13.5px;line-height:1.6;animation:msgIn .3s ease both;
+}
+.ev-card b{color:#b97e10}
+@media (prefers-color-scheme:dark){ .ev-card b{color:var(--gold)} }
+.ev-card.lost{border-color:rgba(229,72,77,.6);background:rgba(229,72,77,.1)}
+.ev-card.lost b{color:var(--danger)}
+.dyn-actions{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  padding:9px 10px calc(9px + var(--bottom-pad));
+  background:var(--chat-bg);border-top:1px solid rgba(128,128,128,.25);
+}
+.dyn-actions .bar-btn{padding:9px 2px;font-size:15px}
+.dyn-actions .bar-btn:disabled{opacity:.45}
+.dyn-actions .bar-btn.accuse{flex:none;font-size:15px}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pick-grid .suspect:disabled{opacity:.45}
+.pressure-line{font-size:11px;color:var(--gold);display:block;margin-top:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- home -->
+  <section class="screen on" id="screen-home">
+    <div class="home-head">
+      <div class="home-kicker">CHAT LOG DETECTIVE</div>
+      <h1 class="home-title">聊天记录推理</h1>
+      <p class="home-sub">凶手就藏在群聊里。翻记录、标线索、攒够证据再指认——指错了，信誉会掉。</p>
+    </div>
+    <div class="progress-row">
+      <div class="stat"><b id="statSolved">0 / 6</b><span>已破案件</span></div>
+      <div class="stat"><b id="statStars">0</b><span>累计星星</span></div>
+      <div class="stat"><b id="statRank">见习侦探</b><span>当前称号</span></div>
+    </div>
+    <div class="how"><b>动态审讯（新）</b>：你被拉进一个正在进行的群聊，21:00 到 23:00 共 12 轮——追问核对时间记录、甩线索要求当场检查物件或说法、私聊、观察。说法是真是假，核查结果会说话；凶手会改口、带节奏，拖延久了还会销毁证据。每局凶手可能不同。<br>静态案件：点消息气泡标线索（最多 6 条）→ 证据板复盘 → 指认。指对人且标中至少 2 条关键证据才破案，指错扣信誉。没有时间限制。</div>
+    <div class="case-list" id="caseList"></div>
+  </section>
+
+  <!-- chat -->
+  <section class="screen" id="screen-chat">
+    <header class="chat-head">
+      <button class="icon-btn" id="btnBack" aria-label="返回案件列表">‹</button>
+      <div class="chat-title"><b id="chatGroupName"></b><span id="chatGroupSub"></span></div>
+      <div class="cred" id="credBox" title="信誉值"></div>
+    </header>
+    <div id="chatScroll"></div>
+    <div class="bottom-bar">
+      <button class="bar-btn" id="btnEvidence">证据板<small>已标 <span class="cnt" id="clueCnt">0</span> / 6 条</small></button>
+      <button class="bar-btn private" id="btnPrivate">私聊<small id="privateSub">未解锁</small></button>
+      <button class="bar-btn" id="btnHint">提示<small>剩余 <span class="cnt" id="hintCnt">3</span> 次</small></button>
+      <button class="bar-btn accuse" id="btnAccuse">指认凶手<small>指错扣信誉</small></button>
+    </div>
+  </section>
+  <!-- dynamic interrogation -->
+  <section class="screen" id="screen-dyn">
+    <header class="chat-head">
+      <button class="icon-btn" id="dynBack" aria-label="返回案件列表">‹</button>
+      <div class="chat-title"><b>午夜频率 · 周年直播群</b><span>动态审讯 · 你是被拉进群的侦探</span></div>
+      <div style="width:40px;flex:0 0 auto"></div>
+    </header>
+    <div class="dyn-status">
+      <span class="clock" id="dynClock">21:00</span>
+      <div class="dyn-meter"><span id="dynTrustLabel">群信任 70</span><div class="track"><div class="fill" id="dynTrustFill" style="width:70%"></div></div></div>
+      <span class="dyn-risk" id="dynRisk">证据风险 · 低</span>
+      <span id="dynRounds" style="color:var(--ink-dim)">剩余 12 轮</span>
+    </div>
+    <div class="dyn-suspects" id="dynSuspects"></div>
+    <div id="dynScroll"></div>
+    <div class="dyn-actions">
+      <button class="bar-btn" data-dyn-act="ask">追问<small>选人 · 选方向</small></button>
+      <button class="bar-btn" data-dyn-act="throw">甩证据<small id="dynThrowSub">先标记线索</small></button>
+      <button class="bar-btn" data-dyn-act="private">私聊<small>群里时间照走</small></button>
+      <button class="bar-btn" data-dyn-act="observe">观察<small>看他们自己聊</small></button>
+      <button class="bar-btn" data-dyn-act="board">证据板<small id="dynBoardSub">0 条</small></button>
+      <button class="bar-btn accuse" data-dyn-act="accuse">指认<small>指错凶手就跑</small></button>
+    </div>
+  </section>
+</div>
+
+<!-- intro sheet -->
+<div class="overlay" id="ovIntro"><div class="sheet" id="introSheet"></div></div>
+<!-- evidence sheet -->
+<div class="overlay" id="ovEvidence"><div class="sheet" id="evidenceSheet"></div></div>
+<!-- hint sheet -->
+<div class="overlay" id="ovHint"><div class="sheet" id="hintSheet"></div></div>
+<!-- private chat sheet -->
+<div class="overlay" id="ovPrivate"><div class="sheet" id="privateSheet"></div></div>
+<!-- accuse sheet -->
+<div class="overlay" id="ovAccuse"><div class="sheet" id="accuseSheet"></div></div>
+<!-- dynamic sheet -->
+<div class="overlay" id="ovDyn"><div class="sheet" id="dynSheet"></div></div>
+<!-- result sheet -->
+<div class="overlay" id="ovResult"><div class="sheet" id="resultSheet"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ============ case data ============ */
+var CASES = [
+{
+  id:"c0", title:"关灯的三分钟", group:"天文社观测夜", members:6, diff:"高难", badge:"新案 · 高难测试",
+  desc:"借展陨石被仿样调包，六个人人人撒谎。谁在关灯的三分钟里动了手？",
+  brief:"天文社观测夜，博物馆借展的陨石样本 Y-07 放在活动室侧桌上，19:10 称重登记 412 克。21:11 打包称重时，盒子里只剩一块普通石头做的仿样。六名社员人人都有小秘密，人人都在撒谎——但只有一个谎，和样本有关。标出那句「不方便说」的话，能解锁一段私聊。指认时要答对三问：谁干的、怎么干的、为什么。",
+  suspects:[
+    {id:"linche",name:"林澈",role:"社长",color:"#e8590c"},
+    {id:"gaoyuan",name:"高远",role:"器材组",color:"#1971c2"},
+    {id:"suqing",name:"苏晴",role:"副社长 · 样本保管",color:"#d6336c"},
+    {id:"tangguo",name:"唐果",role:"宣传 · 直播",color:"#f08c00"},
+    {id:"zhoumu",name:"周牧",role:"签到后勤",color:"#2f9e44"},
+    {id:"yezhen",name:"叶蓁",role:"地质系 · 登记",color:"#7048e8"}
+  ],
+  culprit:"gaoyuan", key:["n82","n73","n69","n100"],
+  questions:{
+    how:{label:"第二问 · 他是怎么调包的？", correct:"how_dark", options:[
+      {id:"how_before",text:"布展前用备用钥匙打开盒子，提前把真样本换走"},
+      {id:"how_dark",text:"关灯观测时溜进活动室，用提前准备好的仿样调包"},
+      {id:"how_bus",text:"样本运回学校的路上，在公交车上调包"},
+      {id:"how_pack",text:"散场打包时趁乱调包，再装作刚发现"}
+    ]},
+    why:{label:"第三问 · 他为什么要偷样本？", correct:"why_sell", options:[
+      {id:"why_revenge",text:"报复社长没选他参加野外观测"},
+      {id:"why_live",text:"借去直播间当道具，冲直播人数"},
+      {id:"why_sell",text:"卖给收藏家，赶在周五前还清到期的分期"},
+      {id:"why_intern",text:"拿去博物馆实习面试当展示品"}
+    ]}
+  },
+  privateChat:{
+    trigger:"n102", person:"suqing",
+    title:"苏晴的私聊记录",
+    note:"苏晴同意公开这段私聊。她的秘密是和阿哲复合了——20:10 到 20:15，她一直在教学楼楼梯间，覆盖了活动室门打开的那三分钟。",
+    people:{
+      suqing:{name:"苏晴",color:"#d6336c"},
+      azhe:{name:"阿哲",color:"#868e96"}
+    },
+    messages:[
+      {from:"azhe",time:"20:09",text:"你到露台了？今晚能见一面吗，我在校门口。"},
+      {from:"suqing",time:"20:10",text:"我躲楼梯间了。别让社长知道咱俩复合，他说过社团里谈恋爱影响观测，上次就警告过我。"},
+      {from:"azhe",time:"20:11",text:"看见你们楼了，露台上有人影。"},
+      {from:"suqing",time:"20:12",text:"楼梯间窗外",sub:"图片 · 校门口，阿哲在楼下挥手，窗框上贴着教学楼B座标识"},
+      {from:"azhe",time:"20:13",text:"语音通话中，别挂，我陪你待到开灯。"},
+      {from:"suqing",time:"20:14",text:"刚才好像听见活动室门响了一声，可能是风。"},
+      {from:"suqing",time:"20:15",text:"挂了，我回露台了。等会儿拍照别露馅。"},
+      {from:"azhe",time:"20:16",text:"好，周末见。"}
+    ]
+  },
+  hints:[
+    "先别看谁心虚——人人都有小秘密。先把 20:11 到 20:14 活动室门打开的那三分钟里，每个人在哪，一一钉死。",
+    "有人有句话不方便在群里说。把那条消息标为线索，能解锁一段私聊——她的秘密和案件无关，但她的时间有关。",
+    "有个数字在案发前出现过一次，案发后又出现一次。找到它，再想想：谁提前知道仿样的重量？"
+  ],
+  messages:[
+    {id:"n01",from:"linche",time:"17:32",text:"今天观测夜，六个人都别迟到，陨石样本借展就今晚。"},
+    {id:"n02",from:"tangguo",time:"17:33",text:"海报发了，直播预约三百人了。"},
+    {id:"n03",from:"suqing",time:"17:34",text:"样本我去博物馆取，五点半到活动室。"},
+    {id:"n04",from:"gaoyuan",time:"17:35",text:"望远镜我擦好了，主镜有点松，晚上我盯着。"},
+    {id:"n05",from:"zhoumu",time:"17:36",text:"签到表我打印了。野外观测名单又没我，算了。"},
+    {id:"n06",from:"yezhen",time:"17:37",text:"地质实验室那块仿陨石别跟真样本混了，长得一模一样。"},
+    {id:"n07",from:"linche",time:"17:38",text:"仿样在实验室柜子里锁着呢吧？"},
+    {id:"n08",from:"yezhen",time:"17:39",text:"锁着，钥匙在我这儿。"},
+    {id:"n09",from:"gaoyuan",time:"17:41",text:"奶茶谁拼单，我请……算了 AA 吧，这个月紧。"},
+    {id:"n10",from:"sys",time:"17:42",text:"高远撤回了一条消息"},
+    {id:"n11",from:"zhoumu",time:"17:43",text:"你撤回啥了？"},
+    {id:"n12",from:"gaoyuan",time:"17:44",text:"打错字了。奶茶 AA，谁要珍珠？"},
+    {id:"n13",from:"tangguo",time:"17:45",text:"我要三分糖，减肥中，今晚不吃夜宵。"},
+    {id:"n14",from:"suqing",time:"17:46",text:"我不喝，嗓子疼。"},
+    {id:"n15",from:"linche",time:"17:48",text:"活动经费报销单谁拿了？财务催了。"},
+    {id:"n16",from:"zhoumu",time:"17:50",text:"没看见。我先去食堂，晚饭没吃。"},
+    {id:"n17",from:"yezhen",time:"17:52",text:"我实验室还有点事，六点半到。"},
+    {id:"n18",from:"gaoyuan",time:"17:55",text:"分期周五到期，催收短信一天三条，烦。"},
+    {id:"n19",from:"tangguo",time:"17:57",text:"直播标题起好了，《今晚看木星》。"},
+    {id:"n20",from:"suqing",time:"18:02",text:"取到样本了，盒子我抱着，在公交上。"},
+    {id:"n21",from:"linche",time:"18:05",text:"活动室钥匙在我这儿，我先开门布置。"},
+    {id:"n22",from:"zhoumu",time:"18:08",text:"食堂排队人巨多。"},
+    {id:"n23",from:"gaoyuan",time:"18:11",text:"主镜支架螺丝我换了新的。"},
+    {id:"n24",from:"tangguo",time:"18:14",type:"image",text:"试播一下，画面糊不糊",sub:"图片 · 直播间在线人数 87"},
+    {id:"n25",from:"yezhen",time:"18:17",text:"实验室老师让我留一下，可能晚点。"},
+    {id:"n26",from:"suqing",time:"18:20",text:"公交堵在校门口了。"},
+    {id:"n27",from:"linche",time:"18:23",text:"报销单找到了，在我包里，虚惊一场。"},
+    {id:"n28",from:"zhoumu",time:"18:26",text:"我吃完了，往活动室走。"},
+    {id:"n29",from:"gaoyuan",time:"18:29",text:"器材室投影修好了，地质实验室那台也是我修的。"},
+    {id:"n30",from:"tangguo",time:"18:32",text:"晚上风大，直播云台得扶稳。"},
+    {id:"n31",from:"suqing",time:"18:35",text:"到楼下了，谁下来接一下盒子？"},
+    {id:"n32",from:"linche",time:"18:36",text:"我下去。周牧你把签到台摆好。"},
+    {id:"n33",from:"zhoumu",time:"18:38",text:"好嘞，签到台在门口。"},
+    {id:"n34",from:"yezhen",time:"18:41",text:"我到了，刚从实验室出来。"},
+    {id:"n35",from:"tangguo",time:"18:43",text:"叶蓁你刚从行政楼那边过来？去面试博物馆实习了？"},
+    {id:"n36",from:"yezhen",time:"18:44",text:"路过而已，别瞎猜。"},
+    {id:"n37",from:"zhoumu",time:"18:46",text:"奶茶到了，放活动室桌上。"},
+    {id:"n38",from:"tangguo",time:"18:47",text:"三分糖是我的，别拿错。"},
+    {id:"n39",from:"suqing",time:"18:50",text:"样本先放活动室侧桌，盒子别打开，等称重登记。"},
+    {id:"n40",from:"linche",time:"18:53",text:"今晚流程：七点半公众参观，八点五分关灯观测，八点二十分开灯。"},
+    {id:"n41",from:"zhoumu",time:"18:56",text:"签到表第一页满了。"},
+    {id:"n42",from:"yezhen",time:"18:59",text:"博物馆老师说八点跟我视频，确认样本状态。"},
+    {id:"n43",from:"gaoyuan",time:"19:02",text:"露台风大，望远镜配重我加了。"},
+    {id:"n44",from:"tangguo",time:"19:05",text:"直播八点开，关灯那段最有氛围。"},
+    {id:"n45",from:"suqing",time:"19:08",text:"称重登记，叶蓁你跟我一起看。"},
+    {id:"n46",from:"suqing",time:"19:10",type:"image",text:"称重登记",sub:"图片 · 电子秤显示 412 克，透明盒正面贴着 Y-07 标签，样本静置盒中"},
+    {id:"n47",from:"yezhen",time:"19:11",text:"412 克，我记登记表了，盒盖扣好放侧桌。"},
+    {id:"n48",from:"linche",time:"19:13",text:"参观的人七点半进，侧桌拉个隔离带。"},
+    {id:"n49",from:"zhoumu",time:"19:16",text:"贴纸发完了，我再去拿一包。"},
+    {id:"n50",from:"gaoyuan",time:"19:19",text:"隔离带我拉好了。"},
+    {id:"n51",from:"tangguo",time:"19:22",text:"有人问陨石值多少钱，直播间都在刷。"},
+    {id:"n52",from:"yezhen",time:"19:24",text:"收藏圈有人出三万收同类样本。博物馆的非卖品，别想了。"},
+    {id:"n53",from:"linche",time:"19:26",text:"三万？那更得看好，丢了咱赔不起。"},
+    {id:"n54",from:"suqing",time:"19:29",text:"我嗓子真疼，讲解让唐果来。"},
+    {id:"n55",from:"zhoumu",time:"19:32",text:"签到一百人了，贴纸不够发。"},
+    {id:"n56",from:"gaoyuan",time:"19:35",text:"木星今晚位置好，主镜对准了。"},
+    {id:"n57",from:"tangguo",time:"19:38",text:"讲解词我背了，陨石年龄四十六亿年。"},
+    {id:"n58",from:"yezhen",time:"19:41",text:"是四十五亿，别在直播里说错。"},
+    {id:"n59",from:"tangguo",time:"19:44",text:"收到收到。"},
+    {id:"n60",from:"suqing",time:"19:47",text:"侧桌那边别放奶茶，洒了就完了。"},
+    {id:"n61",from:"linche",time:"19:50",text:"财务刚问报销，我说单子齐了。"},
+    {id:"n62",from:"zhoumu",time:"19:53",text:"我去洗手间，签到台谁看一下？"},
+    {id:"n63",from:"gaoyuan",time:"19:56",text:"我看，你快点。"},
+    {id:"n64",from:"tangguo",time:"19:59",text:"直播开了，露台集合。"},
+    {id:"n65",from:"linche",time:"20:01",text:"关灯前最后检查，活动室门关好，侧桌别碰。"},
+    {id:"n66",from:"yezhen",time:"20:03",text:"我跟博物馆老师视频了，在露台栏杆边，别入镜。"},
+    {id:"n67",from:"tangguo",time:"20:05",type:"voice",dur:"14″",text:"关灯了家人们，看木星。（背景音：露台风声，直播间弹幕提示音）"},
+    {id:"n68",from:"suqing",time:"20:07",text:"我在露台，靠门这边。"},
+    {id:"n70",from:"linche",time:"20:09",text:"主镜这边谁扶一下镜筒，风太大了。"},
+    {id:"n71",from:"zhoumu",time:"20:10",text:"签到台没人了，我也上露台。"},
+    {id:"n69",from:"sys",time:"20:11",text:"活动室门禁：门已打开"},
+    {id:"n72",from:"tangguo",time:"20:12",type:"voice",dur:"11″",text:"直播间三百人了！（背景音：林澈在旁边说「镜筒往左一点」）"},
+    {id:"n74",from:"yezhen",time:"20:13",type:"image",text:"视频连线中",sub:"图片 · 叶蓁在露台栏杆边，通话计时 10:04，博物馆老师在画面里"},
+    {id:"n75",from:"sys",time:"20:14",text:"活动室门禁：门已关闭"},
+    {id:"n73",from:"tangguo",time:"20:16",type:"image",text:"露台全景",sub:"图片 · 林澈、苏晴、叶蓁、周牧在望远镜旁，唐果举着云台拍摄"},
+    {id:"n76",from:"gaoyuan",time:"20:18",text:"主镜调好了，刚才一直在露台边上调配重。"},
+    {id:"n77",from:"linche",time:"20:20",text:"开灯了，参观的可以进活动室看样本。"},
+    {id:"n78",from:"suqing",time:"20:23",text:"隔离带没撤，参观的只能隔着看。盒子还在侧桌。"},
+    {id:"n79",from:"zhoumu",time:"20:25",text:"刚才那把……我是说刚才木星真亮。"},
+    {id:"n80",from:"tangguo",time:"20:28",text:"直播回放我存了，关灯那段效果绝了。"},
+    {id:"n81",from:"yezhen",time:"20:31",text:"视频 20:18 结束了，老师说明早归还时称重就行。"},
+    {id:"n82",from:"zhoumu",time:"20:40",text:"高远，你下午撤回的「286」到底是啥，体重 286 斤？"},
+    {id:"n83",from:"gaoyuan",time:"20:41",text:"手滑，本来想发 28.6，奶茶钱。"},
+    {id:"n84",from:"tangguo",time:"20:43",text:"28.6 的奶茶你喝金子啊。"},
+    {id:"n85",from:"linche",time:"20:45",text:"活动室一直有人轮流看着，参观的散了咱就打包。"},
+    {id:"n86",from:"suqing",time:"20:46",text:"我去楼下拿外卖，夜宵到了。"},
+    {id:"n87",from:"tangguo",time:"20:49",text:"夜宵分我一口，就一口。"},
+    {id:"n88",from:"yezhen",time:"20:52",text:"我先回实验室还钥匙，九点回来打包。"},
+    {id:"n89",from:"linche",time:"20:55",text:"打包九点十分开始，苏晴称重后封盒。"},
+    {id:"n90",from:"gaoyuan",time:"20:58",text:"配重我卸了，望远镜先收。"},
+    {id:"n91",from:"zhoumu",time:"21:01",text:"签到表收好了，今晚一百二十人。"},
+    {id:"n92",from:"tangguo",time:"21:04",text:"直播数据出来了，峰值九十二人。"},
+    {id:"n93",from:"linche",time:"21:06",text:"你不是说三百人吗？"},
+    {id:"n94",from:"tangguo",time:"21:07",text:"那是预约数，预约！"},
+    {id:"n95",from:"suqing",time:"21:09",text:"我称重封盒了，你们别碰侧桌。"},
+    {id:"n96",from:"suqing",time:"21:11",text:"这盒子怎么变轻了……样本不对，这块是普通石头！"},
+    {id:"n97",from:"linche",time:"21:12",text:"什么？开灯时不还在吗？"},
+    {id:"n98",from:"yezhen",time:"21:13",text:"我回来了，电子秤拿来，我称一下这块。"},
+    {id:"n99",from:"zhoumu",time:"21:15",text:"不会是参观的人拿的吧？"},
+    {id:"n100",from:"yezhen",time:"21:18",text:"称完了，286 克。真样本 412 克，这块是仿样。"},
+    {id:"n101",from:"linche",time:"21:20",text:"门禁记录调出来了：关灯观测期间，活动室门只在 20:11 打开、20:14 关闭。"},
+    {id:"n102",from:"suqing",time:"21:21",text:"关灯时我一直在露台……有些事群里不方便说，你们先查别人。"},
+    {id:"n103",from:"gaoyuan",time:"21:23",text:"我一直在露台调主镜，配重松了，我没进活动室。"},
+    {id:"n104",from:"zhoumu",time:"21:25",text:"我也在露台，签到台那边。"},
+    {id:"n105",from:"yezhen",time:"21:27",text:"我全程跟博物馆老师视频，通话记录在。"},
+    {id:"n106",from:"tangguo",time:"21:29",text:"我直播没断过，回放能看。"},
+    {id:"n107",from:"linche",time:"21:31",text:"我在主镜旁边，唐果直播里有我声音。"},
+    {id:"n108",from:"zhoumu",time:"21:33",type:"image",text:"我承认，关灯时我在洗手间打游戏，没进活动室",sub:"图片 · 游戏结算截图，时间 20:13，背景是洗手间镜子"},
+    {id:"n109",from:"suqing",time:"21:35",text:"周牧你签到台都不看……"},
+    {id:"n110",from:"yezhen",time:"21:37",text:"仿样跟实验室那块长得一样，但实验室那块还在柜子里，我刚去还钥匙时看见了。"},
+    {id:"n111",from:"linche",time:"21:39",text:"那仿样是提前准备的。谁提前知道今晚流程？"},
+    {id:"n112",from:"tangguo",time:"21:41",text:"流程群里都发了，咱六个都知道。"},
+    {id:"n113",from:"gaoyuan",time:"21:43",text:"会不会是博物馆取错了，苏晴拿回来的就是仿样？"},
+    {id:"n114",from:"suqing",time:"21:44",text:"19:10 称重 412 克，照片在群里，你自己看。"},
+    {id:"n115",from:"zhoumu",time:"21:45",text:"财务说报销单上周就交了，林澈你到底在瞒啥？"},
+    {id:"n116",from:"linche",time:"21:46",text:"我挪了八百活动经费，怕查账。跟样本没关系，我在露台扶镜筒，直播里有我声音。"},
+    {id:"n117",from:"yezhen",time:"21:47",text:"我也承认，我去面试博物馆实习了，怕你们说我挖社团墙角。但我全程在视频。"},
+    {id:"n118",from:"linche",time:"21:48",text:"都别走，样本找不回来，六个人一起赔。"},
+    {id:"n119",from:"tangguo",time:"21:50",text:"我把直播回放和照片都存好了，谁在露台一查就知道。"}
+  ],
+  rebuttals:{
+    linche:"林澈脸涨红了：报销的八百是我挪的，我认。但 20:12 唐果直播里有我声音，我在露台扶镜筒，我怎么进活动室？",
+    suqing:"苏晴咬着嘴唇：我瞒的是私事。样本是我称重的 412 克，照片在群里；关灯那三分钟我在哪，私聊记录能证明——你标出我那句「不方便说」就能看。",
+    tangguo:"唐果把回放甩出来：直播人数我是吹了，峰值九十二。但直播从开灯前到散场没断过，我举着云台在露台，怎么调包？",
+    yezhen:"叶蓁推了推眼镜：面试实习我瞒了，怕你们误会。但我 20:03 到 20:18 全程跟博物馆老师视频，截图计时都在。",
+    zhoumu:"周牧举手投降：打游戏我承认，结算截图 20:13，背景是洗手间。野外观测没选我是不爽，但我犯不着偷样本。"
+  },
+  reveal:[
+    "先钉时间窗：19:10 样本称重 412 克并拍照登记，排除了运输和布展前调包；开灯后隔离带没撤、活动室一直有人。唯一无人时段是关灯观测——门禁记录显示，活动室门只在 20:11 打开、20:14 关闭。调包就发生在这三分钟里，仿样是提前准备好的。",
+    "再钉人：这三分钟里，唐果在露台直播没断过，叶蓁跟博物馆老师视频连线，林澈的声音出现在 20:12 的直播背景里，周牧的游戏结算截图是 20:13 的洗手间，苏晴的私聊证明她 20:10 到 20:15 在楼梯间跟男朋友通话。五个人都有位置，唯独高远没有——20:16 的露台全景里，林澈、苏晴、叶蓁、周牧都在，唐果在拍摄，就是没有声称「一直在露台调主镜」的高远。",
+    "最后钉数字：下午 17:42 高远撤回了一条消息，20:40 周牧引用他撤回的内容——「286」。21:18 仿样称重，正好 286 克。在所有人知道仿样重量之前，只有提前准备仿样、亲手称过它的人，才会把这个数字发进群里又赶紧撤回。",
+    "其余人的谎都与案件无关：林澈挪了八百活动经费怕查账，苏晴瞒着和阿哲复合，唐果吹了直播人数，叶蓁瞒着面试博物馆实习，周牧偷偷在洗手间打游戏。人人撒谎，但只有高远的谎——「一直在露台」——和样本有关。",
+    "动机也对得上：高远的分期周五到期、催收一天三条，而叶蓁在群里说过收藏圈有人出三万收同类样本。他提前买好仿样称好重量，关灯三分钟溜进活动室调包，打算卖给收藏家还分期。"
+  ],
+  confession:"高远沉默了很久：仿样是我提前在网上买的，称重 286 克，下午手滑把数字发进群里，赶紧撤回了。分期周五到期，还差两万多，我听叶蓁说收藏圈出三万……真样本在我器材包里，还没来得及联系买家。对不起，我去自首，也赔社团的损失。"
+},
+{
+  id:"c2", title:"裂了的投影仪", group:"幸福里合租群（4）", members:4, diff:"简单",
+  desc:"客厅投影仪镜头裂了，维修费 800，没人承认进过客厅。",
+  brief:"周六晚上，合租屋客厅的投影仪镜头裂了，换镜头要 800 块。四个人都说自己没进过客厅。但聊天记录不会撒谎——有人，今晚其实回过家。",
+  suspects:[
+    {id:"xiaoman",name:"小满",role:"合租人 · 发现者",color:"#e8590c"},
+    {id:"azhe",name:"阿哲",role:"合租人 · 游戏宅",color:"#1971c2"},
+    {id:"lele",name:"乐乐",role:"合租人",color:"#2f9e44"},
+    {id:"tingting",name:"婷婷",role:"合租人",color:"#d6336c"}
+  ],
+  culprit:"tingting", key:["c2m13","c2m16","c2m28"],
+  hints:[
+    "谁今晚的行踪，和他自己说的不一致？注意吃的、穿的这种小细节。",
+    "有一条语音的背景音很关键——那声音只可能出现在一个地方。",
+    "投影仪坏成什么样、修多少钱，是谁最先说出口的？那时有人告诉过他吗？"
+  ],
+  messages:[
+    {id:"c2m1",from:"xiaoman",time:"19:20",type:"image",text:"投影仪装好了",sub:"图片 · 投影画面清晰，镜头完好"},
+    {id:"c2m2",from:"xiaoman",time:"19:21",text:"今晚谁看电影？客厅电视我没关，播着球赛，回来接着看。"},
+    {id:"c2m3",from:"azhe",time:"19:22",text:"我今晚在房间开黑上分，不看。"},
+    {id:"c2m4",from:"lele",time:"19:23",type:"image",text:"我回老家了，高铁上",sub:"图片 · 车票，19:05发车"},
+    {id:"c2m5",from:"tingting",time:"19:25",text:"我在公司加班，估计十一点多才回。"},
+    {id:"c2m6",from:"xiaoman",time:"19:40",text:"我去朋友家吃饭，十一点半回。"},
+    {id:"c2m7",from:"azhe",time:"20:05",text:"开黑的来，差一个。"},
+    {id:"c2m8",from:"tingting",time:"20:15",text:"公司空调太冷了，我披着毯子改方案。"},
+    {id:"c2m9",from:"azhe",time:"20:40",text:"这把队友太坑了，带不动。"},
+    {id:"c2m10",from:"xiaoman",time:"21:02",type:"image",text:"朋友家火锅",sub:"图片 · 一桌人，热气腾腾"},
+    {id:"c2m11",from:"azhe",time:"21:10",text:"这把稳了，推高地了。"},
+    {id:"c2m12",from:"lele",time:"21:12",text:"高铁信号好差，你们聊，我睡会儿。"},
+    {id:"c2m13",from:"tingting",time:"21:14",text:"咱们小区门口那家便利店，关东煮还是萝卜最好吃。"},
+    {id:"c2m14",from:"azhe",time:"21:15",text:"你不是在公司吗？"},
+    {id:"c2m15",from:"tingting",time:"21:16",text:"同事带回来的，我随口一说。"},
+    {id:"c2m16",from:"tingting",time:"21:47",type:"voice",dur:"12″",text:"我方案还没改完，你们别吵我。（背景音：足球解说——「球进了！」）"},
+    {id:"c2m17",from:"azhe",time:"21:50",type:"image",text:"战绩截图",sub:"图片 · 对局结算，时间21:50"},
+    {id:"c2m18",from:"lele",time:"22:05",type:"image",text:"到老家了，我妈炖了汤",sub:"图片 · 家里的餐桌"},
+    {id:"c2m19",from:"tingting",time:"22:20",text:"谁把我拖鞋放阳台了？"},
+    {id:"c2m20",from:"xiaoman",time:"22:21",text:"你回去了？"},
+    {id:"c2m21",from:"tingting",time:"22:22",text:"我猜的，上次就放阳台。"},
+    {id:"c2m22",from:"azhe",time:"22:40",type:"image",text:"三连胜！",sub:"图片 · 对局结算，时间22:40"},
+    {id:"c2m23",from:"tingting",time:"23:05",text:"我下班了，打车回。"},
+    {id:"c2m24",from:"xiaoman",time:"23:32",text:"我到家了。投影仪怎么开不了机？"},
+    {id:"c2m25",from:"azhe",time:"23:33",text:"啊？下午不还好好的。"},
+    {id:"c2m28",from:"tingting",time:"23:33",text:"镜头裂了当然开不了，修一下得八百吧。"},
+    {id:"c2m29",from:"xiaoman",time:"23:34",text:"我还没说镜头裂了，你怎么知道？还知道八百？"},
+    {id:"c2m30",from:"tingting",time:"23:35",text:"我猜的，投影仪坏了不都这样。"},
+    {id:"c2m31",from:"azhe",time:"23:37",text:"我整晚在房间开黑，战绩图的时间都能对上。"},
+    {id:"c2m32",from:"lele",time:"23:38",text:"我在老家，车票都发了。"},
+    {id:"c2m33",from:"xiaoman",time:"23:40",text:"维修店刚回我，换镜头正好八百。"}
+  ],
+  rebuttals:{
+    xiaoman:"小满瞪大眼睛：投影仪是我买的，我弄坏它干嘛？而且我整晚在朋友家吃火锅！",
+    azhe:"阿哲甩出战绩图：我整晚在房间开黑，结算时间一张接一张，我哪有空去客厅？",
+    lele:"乐乐发来定位：我人在老家，高铁票都发群里了，我隔空弄坏的？"
+  },
+  reveal:[
+    "21:14，婷婷说「咱们小区门口那家便利店关东煮好吃」——她声称在公司加班，却吃到了小区门口的关东煮。她其实回了家。",
+    "21:47她的语音里有足球解说「球进了」——客厅电视正播着球赛（小满19:21说过没关）。她发语音时，人就在客厅。",
+    "23:32小满只说「开不了机」，婷婷立刻接「镜头裂了，修一下得八百」——裂没裂、多少钱，她全知道，因为就是她碰裂的。",
+    "乐乐回了老家，阿哲整晚开黑有战绩图，小满在朋友家。进过客厅的，只有婷婷。"
+  ],
+  confession:"婷婷低头：我提前下班回家想看电影，搬投影仪时磕到了桌角……怕你们让我赔，就装作一直在加班。八百我出，对不起。"
+},
+{
+  id:"c3", title:"被调包的钢笔", group:"高三（2）班聚会群", members:5, diff:"进阶",
+  desc:"送班主任的钢笔，打开礼盒却成了塑料圆珠笔。谁调了包？",
+  brief:"同学聚会，班长小洁准备了一支钢笔送给班主任，礼物内容保密。18:00 礼盒放在包间靠窗桌上，19:15 锁进柜子，20:30 打开——里面是一支塑料圆珠笔。调包只可能发生在锁柜之前。",
+  suspects:[
+    {id:"xiaojie",name:"小洁",role:"班长",color:"#e8590c"},
+    {id:"abin",name:"阿斌",role:"老同学",color:"#1971c2"},
+    {id:"xiaotong",name:"晓彤",role:"摄影师",color:"#d6336c"},
+    {id:"zihao",name:"子豪",role:"老同学",color:"#2f9e44"},
+    {id:"meiling",name:"美玲",role:"老同学",color:"#7048e8"}
+  ],
+  culprit:"abin", key:["c3m14","c3m15","c3m21"],
+  hints:[
+    "调包发生在18:00到19:15之间。谁声称没到场，记录却显示他已经在了？",
+    "礼物是钢笔这件事，群里从没公布过。谁提前说漏了嘴？",
+    "晓彤的照片里，藏着谁站在礼盒旁边。"
+  ],
+  messages:[
+    {id:"c3m1",from:"xiaojie",time:"17:40",text:"包间订好了，靠窗那桌放礼物，别乱碰。"},
+    {id:"c3m2",from:"xiaojie",time:"17:42",text:"礼物是啥先保密，送老师时揭晓。"},
+    {id:"c3m3",from:"xiaotong",time:"17:43",text:"我和子豪陪小洁挑的，老师肯定喜欢。"},
+    {id:"c3m4",from:"zihao",time:"17:45",text:"对，就我俩知道是啥，你们别套话。"},
+    {id:"c3m5",from:"abin",time:"17:46",text:"神神秘秘的，我七点才到，你们先吃。"},
+    {id:"c3m6",from:"meiling",time:"17:47",text:"我加班，七点半到。"},
+    {id:"c3m7",from:"xiaojie",time:"18:00",type:"image",text:"礼盒放靠窗桌了",sub:"图片 · 红色礼盒，系着金色蝴蝶结"},
+    {id:"c3m8",from:"xiaotong",time:"18:05",text:"我到了，开始拍照，今晚我当摄影师。"},
+    {id:"c3m9",from:"zihao",time:"18:10",type:"voice",dur:"15″",text:"我在楼下点菜，视频连着呢，小洁你看菜单行不行。"},
+    {id:"c3m10",from:"xiaojie",time:"18:12",text:"看到了，就这几个菜。"},
+    {id:"c3m11",from:"xiaotong",time:"18:25",type:"image",text:"聚会花絮",sub:"图片 · 包间里三三两两聊天"},
+    {id:"c3m12",from:"xiaojie",time:"18:30",text:"老师说八点半到，大家先叙旧。"},
+    {id:"c3m14",from:"abin",time:"18:40",text:"靠窗那桌空调也太冷了，吹得我头疼。"},
+    {id:"c3m15",from:"xiaotong",time:"18:50",type:"image",text:"包间全景",sub:"图片 · 阿斌站在靠窗桌旁，红色礼盒就在他手边"},
+    {id:"c3m16",from:"xiaojie",time:"18:52",text:"阿斌你不是七点才到吗？"},
+    {id:"c3m17",from:"abin",time:"18:53",text:"我说的是我朋友七点到，我早到了。"},
+    {id:"c3m18",from:"zihao",time:"19:00",text:"菜点完了，我上楼了。"},
+    {id:"c3m19",from:"meiling",time:"19:05",type:"image",text:"我包里有支圆珠笔",sub:"图片 · 塑料圆珠笔，学校小卖部同款"},
+    {id:"c3m20",from:"xiaojie",time:"19:15",text:"礼盒我锁柜子里了，钥匙我拿着，等老师来再开。"},
+    {id:"c3m24",from:"meiling",time:"19:30",text:"我到了！老师还没来吧？"},
+    {id:"c3m25",from:"xiaotong",time:"19:35",type:"image",text:"美玲进门",sub:"图片 · 美玲刚推门进来"},
+    {id:"c3m21",from:"abin",time:"20:05",text:"老师肯定喜欢那支钢笔，多有纪念意义。"},
+    {id:"c3m22",from:"zihao",time:"20:06",text:"你怎么知道是钢笔？小洁没在群里说过。"},
+    {id:"c3m23",from:"abin",time:"20:07",text:"猜的，送老师不都送钢笔。"},
+    {id:"c3m26",from:"xiaojie",time:"20:30",text:"老师到了，我开柜子拿礼盒。"},
+    {id:"c3m27",from:"xiaojie",time:"20:36",text:"不对，盒子里是塑料圆珠笔，钢笔不见了！"},
+    {id:"c3m28",from:"meiling",time:"20:37",type:"image",text:"我包里那支还在",sub:"图片 · 圆珠笔还在包里"},
+    {id:"c3m29",from:"xiaotong",time:"20:38",text:"我照片连着拍了一晚上，没离开过包间。"},
+    {id:"c3m30",from:"zihao",time:"20:39",text:"点菜时我一直和班长视频，之后才上楼。"},
+    {id:"c3m31",from:"abin",time:"20:40",text:"我就站靠窗桌边吹了会儿空调，啥也没碰。"},
+    {id:"c3m32",from:"xiaojie",time:"20:42",text:"礼盒的金色丝带系法变了，我系的是蝴蝶结，现在是死结。"}
+  ],
+  rebuttals:{
+    xiaojie:"小洁气笑了：礼物是我买的、盒子是我锁的，我调包自己的礼物？",
+    xiaotong:"晓彤翻出相册：一晚上我照片没断过，每张都有时间，我哪有机会碰礼盒？",
+    zihao:"子豪摊手：我知道是钢笔不假，可我点菜时全程和班长视频，上楼时礼盒都快锁了。",
+    meiling:"美玲把包倒出来：我包里那支圆珠笔还在，而且我19:30才到，礼盒19:15就锁了！"
+  },
+  reveal:[
+    "阿斌17:46说「我七点才到」，18:40却抱怨「靠窗那桌空调太冷」——他不但早到了，还就站在放礼盒的那张桌子边。",
+    "晓彤18:50的包间全景照片里，阿斌站在靠窗桌旁，红色礼盒就在他手边。调包窗口（18:00–19:15）内，他是唯一靠近礼盒又无人盯着的人。",
+    "20:05阿斌说「老师肯定喜欢那支钢笔」——礼物内容从没在群里公布，只有小洁、晓彤、子豪知道。他知道，是因为他打开过盒子。",
+    "美玲19:30才到，礼盒19:15已锁柜；子豪全程视频点菜；晓彤连拍一晚。只剩阿斌。"
+  ],
+  confession:"阿斌挠头：我看那钢笔挺贵，想着老师用不上，换支圆珠笔意思一下……钢笔在我车里，我这就去拿。班费我补双倍。"
+},
+{
+  id:"c4", title:"凌晨被卖的皮肤", group:"五黑上分群", members:5, diff:"进阶",
+  desc:"战队共享账号凌晨被登录，限量皮肤被卖。密码只有五个人知道。",
+  brief:"凌晨 2:17，战队共享账号被登录，限量皮肤被挂单卖掉。账号密码只有群里五个人知道。谁半夜没睡，还知道得太多了？",
+  suspects:[
+    {id:"laomao",name:"老猫",role:"队长",color:"#e8590c"},
+    {id:"xiaok",name:"小K",role:"打野",color:"#1971c2"},
+    {id:"alang",name:"阿浪",role:"射手",color:"#d6336c"},
+    {id:"daxiong",name:"大熊",role:"上单 · 夜班",color:"#2f9e44"},
+    {id:"tangtang",name:"糖糖",role:"辅助 · 赶论文",color:"#7048e8"}
+  ],
+  culprit:"alang", key:["c4m3","c4m19","c4m21"],
+  hints:[
+    "谁说自己睡了，系统消息却证明他半夜醒着？",
+    "皮肤被卖这件事，是谁在队长公布之前就知道了？",
+    "挂单价888这个数字，今晚在群里出现过几次？分别是谁说的？"
+  ],
+  messages:[
+    {id:"c4m1",from:"laomao",time:"21:45",text:"明天比赛，今晚都早点睡，共享账号别乱登。"},
+    {id:"c4m2",from:"daxiong",time:"21:50",text:"我这月房租还没凑齐，愁死了。"},
+    {id:"c4m3",from:"alang",time:"21:52",text:"咱们那限量皮肤要是卖，888肯定秒出。"},
+    {id:"c4m4",from:"xiaok",time:"21:53",text:"888？市价至少一千二，你别瞎估。"},
+    {id:"c4m5",from:"alang",time:"22:15",text:"我先睡了，手机静音，明天见。"},
+    {id:"c4m6",from:"daxiong",time:"22:16",text:"我夜班，凌晨三点下班，别指望我。"},
+    {id:"c4m7",from:"tangtang",time:"22:18",text:"我赶论文，通宵，群里我看着。"},
+    {id:"c4m8",from:"xiaok",time:"22:40",type:"image",text:"战绩截图",sub:"图片 · 对局结算，22:40"},
+    {id:"c4m9",from:"tangtang",time:"23:05",text:"论文写一半了，咖啡续命。"},
+    {id:"c4m10",from:"laomao",time:"23:30",text:"我睡了，有事打电话。"},
+    {id:"c4m11",from:"xiaok",time:"00:20",text:"还差一把上王者，谁来？"},
+    {id:"c4m12",from:"tangtang",time:"00:21",text:"我论文呢，你自己打。"},
+    {id:"c4m13",from:"daxiong",time:"00:45",type:"image",text:"夜班打卡",sub:"图片 · 工厂车间，00:45"},
+    {id:"c4m14",from:"xiaok",time:"01:10",type:"image",text:"对局结算",sub:"图片 · 01:10，还差一把"},
+    {id:"c4m15",from:"tangtang",time:"01:40",text:"论文交了，我也睡了。"},
+    {id:"c4m16",from:"xiaok",time:"01:55",text:"我也睡了，明天再上分。"},
+    {id:"c4m19",from:"sys",time:"02:05",text:"阿浪撤回了一条消息"},
+    {id:"c4m20",from:"sys",time:"02:17",text:"战队助手：共享账号于02:17在本市登录"},
+    {id:"c4m21",from:"alang",time:"02:20",text:"皮肤卖了就卖了呗，再买一个。"},
+    {id:"c4m22",from:"tangtang",time:"02:21",text:"什么皮肤？你不是睡了吗？"},
+    {id:"c4m23",from:"alang",time:"02:22",text:"我做梦呢，梦话。"},
+    {id:"c4m24",from:"laomao",time:"02:40",text:"都醒醒！共享账号02:17被登录，限量皮肤被卖了，挂单价888。"},
+    {id:"c4m25",from:"xiaok",time:"02:41",text:"888？这皮肤市价至少一千二，谁这么贱卖？"},
+    {id:"c4m26",from:"daxiong",time:"02:42",text:"我在夜班，打卡图发过，车间里没电脑。"},
+    {id:"c4m27",from:"tangtang",time:"02:43",text:"我一点四十交的论文，提交记录能查，交完就睡了。"},
+    {id:"c4m28",from:"laomao",time:"02:45",text:"卖家挂单备注写着「急出，888不议价」。"},
+    {id:"c4m29",from:"alang",time:"02:46",text:"我真睡了，刚才那是梦游发的。"},
+    {id:"c4m30",from:"xiaok",time:"02:48",text:"梦游还能撤回消息？"}
+  ],
+  rebuttals:{
+    laomao:"老猫黑着脸：账号是我管的，皮肤是我充的，我卖它还半夜通知你们？",
+    xiaok:"小K甩出战绩：我打到01:55才睡，自己的号都没上王者，我登共享号卖皮肤？",
+    daxiong:"大熊发来车间照片：我欠房租不假，可我整晚在工厂夜班，车间连电脑都没有！",
+    tangtang:"糖糖发来论文提交记录：01:40提交，系统时间改不了。交完我就睡了。"
+  },
+  reveal:[
+    "阿浪22:15说「我先睡了，手机静音」，02:05系统却显示「阿浪撤回了一条消息」——他半夜醒着，还发了又撤。",
+    "02:20阿浪说「皮肤卖了就卖了」——队长02:40才公布皮肤被卖。在那之前，群里没人提过皮肤，他却已经知道了。",
+    "挂单价888，正是阿浪21:52亲口估的价：「888肯定秒出」。小K当时还说市价至少一千二。贱卖的人，就是估价的人。",
+    "大熊在工厂夜班，糖糖有论文提交记录，小K打到01:55。凌晨醒着、知道皮肤被卖、定价888的，只有阿浪。"
+  ],
+  confession:"阿浪蔫了：我欠了网贷，想着皮肤卖了先补窟窿，下个月再买回来……888是我随口定的价，没想到秒出。钱我退回来，皮肤我赎。"
+},
+{
+  id:"c5", title:"奶奶的转账", group:"相亲相爱一家人（6）", members:6, diff:"困难",
+  desc:"奶奶账号转出 2000 元给表姐，奶奶说不是她转的。谁动了她的手机？",
+  brief:"家族群里，奶奶的账号给表姐小敏转了 2000 元，备注「奶奶给你的」。奶奶说她根本不会转账。支付密码全家都知道——但那天下午，奶奶的手机在谁手里？",
+  suspects:[
+    {id:"xiaomin",name:"小敏",role:"表姐",color:"#d6336c"},
+    {id:"aqiang",name:"阿强",role:"表哥",color:"#1971c2"},
+    {id:"xiaoyi",name:"小姨",role:"小姨",color:"#e8590c"},
+    {id:"jiujiu",name:"舅舅",role:"舅舅 · 出差中",color:"#2f9e44"},
+    {id:"xiaoyu",name:"小宇",role:"表弟 · 学生",color:"#7048e8"}
+  ],
+  extraSpeakers:[{id:"nainai",name:"奶奶",role:"",color:"#868e96"}],
+  culprit:"xiaomin", key:["c5m11","c5m12","c5m16"],
+  hints:[
+    "转账发生的那段时间，奶奶的手机在谁手里？谁声称已经还了手机，记录却对不上？",
+    "看转账备注的措辞——奶奶自己写备注，会这样称呼自己吗？",
+    "有一张猫的照片，拍下了一个人不该在的地方。"
+  ],
+  messages:[
+    {id:"c5m1",from:"nainai",time:"13:30",type:"voice",dur:"9″",text:"周末都来家里吃饭，我炖排骨。"},
+    {id:"c5m2",from:"aqiang",time:"13:32",text:"奶奶我带水果。"},
+    {id:"c5m3",from:"xiaoyi",time:"13:35",text:"我带凉菜。"},
+    {id:"c5m4",from:"xiaomin",time:"13:40",text:"我下午去奶奶家，帮她清手机内存，卡得不行。"},
+    {id:"c5m5",from:"xiaomin",time:"14:02",text:"到了，奶奶手机在我这儿，清完还她。"},
+    {id:"c5m6",from:"jiujiu",time:"14:10",type:"image",text:"我在外地出差，周末赶回来",sub:"图片 · 高铁站，14:10"},
+    {id:"c5m7",from:"xiaoyu",time:"14:15",text:"我在学校上课，晚上才回。"},
+    {id:"c5m11",from:"xiaomin",time:"14:20",type:"image",text:"奶奶家的猫",sub:"图片 · 猫趴在奶奶家沙发上"},
+    {id:"c5m12",from:"nainai",time:"14:26",type:"transfer",text:"转账 ¥2000 给小敏",sub:"备注：奶奶给你的"},
+    {id:"c5m13",from:"xiaomin",time:"14:28",text:"谢谢奶奶！零花钱收到了。"},
+    {id:"c5m14",from:"xiaomin",time:"14:30",text:"手机我14:10就还给奶奶了，我早走了。"},
+    {id:"c5m15",from:"aqiang",time:"14:32",text:"奶奶偏心，我也要零花钱。"},
+    {id:"c5m16",from:"nainai",time:"15:00",type:"voice",dur:"14″",text:"我没转钱啊，我都不会转账。手机下午一直在小敏那儿清内存。"},
+    {id:"c5m17",from:"xiaoyi",time:"15:02",text:"妈你别急，慢慢说。"},
+    {id:"c5m18",from:"xiaomin",time:"15:05",text:"奶奶记糊涂了吧，是她让我转的。"},
+    {id:"c5m19",from:"jiujiu",time:"15:07",text:"妈的支付密码是她生日，家里人都知道。"},
+    {id:"c5m20",from:"xiaoyu",time:"15:09",text:"我在学校，老师能作证。"},
+    {id:"c5m21",from:"aqiang",time:"15:10",type:"image",text:"我下午在公司开会",sub:"图片 · 会议纪要，14:00–15:00"},
+    {id:"c5m22",from:"xiaoyi",time:"15:12",type:"image",text:"我在超市买菜",sub:"图片 · 小票时间14:26"},
+    {id:"c5m23",from:"xiaomin",time:"15:15",text:"备注「奶奶给你的」不就是奶奶写的吗？"},
+    {id:"c5m24",from:"nainai",time:"15:17",type:"voice",dur:"11″",text:"我写备注只会写「给小敏」，哪会写「奶奶给你的」。"}
+  ],
+  rebuttals:{
+    aqiang:"阿强发来会议纪要：我一下午在公司开会，14:00到15:00，纪要上有我签名！",
+    xiaoyi:"小姨甩出小票：14:26我正在超市结账，小票时间清清楚楚，我没去妈家。",
+    jiujiu:"舅舅发来车票：我在外地出差，知道密码有什么用？我连妈的手机都摸不着。",
+    xiaoyu:"小宇委屈：我在学校上课，老师能作证。再说钱是转给表姐的，我图什么？"
+  },
+  reveal:[
+    "14:02小敏说「奶奶手机在我这儿」，14:26转账发生，奶奶15:00的语音也证实：手机下午一直在小敏那儿。",
+    "小敏14:30声称「手机14:10就还了，我早走了」，可14:20她还发了奶奶家猫的照片——她当时根本没走，还在奶奶家。",
+    "转账备注是「奶奶给你的」。奶奶自己写，只会写「给小敏」；用第三人称写「奶奶给你的」，是拿着奶奶手机的人写的。",
+    "阿强在开会，小姨在超市，舅舅在外地，小宇在学校。能摸到奶奶手机的，只有小敏。"
+  ],
+  confession:"小敏哭了：我这个月信用卡还不上，想着先借奶奶两千周转，下月发工资就还……我不该动奶奶手机，我现在就转回去。"
+},
+{
+  id:"c6", title:"消失的手办", group:"雾桥拼车群（6）", members:6, diff:"地狱",
+  desc:"剧本杀结束后，店里限量手办不见了。休息的 10 分钟，谁离开了房间？",
+  brief:"剧本杀店里，展示柜的限量手办在散场后不见了。柜子没锁，但开本期间所有人都在房间里——唯一的空档，是 21:00 休息的那 10 分钟。那 10 分钟，谁不在房间，也不在前台？",
+  suspects:[
+    {id:"haozi",name:"浩子",role:"玩家",color:"#1971c2"},
+    {id:"wenwen",name:"雯雯",role:"玩家",color:"#d6336c"},
+    {id:"laochen",name:"老陈",role:"玩家 · 手办收藏家",color:"#2f9e44"},
+    {id:"xiaolu",name:"小鹿",role:"玩家",color:"#e8590c"},
+    {id:"amay",name:"阿May",role:"DM（主持人）",color:"#7048e8"},
+    {id:"qiangge",name:"强哥",role:"玩家",color:"#0ca678"}
+  ],
+  culprit:"haozi", key:["c6m16","c6m24","c6m27"],
+  hints:[
+    "休息的10分钟里，四个人的位置都有照片证明。剩下两个人，一个在前台，另一个呢？",
+    "有人对厕所的描述，和开本前DM的通知对不上。",
+    "散场后有人发了一张手办照片。仔细看照片的背景说明。"
+  ],
+  messages:[
+    {id:"c6m1",from:"amay",time:"19:00",text:"今晚本子《雾桥》，六人到齐，手机静音，休息时再看群。"},
+    {id:"c6m2",from:"wenwen",time:"19:02",type:"image",text:"到店了",sub:"图片 · 今晚的拼车海报，写着日期和店名"},
+    {id:"c6m3",from:"haozi",time:"19:05",text:"我到了，展示柜那个限量手办真帅，底座编号007。"},
+    {id:"c6m4",from:"laochen",time:"19:06",text:"我是手办收藏家，家里一柜子，这个我找了三年。"},
+    {id:"c6m5",from:"xiaolu",time:"19:08",text:"我带了奶茶，休息时分。"},
+    {id:"c6m6",from:"qiangge",time:"19:10",text:"我欠店里两次拼车费了，今晚一起结。"},
+    {id:"c6m7",from:"amay",time:"19:12",text:"提醒一下：二楼厕所停水，休息时去一楼。"},
+    {id:"c6m8",from:"amay",time:"19:15",text:"开本了，群里安静。"},
+    {id:"c6m9",from:"amay",time:"21:00",text:"休息10分钟，都别走远，21:10继续。"},
+    {id:"c6m10",from:"wenwen",time:"21:01",type:"image",text:"休息啦",sub:"图片 · 我和老陈、小鹿在房间喝奶茶"},
+    {id:"c6m11",from:"laochen",time:"21:02",text:"奶茶不错，雯雯咱俩对一下线索。"},
+    {id:"c6m12",from:"xiaolu",time:"21:03",text:"强哥也在房间，他在给手机充电。"},
+    {id:"c6m13",from:"qiangge",time:"21:04",type:"image",text:"充电中",sub:"图片 · 充电的手机和奶茶，房间桌上"},
+    {id:"c6m14",from:"amay",time:"21:05",text:"我在前台结账，浩子呢？"},
+    {id:"c6m16",from:"haozi",time:"21:14",text:"我去二楼厕所了，水好大，洗了把脸。"},
+    {id:"c6m17",from:"amay",time:"21:15",text:"二楼停水了，我开本前说过。"},
+    {id:"c6m18",from:"haozi",time:"21:16",text:"我说错了，一楼，水好大。"},
+    {id:"c6m19",from:"amay",time:"21:20",text:"人齐了，继续开本。"},
+    {id:"c6m20",from:"amay",time:"22:40",text:"本子结束，复盘完了，辛苦大家。"},
+    {id:"c6m21",from:"laochen",time:"22:42",text:"这本子后劲大，我得缓缓。"},
+    {id:"c6m22",from:"amay",time:"22:45",text:"等一下，前台少了件东西，都先别走。"},
+    {id:"c6m24",from:"haozi",time:"22:46",text:"手办我没拿，我就看了一眼。"},
+    {id:"c6m25",from:"wenwen",time:"22:47",text:"May还没说少了什么，你怎么知道是手办？"},
+    {id:"c6m26",from:"haozi",time:"22:48",text:"猜的，店里就手办值钱。"},
+    {id:"c6m27",from:"haozi",time:"22:50",type:"image",text:"网上找的图，真帅",sub:"图片 · 手办特写，背景是店里柜台，右下角露出今晚的拼车海报"},
+    {id:"c6m28",from:"xiaolu",time:"22:51",text:"这图背景有今晚的海报，是你今晚在店里拍的吧？"},
+    {id:"c6m29",from:"haozi",time:"22:52",text:"随手拍的，看看不行吗？"},
+    {id:"c6m30",from:"laochen",time:"22:55",text:"休息时我和雯雯、小鹿、强哥都在房间，照片能证明。"},
+    {id:"c6m31",from:"amay",time:"22:56",text:"我在前台结账，展示柜在前台侧面，我当时背对着柜子。"},
+    {id:"c6m32",from:"qiangge",time:"22:58",text:"我充电的手机一直放房间，我人没出去过。"},
+    {id:"c6m33",from:"amay",time:"23:00",text:"柜子没锁。休息那10分钟，只有浩子不在房间，也不在前台。"}
+  ],
+  rebuttals:{
+    wenwen:"雯雯翻出自拍：休息时我和老陈、小鹿都在房间喝奶茶，照片时间21:01。",
+    laochen:"老陈叹气：我找这手办三年不假，可休息时我一直和雯雯对线索，照片里有我。",
+    xiaolu:"小鹿举手：我带奶茶来的，休息时分奶茶，四个人都在房间，我哪有空去前台？",
+    amay:"阿May摇头：我是DM，手办丢了我要赔店里的。我在前台结账，账单时间能对上。",
+    qiangge:"强哥苦笑：我欠拼车费不假，可我手机在房间充电，我人一步没出去。"
+  },
+  reveal:[
+    "休息的10分钟里，雯雯、老陈、小鹿、强哥都在房间，有照片互证；阿May在前台结账。只有浩子不知去向。",
+    "浩子21:14说「去二楼厕所，水好大」——可阿May开本前通知过：二楼停水。他根本没去厕所，他在给自己编行踪。",
+    "22:45阿May只说「少了件东西」，浩子立刻接「手办我没拿」——他提前知道丢的是手办。",
+    "他发的「网上找的图」里，背景是店里柜台，右下角露出今晚的拼车海报——这是他今晚近距离拍的手办，就在下手前后。"
+  ],
+  confession:"浩子把包打开，手办在里面：休息时我看柜子没锁，May又背对着……我一时鬼迷心窍。手办还你们，拼车费我双倍。"
+}
+];
+
+/* ============ state ============ */
+var SAVE_KEY = "chat-detective-v1";
+var save = { stars:{}, attempts:{} };
+try { var raw = localStorage.getItem(SAVE_KEY); if (raw) save = JSON.parse(raw); } catch(e){}
+if (!save.stars) save.stars = {};
+if (!save.attempts) save.attempts = {};
+function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e){} }
+
+var cur = null;        // current case object
+var attempt = null;    // {marked:[], cred:3, hints:0}
+var selSuspect = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function personOf(c, id){
+  var all = c.suspects.concat(c.extraSpeakers || []);
+  for (var i=0;i<all.length;i++) if (all[i].id===id) return all[i];
+  return {id:id,name:id,color:"#868e96"};
+}
+function isUnlocked(idx){
+  if (idx===0) return true;
+  if ((save.stars[CASES[idx-1].id]||0) > 0) return true;
+  if ((save.stars[CASES[idx].id]||0) > 0 || save.attempts[CASES[idx].id]) return true;
+  if (idx===1 && (save.stars.c1||0) > 0) return true; /* legacy: old case 1 solved */
+  return false;
+}
+function totalStars(){ var t=0; for (var k in save.stars) t+=save.stars[k]; return t; }
+function solvedCount(){ var t=0; CASES.forEach(function(c){ if((save.stars[c.id]||0)>0) t++; }); return t; }
+function rankName(){
+  var s = totalStars();
+  if (s>=16) return "名侦探";
+  if (s>=11) return "王牌侦探";
+  if (s>=6) return "资深侦探";
+  if (s>=1) return "正式侦探";
+  return "见习侦探";
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2200);
+}
+/* tiny click sound, created on first user tap */
+var audioCtx = null;
+function blip(freq){
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq || 660;
+    g.gain.setValueAtTime(.06, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + .12);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + .13);
+  }catch(e){}
+}
+function heartSVG(off){
+  return '<svg class="heart'+(off?" off":"")+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.2 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+}
+function starsHTML(n){
+  var s=""; for (var i=1;i<=3;i++) s += i<=n ? "★" : '<span class="off">★</span>';
+  return s;
+}
+
+/* ============ home ============ */
+function renderHome(){
+  $("statSolved").textContent = (solvedCount() + ((save.stars.dyn1||0)>0?1:0)) + " / " + (CASES.length+1);
+  $("statStars").textContent = totalStars();
+  $("statRank").textContent = rankName();
+  var dynSt = save.stars.dyn1 || 0;
+  var dynAtt = (save.dyn && save.dyn.status==="playing") ? save.dyn : null;
+  var html = '<button class="case-card" id="dynCard" style="border-color:rgba(242,182,60,.55)">'
+    + '<div class="case-no" style="background:linear-gradient(145deg,#ffd43b,#f08c00)">审</div>'
+    + '<div class="case-main"><p class="case-name">动态审讯 · 午夜频率的空展柜</p>'
+    + '<p class="case-desc">实时群聊审讯：追问、甩证据、私聊、观察。嫌疑人会改口、包庇、退群，凶手会销毁证据。每局凶手可能不同。</p>'
+    + '<div class="case-meta"><span class="tag badge">动态 · 测试案</span>'
+    + '<span class="tag diff">难度 · 高难</span><span class="tag">6 名嫌疑人</span><span class="tag">21:00–23:00 · 12 轮</span>'
+    + (dynSt>0 ? '<span class="stars">'+starsHTML(dynSt)+'</span>' : "")
+    + (dynAtt ? '<span class="tag resume">进行中 · '+dynClock(dynAtt.round)+' · 剩余 '+(12-dynAtt.round)+' 轮</span>' : "")
+    + '</div></div><div class="case-arrow">›</div></button>';
+  CASES.forEach(function(c, idx){
+    var unlocked = isUnlocked(idx);
+    var st = save.stars[c.id] || 0;
+    var att = save.attempts[c.id];
+    html += '<button class="case-card'+(unlocked?"":" locked")+'" data-case="'+idx+'">'
+      + '<div class="case-no">'+(unlocked ? (idx+1) : "🔒")+'</div>'
+      + '<div class="case-main"><p class="case-name">'+(c.badge ? "新案" : "案件"+["一","二","三","四","五","六"][idx])+" · "+esc(c.title)+'</p>'
+      + '<p class="case-desc">'+(unlocked ? esc(c.desc) : "破解上一个案件后解锁。")+'</p>'
+      + '<div class="case-meta">'+(c.badge ? '<span class="tag badge">'+esc(c.badge)+'</span>' : "")
+      + '<span class="tag diff">难度 · '+esc(c.diff)+'</span>'
+      + '<span class="tag">'+c.suspects.length+' 名嫌疑人</span>'
+      + (st>0 ? '<span class="stars">'+starsHTML(st)+'</span>' : "")
+      + (att && st===0 ? '<span class="tag resume">进行中 · 信誉 '+att.cred+'/3</span>' : "")
+      + '</div></div><div class="case-arrow">›</div></button>';
+  });
+  $("caseList").innerHTML = html;
+  $("dynCard").addEventListener("click", openDynIntro);
+  var cards = $("caseList").querySelectorAll(".case-card[data-case]");
+  cards.forEach(function(card){
+    card.addEventListener("click", function(){
+      var idx = +card.getAttribute("data-case");
+      if (!isUnlocked(idx)) { toast("先破解上一个案件，才能解锁这一案"); return; }
+      openIntro(CASES[idx]);
+    });
+  });
+}
+function showScreen(name){
+  $("screen-home").classList.toggle("on", name==="home");
+  $("screen-chat").classList.toggle("on", name==="chat");
+  $("screen-dyn").classList.toggle("on", name==="dyn");
+  if (name==="home") renderHome();
+  window.scrollTo(0,0);
+}
+
+/* ============ intro ============ */
+function openIntro(c){
+  var st = save.stars[c.id] || 0;
+  var att = save.attempts[c.id];
+  var sus = c.suspects.map(function(s){
+    return '<div class="suspect" style="cursor:default"><div class="avatar" style="background:'+s.color+'">'+esc(s.name[0])+'</div>'
+      + '<div><b>'+esc(s.name)+'</b><span>'+esc(s.role)+'</span></div></div>';
+  }).join("");
+  $("introSheet").innerHTML =
+    '<button class="sheet-x" data-close="ovIntro" aria-label="关闭">✕</button>'
+    + '<h2>'+esc(c.title)+'</h2>'
+    + '<p class="sub">群聊「'+esc(c.group)+'」· 难度 '+esc(c.diff)+(st>0?' · 已破案 '+starsHTML(st):"")+'</p>'
+    + '<div class="rebuttal" style="margin-top:0">'+esc(c.brief)+'</div>'
+    + '<p class="sub" style="margin-bottom:2px"><b style="color:var(--ink)">嫌疑人</b>（'+c.suspects.length+' 人，凶手就在其中）</p>'
+    + '<div class="suspect-grid">'+sus+'</div>'
+    + '<p class="sub">'+(c.questions
+      ? "高难规则：人人都在撒谎，心虚不等于凶手。点消息气泡标记线索（最多6条），标中特定线索可解锁私聊。指认要答对三问——谁干的、怎么干的、为什么——且标中至少2条关键证据；答错任何一问都扣1点信誉，信誉归零失败。提示3次。"
+      : "点消息气泡标记线索（最多6条）。指认时：指对人 + 标中至少2条关键证据 = 破案；指错或证据不足扣1点信誉，信誉归零失败。提示每案3次。")+'</p>'
+    + '<button class="primary-btn" id="btnStartCase">'+(att ? "继续调查（信誉 "+att.cred+"/3）" : (st>0 ? "重新挑战" : "开始调查"))+'</button>'
+    + (att ? '<button class="ghost-btn" id="btnRestartCase">放弃进度，重新开始这一案</button>' : "");
+  $("ovIntro").classList.add("on");
+  bindClosers($("introSheet"));
+  $("btnStartCase").addEventListener("click", function(){
+    $("ovIntro").classList.remove("on");
+    startCase(c, false);
+  });
+  var rb = $("btnRestartCase");
+  if (rb) rb.addEventListener("click", function(){
+    delete save.attempts[c.id]; persist();
+    $("ovIntro").classList.remove("on");
+    startCase(c, true);
+  });
+}
+
+/* ============ chat ============ */
+function startCase(c, fresh){
+  cur = c;
+  if (!save.attempts[c.id] || fresh) {
+    save.attempts[c.id] = { marked:[], cred:3, hints:0, unlockedPrivate:false };
+    persist();
+  }
+  attempt = save.attempts[c.id];
+  if (attempt.unlockedPrivate === undefined) attempt.unlockedPrivate = false;
+  if (c.privateChat && attempt.marked.indexOf(c.privateChat.trigger) >= 0) attempt.unlockedPrivate = true;
+  $("chatGroupName").textContent = c.group;
+  $("chatGroupSub").textContent = c.title + " · " + c.members + " 人";
+  renderChat();
+  showScreen("chat");
+  $("chatScroll").scrollTop = 0;
+  if (attempt.cred <= 0) showFail();
+}
+function msgInner(m){
+  if (m.type === "redpacket")
+    return '<span class="special-card"><span class="special-icon rp-icon">¥</span><span class="special-main"><b>'+esc(m.text)+'</b><span>'+esc(m.sub||"")+'</span></span></span>';
+  if (m.type === "transfer")
+    return '<span class="special-card"><span class="special-icon tf-icon">⇄</span><span class="special-main"><b>'+esc(m.text)+'</b><span>'+esc(m.sub||"")+'</span></span></span>';
+  if (m.type === "file")
+    return '<span class="special-card"><span class="special-icon file-icon">▤</span><span class="special-main"><b>'+esc(m.text)+'</b><span>'+esc(m.sub||"")+'</span></span></span>';
+  if (m.type === "image")
+    return '<span class="special-card"><span class="special-icon img-icon">▦</span><span class="special-main"><b>'+esc(m.text)+'</b><span>'+esc(m.sub||"")+'</span></span></span>';
+  if (m.type === "voice")
+    return '<span class="voice-row"><span class="voice-wave"><i style="height:7px"></i><i style="height:13px"></i><i style="height:18px"></i><i style="height:11px"></i><i style="height:15px"></i><i style="height:8px"></i></span><span class="voice-dur">'+esc(m.dur||"")+'</span></span>'
+      + '<span class="voice-text" style="display:block">转文字：'+esc(m.text)+'</span>';
+  return esc(m.text);
+}
+function renderChat(){
+  var html = '<div class="brief-card"><h3>案情简报</h3><p>'+esc(cur.brief)+'</p>'
+    + '<p class="tip">'+(cur.questions ? "人人撒谎，心虚的未必是凶手。点消息气泡标线索，标中特定线索解锁私聊 ↓" : "点任意消息气泡，把它标为线索 ↓")+'</p></div>';
+  var lastHour = null;
+  cur.messages.forEach(function(m, i){
+    var hour = m.time.split(":")[0];
+    if (hour !== lastHour) {
+      html += '<div class="time-sep"><span>'+esc(m.time)+'</span></div>';
+      lastHour = hour;
+    }
+    var marked = attempt.marked.indexOf(m.id) >= 0;
+    if (m.from === "sys") {
+      html += '<div class="sys-row"><button class="sys-pill'+(marked?" marked":"")+'" data-msg="'+m.id+'">'
+        + (marked ? "📌 " : "") + esc(m.text) + ' · ' + esc(m.time) + '</button></div>';
+    } else {
+      var p = personOf(cur, m.from);
+      html += '<div class="msg" style="animation-delay:'+Math.min(i*18,360)+'ms">'
+        + '<div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div>'
+        + '<div class="msg-body"><p class="msg-name">'+esc(p.name)+'<time>'+esc(m.time)+'</time></p>'
+        + '<button class="bubble'+(marked?" marked":"")+'" data-msg="'+m.id+'">'
+        + '<span class="pin-badge">📌 线索</span>' + msgInner(m) + '</button></div></div>';
+    }
+  });
+  html += '<p class="read-note">—— 聊天记录到此为止 · 凶手就在上面 ——</p>';
+  $("chatScroll").innerHTML = html;
+  var btns = $("chatScroll").querySelectorAll("[data-msg]");
+  btns.forEach(function(b){
+    b.addEventListener("click", function(){ toggleMark(b.getAttribute("data-msg")); });
+  });
+  renderBar();
+}
+function renderBar(){
+  $("clueCnt").textContent = attempt.marked.length;
+  $("hintCnt").textContent = 3 - attempt.hints;
+  var pb = $("btnPrivate");
+  if (cur && cur.privateChat) {
+    pb.classList.add("on");
+    pb.classList.toggle("unlocked", !!attempt.unlockedPrivate);
+    $("privateSub").textContent = attempt.unlockedPrivate
+      ? "已解锁 · " + personOf(cur, cur.privateChat.person).name
+      : "未解锁";
+  } else {
+    pb.classList.remove("on");
+  }
+  var h = "";
+  for (var i=0;i<3;i++) h += heartSVG(i >= attempt.cred);
+  $("credBox").innerHTML = h;
+  $("credBox").setAttribute("aria-label", "信誉值 " + attempt.cred + " / 3");
+}
+function toggleMark(id){
+  var i = attempt.marked.indexOf(id);
+  if (i >= 0) {
+    attempt.marked.splice(i,1);
+    blip(440);
+  } else {
+    if (attempt.marked.length >= 6) { toast("证据板最多放 6 条线索，先取消一条"); return; }
+    attempt.marked.push(id);
+    blip(760);
+    if (cur.privateChat && id === cur.privateChat.trigger && !attempt.unlockedPrivate) {
+      attempt.unlockedPrivate = true;
+      setTimeout(function(){
+        toast("解锁了与" + personOf(cur, cur.privateChat.person).name + "有关的私聊，点底栏「私聊」查看");
+        var pb = $("btnPrivate");
+        pb.classList.remove("pulse"); void pb.offsetWidth; pb.classList.add("pulse");
+        blip(1180);
+      }, 250);
+    }
+  }
+  persist();
+  var el = $("chatScroll").querySelector('[data-msg="'+id+'"]');
+  if (el) {
+    var marked = attempt.marked.indexOf(id) >= 0;
+    el.classList.toggle("marked", marked);
+    if (el.classList.contains("sys-pill")) {
+      var m = cur.messages.filter(function(x){return x.id===id;})[0];
+      el.textContent = (marked ? "📌 " : "") + m.text + " · " + m.time;
+    }
+  }
+  renderBar();
+}
+function keyFound(){
+  return cur.key.filter(function(id){ return attempt.marked.indexOf(id) >= 0; }).length;
+}
+
+/* ============ sheets ============ */
+function bindClosers(root){
+  root.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click", function(){ $(b.getAttribute("data-close")).classList.remove("on"); });
+  });
+}
+["ovIntro","ovEvidence","ovHint","ovAccuse","ovPrivate"].forEach(function(id){
+  $(id).addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
+});
+
+function openEvidence(){
+  var items = attempt.marked.map(function(id){
+    var m = cur.messages.filter(function(x){return x.id===id;})[0];
+    if (!m) return "";
+    var isSys = m.from === "sys";
+    var p = isSys ? {name:"系统",color:"#868e96"} : personOf(cur, m.from);
+    var text = m.type==="voice" ? "语音转文字：" + m.text
+      : (m.sub ? m.text + "（" + m.sub + "）" : m.text);
+    return '<div class="clue-item"><div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div>'
+      + '<div class="clue-main"><b>'+esc(p.name)+'</b><time>'+esc(m.time)+'</time><p>'+esc(text)+'</p></div>'
+      + '<div class="clue-acts"><button class="mini-btn" data-jump="'+id+'">定位</button>'
+      + '<button class="mini-btn rm" data-unmark="'+id+'">移除</button></div></div>';
+  }).join("");
+  $("evidenceSheet").innerHTML =
+    '<button class="sheet-x" data-close="ovEvidence" aria-label="关闭">✕</button>'
+    + '<h2>证据板</h2><p class="sub">已标记 '+attempt.marked.length+' / 6 条。破案需要其中至少 2 条是关键证据——关键证据不会提前告诉你是哪几条。</p>'
+    + (items || '<div class="empty-note">还没有标记线索。<br>回到聊天记录，点可疑的消息气泡。</div>');
+  $("ovEvidence").classList.add("on");
+  bindClosers($("evidenceSheet"));
+  $("evidenceSheet").querySelectorAll("[data-jump]").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("ovEvidence").classList.remove("on");
+      var el = $("chatScroll").querySelector('[data-msg="'+b.getAttribute("data-jump")+'"]');
+      if (el) {
+        el.scrollIntoView({block:"center", behavior:"smooth"});
+        el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+      }
+    });
+  });
+  $("evidenceSheet").querySelectorAll("[data-unmark]").forEach(function(b){
+    b.addEventListener("click", function(){
+      toggleMark(b.getAttribute("data-unmark"));
+      openEvidence();
+    });
+  });
+}
+
+function openHint(){
+  var used = cur.hints.slice(0, attempt.hints);
+  var html = '<button class="sheet-x" data-close="ovHint" aria-label="关闭">✕</button>'
+    + '<h2>提示</h2><p class="sub">每案 3 次提示，只指方向，不给答案。用掉的提示会留在这里。</p>';
+  used.forEach(function(h, i){
+    html += '<div class="hint-item"><b>提示 '+(i+1)+'</b><br>'+esc(h)+'</div>';
+  });
+  if (attempt.hints < 3) {
+    html += '<button class="primary-btn" id="btnUseHint">使用第 '+(attempt.hints+1)+' 次提示（剩余 '+(3-attempt.hints)+' 次）</button>';
+  } else {
+    html += '<div class="empty-note">提示用完了。剩下的，靠推理。</div>';
+  }
+  $("hintSheet").innerHTML = html;
+  $("ovHint").classList.add("on");
+  bindClosers($("hintSheet"));
+  var b = $("btnUseHint");
+  if (b) b.addEventListener("click", function(){
+    attempt.hints++; persist(); renderBar(); blip(880); openHint();
+  });
+}
+
+function openPrivate(){
+  if (!cur.privateChat) return;
+  var pc = cur.privateChat;
+  if (!attempt.unlockedPrivate) {
+    $("privateSheet").innerHTML =
+      '<button class="sheet-x" data-close="ovPrivate" aria-label="关闭">✕</button>'
+      + '<h2>私聊未解锁</h2>'
+      + '<p class="sub">群里有人有句话不方便说。回到聊天记录，把那条消息标为线索，就能解锁这段私聊。</p>'
+      + '<button class="primary-btn" data-close="ovPrivate">回去找那句话</button>';
+    $("ovPrivate").classList.add("on");
+    bindClosers($("privateSheet"));
+    return;
+  }
+  var msgs = pc.messages.map(function(m){
+    var p = pc.people[m.from] || {name:m.from,color:"#868e96"};
+    return '<div class="pm"><div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div>'
+      + '<div class="pm-body"><p class="pm-name">'+esc(p.name)+'<time>'+esc(m.time)+'</time></p>'
+      + '<div class="pm-bubble">'+esc(m.text)+(m.sub ? '<span class="sub">'+esc(m.sub)+'</span>' : "")+'</div></div></div>';
+  }).join("");
+  $("privateSheet").innerHTML =
+    '<button class="sheet-x" data-close="ovPrivate" aria-label="关闭">✕</button>'
+    + '<h2>'+esc(pc.title)+'</h2>'
+    + '<p class="sub">'+esc(pc.note)+'</p>'
+    + msgs
+    + '<button class="ghost-btn" data-close="ovPrivate">关闭私聊</button>';
+  $("ovPrivate").classList.add("on");
+  bindClosers($("privateSheet"));
+}
+
+var selHow = null, selWhy = null;
+function openAccuse(){
+  selSuspect = null; selHow = null; selWhy = null;
+  var sus = cur.suspects.map(function(s){
+    return '<button class="suspect" data-sus="'+s.id+'"><div class="avatar" style="background:'+s.color+'">'+esc(s.name[0])+'</div>'
+      + '<div><b>'+esc(s.name)+'</b><span>'+esc(s.role)+'</span></div></button>';
+  }).join("");
+  var qHtml = "";
+  if (cur.questions) {
+    ["how","why"].forEach(function(k){
+      var q = cur.questions[k];
+      qHtml += '<p class="q-label">'+esc(q.label)+'</p><div class="q-opts">'
+        + q.options.map(function(o){
+            return '<button class="q-opt" data-q="'+k+'" data-opt="'+o.id+'">'+esc(o.text)+'</button>';
+          }).join("")
+        + '</div>';
+    });
+  }
+  $("accuseSheet").innerHTML =
+    '<button class="sheet-x" data-close="ovAccuse" aria-label="关闭">✕</button>'
+    + '<h2>指认凶手</h2>'
+    + '<p class="sub">你已标记 '+attempt.marked.length+' 条线索。'
+    + (cur.questions
+      ? "三问全答对，且标记中至少 2 条关键证据，才算破案；答错任何一问，对方当场反驳，信誉 -1（当前 "+attempt.cred+"/3）。不会告诉你错在哪一问。"
+      : "指对人且其中至少 2 条是关键证据，破案；否则对方当场反驳，信誉 -1（当前 "+attempt.cred+"/3）。")
+    + '</p>'
+    + (cur.questions ? '<p class="q-label">第一问 · 谁干的？</p>' : "")
+    + '<div class="suspect-grid">'+sus+'</div>'
+    + qHtml
+    + '<button class="primary-btn danger" id="btnDoAccuse" disabled>先完成指认</button>';
+  $("ovAccuse").classList.add("on");
+  bindClosers($("accuseSheet"));
+  function refreshBtn(){
+    var btn = $("btnDoAccuse");
+    var ready = selSuspect && (!cur.questions || (selHow && selWhy));
+    btn.disabled = !ready;
+    btn.textContent = ready
+      ? "指认「" + personOf(cur, selSuspect).name + "」就是凶手"
+      : (cur.questions ? "三问都答完才能指认" : "先选择一名嫌疑人");
+  }
+  $("accuseSheet").querySelectorAll("[data-sus]").forEach(function(b){
+    b.addEventListener("click", function(){
+      selSuspect = b.getAttribute("data-sus");
+      $("accuseSheet").querySelectorAll(".suspect").forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      refreshBtn();
+      blip(560);
+    });
+  });
+  $("accuseSheet").querySelectorAll("[data-opt]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-q");
+      if (k === "how") selHow = b.getAttribute("data-opt"); else selWhy = b.getAttribute("data-opt");
+      $("accuseSheet").querySelectorAll('[data-q="'+k+'"]').forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+      refreshBtn();
+      blip(560);
+    });
+  });
+  $("btnDoAccuse").addEventListener("click", doAccuse);
+}
+
+function doAccuse(){
+  if (!selSuspect) return;
+  if (cur.questions && (!selHow || !selWhy)) return;
+  $("ovAccuse").classList.remove("on");
+  var kf = keyFound();
+  var personRight = selSuspect === cur.culprit;
+  var answersRight = !cur.questions
+    || (selHow === cur.questions.how.correct && selWhy === cur.questions.why.correct);
+  if (personRight && answersRight && kf >= 2) { showSolved(kf); return; }
+  attempt.cred--;
+  persist(); renderBar();
+  blip(220);
+  if (attempt.cred <= 0) { showFail(); return; }
+  var p = personOf(cur, selSuspect);
+  var body;
+  if (personRight) {
+    body = '<div class="rebuttal"><div class="who">'+esc(p.name)+' 冷笑：</div>'
+      + '「你说的这一套，时间、手法、动机，哪一环对得上？证据呢？」<br><br>'
+      + '你的指认没能钉死他——可能是关键证据标得不够（已标中 '+kf+' / '+cur.key.length+' 条，至少需要 2 条）'
+      + (cur.questions ? "，也可能是手法或动机答错了" : "")
+      + '。回去再翻翻记录，把链条补完整。</div>';
+  } else {
+    body = '<div class="rebuttal"><div class="who">'+esc(p.name)+' 当场反驳：</div>'
+      + esc(cur.rebuttals[selSuspect] || "「不是我，你的证据对不上。」") + '</div>';
+  }
+  $("resultSheet").innerHTML =
+    '<h2>指认失败</h2>' + body
+    + '<p class="cred-loss">信誉 -1，剩余 ' + attempt.cred + ' / 3。再错 ' + attempt.cred + ' 次，案件就失败了。</p>'
+    + '<button class="primary-btn" id="btnBackToChat">回去继续查</button>';
+  $("ovResult").classList.add("on");
+  $("resultSheet").classList.remove("shake"); void $("resultSheet").offsetWidth;
+  $("resultSheet").classList.add("shake");
+  $("btnBackToChat").addEventListener("click", function(){ $("ovResult").classList.remove("on"); });
+}
+
+function showSolved(kf){
+  var stars = (attempt.cred >= 3 && kf >= cur.key.length) ? 3 : (attempt.cred >= 2 || kf >= cur.key.length) ? 2 : 1;
+  var prev = save.stars[cur.id] || 0;
+  if (stars > prev) save.stars[cur.id] = stars;
+  delete save.attempts[cur.id];
+  persist();
+  blip(990); setTimeout(function(){ blip(1320); }, 140);
+  var idx = CASES.indexOf(cur);
+  var hasNext = idx + 1 < CASES.length;
+  var steps = cur.reveal.map(function(r, i){
+    return '<div class="reveal-step"><div class="step-no">'+(i+1)+'</div><p>'+esc(r)+'</p></div>';
+  }).join("");
+  $("resultSheet").innerHTML =
+    '<div class="big-stars">'+starsHTML(stars)+'</div>'
+    + '<div class="result-title">破案！凶手是'+esc(personOf(cur, cur.culprit).name)+'</div>'
+    + '<p class="result-sub">关键证据标中 '+kf+' / '+cur.key.length+' · 信誉剩余 '+attempt.cred+' / 3'
+    + (stars===3 ? " · 完美推理！" : stars===2 ? " · 标中全部关键证据且不掉信誉可拿三星" : " · 少指错几次能拿更多星") + '</p>'
+    + steps
+    + '<div class="confess"><b>'+esc(personOf(cur, cur.culprit).name)+' 的交代：</b><br>'+esc(cur.confession)+'</div>'
+    + (hasNext ? '<button class="primary-btn" id="btnNextCase">下一案：'+esc(CASES[idx+1].title)+'</button>' : '<div class="empty-note">全部 6 个案件已破解，你就是名侦探。</div>')
+    + '<button class="ghost-btn" id="btnToList">返回案件列表</button>';
+  $("ovResult").classList.add("on");
+  if (hasNext) $("btnNextCase").addEventListener("click", function(){
+    $("ovResult").classList.remove("on");
+    openIntro(CASES[idx+1]);
+  });
+  $("btnToList").addEventListener("click", function(){
+    $("ovResult").classList.remove("on");
+    showScreen("home");
+  });
+}
+
+function showFail(){
+  $("resultSheet").innerHTML =
+    '<div class="result-title" style="margin-top:8px">案件失败</div>'
+    + '<p class="result-sub">信誉归零，群里没人再信你的指认了。<br>标记的线索会保留，重开后信誉恢复为 3。</p>'
+    + '<button class="primary-btn" id="btnRetry">重新调查这一案</button>'
+    + '<button class="ghost-btn" id="btnFailToList">返回案件列表</button>';
+  $("ovResult").classList.add("on");
+  $("btnRetry").addEventListener("click", function(){
+    attempt.cred = 3; persist(); renderBar();
+    $("ovResult").classList.remove("on");
+    toast("信誉恢复，继续查——线索都还在");
+  });
+  $("btnFailToList").addEventListener("click", function(){
+    $("ovResult").classList.remove("on");
+    showScreen("home");
+  });
+}
+
+
+/* ============ dynamic interrogation case ============ */
+/* Coherence rules for this case (all three culprit variants share one timeline):
+   20:20 林晚把唱片锁进展柜（主钥匙在她手里，备用钥匙在前台抽屉）；
+   20:24 顾航问备用钥匙在哪 / 20:25 陈默检修展柜灯 / 20:26 苏野拍展柜特写；
+   20:30–20:45 中场休息，20:36–20:40 直播切歌、录音棚灯光调暗；
+   20:38 隔壁剪辑间的唐梨听见展柜玻璃轻响；20:45 发现柜门关着锁着、锁无撬痕。
+   所以开柜的人要么用了备用钥匙，要么提前动过锁舌。每条关键证据都由
+   玩家当场触发的核查产生：核对时间记录（机会）、检查物件/说法（手法）、
+   逼问难处时露出的交易记录（动机）。无辜者的说法经同一套核查会被证实并排除。 */
+var DYN_PEOPLE = [
+ {id:"linwan",name:"林晚",role:"主持人",color:"#d6336c",secretTopic:"where",cover:"zhouyu",
+  secret:"她偷偷在谈跳槽去竞品电台，20:32–20:44 在天台跟对方 HR 通话，怕传出去被节目组先开掉。",
+  alibi:"天台门禁 20:32 上、20:44 下，通话记录 20:32–20:44 未中断——20:38 玻璃响时她在天台，不在录音棚。",
+  answers:{where:"20:32 我上天台接电话，20:44 下来的。通话记录截图发群里了，号码打了码，时间你们自己看。",
+   relation:"老白是我请来的嘉宾，唱片丢了我的节目第一个完蛋，我比谁都急。",
+   message:"那通电话是我的私事，细节别问了。你们查唱片，别查我。"},
+  high:{where:"……好吧，我在跟竞品电台的 HR 谈跳槽。20:32 到 20:44，通话记录在这儿。我怕传出去节目组先开了我。"},
+  aliBy:"zhouyu",aliText:"天台门禁我核了：林晚 20:32 上、20:44 下，通话记录 20:32 到 20:44 没断。20:38 她在天台。",
+  leadHitText:"……我就是在天台接了个电话。好吧，是竞品电台的 HR，我在谈跳槽。通话记录和门禁都能查，我没进过录音棚。",
+  leadGrants:["sec","ali"],
+  secThrowText:"跳槽的事我认。HR 的通话记录 20:32 到 20:44 没断过，我人在天台——这跟唱片没关系。",
+  aliThrowText:"门禁和通话记录都摆在那儿了，20:38 我在天台。你们查真正进过录音棚的人吧。",
+  brokenText:"我全说了。跳槽见不得人，但唱片真不是我拿的——20:38 我在天台跟 HR 通话，记录都在。",
+  coverLine:"周屿一直在导播间，我 20:44 从天台下来路过玻璃还看见他。你们先查唱片。",
+  ambient:"都冷静点，23:00 经纪人到场之前，咱们自己先弄清楚。"},
+ {id:"zhouyu",name:"周屿",role:"导播",color:"#1971c2",secretTopic:"relation",cover:"linwan",
+  secret:"他挪了节目赞助费去炒股，20:30–20:45 在导播间删转账记录，怕对账时被发现。",
+  alibi:"导播系统 20:30–20:45 每分钟都有他的操作记录，导播间门禁无出入——20:38 他在导播间，没去录音棚。",
+  answers:{where:"20:30 到 20:45 我在导播间盯直播流程，一步没出去，系统操作日志连续，你们可以查。",
+   relation:"赞助商的款我明天对账，今晚别催我。唱片跟我没关系。",
+   message:"对账的事跟唱片无关，你们方向错了。"},
+  high:{relation:"……赞助费我挪了一部分炒股，刚才在导播间删转账记录。但导播系统 20:30 到 20:45 每分钟都有我的操作，门禁也没出过，我没去录音棚。"},
+  aliBy:"linwan",aliText:"导播系统日志我看了，20:30 到 20:45 周屿每分钟都在操作，导播间门禁也没有出入。20:38 他在导播间。",
+  leadHitText:"……对账是假的，赞助费我挪去炒股了，刚才在删转账记录。但导播系统日志和门禁都能证明我没离开过导播间。",
+  leadGrants:["sec","ali"],
+  secThrowText:"挪赞助费我认。但我整晚都在导播间删记录，系统日志连续——偷唱片的人 20:38 在录音棚，不是我。",
+  aliThrowText:"日志和门禁都对得上，20:38 我在导播间。别在我这儿耗时间了。",
+  brokenText:"我全说了。挪钱炒股是我的事，但 20:38 我在导播间，日志和门禁都在，唱片不是我拿的。",
+  coverLine:"林晚 20:44 从天台下来我看见了。你们先查唱片，别逼她了。",
+  ambient:"门禁和系统日志我都能导出，谁的说法对不上，一查就知道。"},
+ {id:"guhang",name:"顾航",role:"嘉宾助理",color:"#e8590c",secretTopic:"relation",cover:"chenmo",
+  secret:"他欠了网贷，催收电话打到单位，扬言今晚再不还就爆他通讯录。",
+  alibi:"门禁 20:31 下楼、20:44 才上楼，便利店小票 20:35，借钱电话 20:36–20:43——20:38 玻璃响时他在楼下。",
+  answers:{where:"20:31 我下楼给老白买润喉糖，20:35 的小票在钱包里，20:44 才上楼。中间我没上过楼。",
+   relation:"老白是我老板，唱片是我盯着放进展柜的，丢了我饭碗就没了。",
+   message:"我问备用钥匙，是经纪人让我确认展柜保险，流程而已。"},
+  high:{relation:"……我欠了网贷，催收都打到单位了。但我 20:35 在楼下便利店，小票、通话记录、门禁都能查，20:38 我没上过楼。"},
+  aliBy:"zhouyu",aliText:"门禁我导出来了：顾航 20:31 下楼、20:44 上楼，中间没有上楼记录。小票 20:35，20:38 他在楼下。",
+  leadHitText:"问钥匙是经纪人让我确认保险的，不信你们现在就问他，钥匙也在前台抽屉，你们自己看用没用过。",
+  leadGrants:["clr"],
+  clearBy:"linwan",clearText:"我刚问了经纪人，他确实在 20:10 让顾航确认备用钥匙位置、办展柜保险。前台抽屉的备用钥匙齿上干干净净，今晚没人用过。",
+  secThrowText:"欠网贷我认，催收是逼得紧。但 20:38 我在楼下打电话借钱，小票和门禁都在——我没上楼，怎么开柜？",
+  aliThrowText:"门禁 20:31 下、20:44 上，小票 20:35。20:38 我在楼下，你们查楼上的人吧。",
+  brokenText:"我全说了。欠网贷是真的，但 20:38 我在楼下借钱，门禁、小票、通话记录都在，唱片不是我拿的。",
+  coverLine:"陈默脾气冲，但你们问话别一上来就扣帽子，先把证据摆出来。",
+  ambient:"经纪人刚发消息，23:00 准时到，让咱们谁都别走。"},
+ {id:"tangli",name:"唐梨",role:"实习生",color:"#f08c00",secretTopic:"message",cover:"suye",
+  secret:"她偷偷录了老白未公开的新歌 demo，想发社交平台涨粉，怕被发现丢了实习。",
+  alibi:"剪辑间导出记录 20:28–20:46 未中断，剪辑间门禁无出入——20:38 她在隔壁剪辑间，听见了玻璃声，但没进录音棚。",
+  answers:{where:"20:28 到 20:46 我在剪辑间导出直播音频，记录未中断，我没去过录音棚。20:38 那声玻璃响，我隔着墙听见的。",
+   relation:"我是实习生，老白的唱片我连摸都不敢摸。",
+   message:"导出音频是工作需要，你们别乱想。"},
+  high:{message:"……我偷偷录了老白没发布的新歌，想发出去涨粉。导出记录 20:28 到 20:46 没断过，20:38 我在剪辑间，真没去过录音棚。"},
+  aliBy:"zhouyu",aliText:"剪辑系统日志我核了：唐梨的导出 20:28 到 20:46 没中断，剪辑间门禁也没有出入。20:38 她在剪辑间。",
+  leadHitText:"……导出的是我偷录的老白新歌 demo，我想发出去涨粉。但导出记录没断过，20:38 我在剪辑间，没进录音棚。",
+  leadGrants:["sec","ali"],
+  secThrowText:"偷录 demo 我认。但导出记录 20:28 到 20:46 没断，20:38 我在剪辑间听见玻璃声——动展柜的人在录音棚里，不是我。",
+  aliThrowText:"导出记录和门禁都对得上。20:38 我听见玻璃响，但我人在剪辑间。",
+  brokenText:"我全说了。偷录 demo 见不得人，但 20:38 我在剪辑间，导出记录没断，唱片不是我拿的。",
+  coverLine:"苏野拍了一晚上夜景，你们问他照片就行，别一上来就定罪。",
+  ambient:"剪辑间跟录音棚就隔一堵墙，20:38 那声玻璃响我听得真真的。"},
+ {id:"chenmo",name:"陈默",role:"音响师",color:"#2f9e44",secretTopic:"relation",cover:"guhang",
+  secret:"节目组欠他三个月工资，他扬言今晚罢工，还跟朋友借钱周转，怕被开除。",
+  alibi:"调音台操作日志 20:30–20:45 每两分钟一次、未中断，设备间门禁无出入——20:38 他在设备间调音。",
+  answers:{where:"20:30 到 20:45 我在设备间调音，直播声音没断，调音台日志每两分钟一次操作，你们可以查。",
+   relation:"节目组欠我三个月工资，我是闹过。但偷唱片？我偷它干嘛。",
+   message:"20:25 我检修展柜的灯，线材箱放在录音棚角落，我刚理好，碰乱了直播要出事。"},
+  high:{relation:"欠薪三个月，我扬言今晚罢工，还跟朋友借了钱。但 20:30 到 20:45 调音日志没断过，20:38 我在设备间。"},
+  aliBy:"zhouyu",aliText:"调音台日志我对了：陈默 20:30 到 20:45 每两分钟一次操作，没空白，设备间门禁也没出入。20:38 他在设备间。",
+  leadHitText:"检修展柜灯是正常工作，线材箱你们现在就打开看，夹层里只有备用线。锁舌也一起看，我没动过。",
+  leadGrants:["clr"],
+  clearBy:"linwan",clearText:"我打开线材箱夹层看了，只有备用线，没有压痕也没有碎屑。展柜锁舌上也没有胶带残胶——陈默没动过锁。",
+  secThrowText:"欠薪、罢工的话我都认。但调音日志 20:30 到 20:45 没断，20:38 我在设备间，怎么去开柜？",
+  aliThrowText:"调音日志连续，设备间门禁没出入。20:38 我在设备间，你们查别人吧。",
+  brokenText:"我全说了。欠薪罢工是真的，但 20:38 我在设备间调音，日志都在，唱片不是我拿的。",
+  coverLine:"顾航是老白的助理，唱片丢了他最倒霉，你们别只盯着他一个人。",
+  ambient:"展柜那把锁没被撬的痕迹，要么是钥匙开的，要么锁舌提前被人动过。"},
+ {id:"suye",name:"苏野",role:"摄影",color:"#7048e8",secretTopic:"relation",cover:"tangli",
+  secret:"他想辞职开咖啡店，缺八万周转钱，一直在想办法凑，怕被节目组知道他要走。",
+  alibi:"天台连拍 EXIF 20:33–20:44 每分钟一张、未中断，天台门禁无下楼记录——20:38 他在天台拍夜景。",
+  answers:{where:"20:33 到 20:44 我在天台拍夜景，连拍 EXIF 每分钟一张，你们可以查时间。",
+   relation:"我就是个拍照的，唱片值多少钱我都不知道。",
+   message:"20:26 我拍展柜特写，相机包拉链坏了，别帮我拎，里面镜头贵。"},
+  high:{relation:"……我想辞职开咖啡店，缺八万周转是真的。但 20:33 到 20:44 我在天台，连拍 EXIF 没断过，20:38 我没下过楼。"},
+  aliBy:"linwan",aliText:"苏野一直在天台另一头，我接电话时能看见他的三脚架。EXIF 20:33 到 20:44 每分钟一张，没空白。20:38 他在天台。",
+  leadHitText:"相机包你们现在就检查，拉链是真坏了，内衬只有防潮包。展柜锁舌也一起看，我拍特写时没碰过它。",
+  leadGrants:["clr"],
+  clearBy:"linwan",clearText:"我检查了苏野的相机包：拉链确实坏了，内衬只有防潮包，没有圆形压痕。展柜锁舌上也没有卡片纸纤维——他没动过锁。",
+  secThrowText:"想开咖啡店、缺钱我认。但 EXIF 连拍没断，20:38 我在天台，怎么去开柜？",
+  aliThrowText:"EXIF 每分钟一张，天台门禁没下楼记录。20:38 我在天台，你们查楼下的人吧。",
+  brokenText:"我全说了。缺钱开咖啡店是真的，但 20:38 我在天台拍夜景，EXIF 都在，唱片不是我拿的。",
+  coverLine:"唐梨一个实习生，导出音频是她的工作，你们别吓她，先摆证据。",
+  ambient:"天台风大，我照片都连着拍的，时间都在 EXIF 里。"}
+];
+var DYN_CULPRITS = {
+ guhang:{how:"how_key",why:"why_debt",
+  howText:"20:37 溜上楼，取前台抽屉的备用钥匙，20:38 趁切歌灯暗开柜，把唱片塞进外套内袋，锁好柜子、放回钥匙，20:40 下楼",
+  whyText:"欠网贷被催收逼急，20:15 已联系好买家，约好 23:00 在楼下交货、先打一半钱还债",
+  lie:{where:"20:31 我下楼买润喉糖，20:35 的小票在钱包里，20:44 才上楼。中间我没上过楼，你们查门禁啊。",
+   relation:"老白是我老板，唱片丢了我第一个被开，我图什么？",
+   message:"问备用钥匙是经纪人让我确认保险，流程！你们别上纲上线。"},
+  slip:{where:"我 20:32 就买完润喉糖了……20:37 我上楼拿过一趟东西，就几分钟，20:40 就下去了！20:38 那会儿我不在楼下，行了吧？",
+   relation:"催收说今晚再不还就爆我通讯录，我找了个买家问过价……我就是联系过，我没说我拿了！",
+   message:"备用钥匙……我拿过。我就是开柜确认唱片还在，确认完就锁回去了，真的！"},
+  check:{
+   opp:{by:"zhouyu",text:"物业门禁我导出来了：顾航 20:31 下楼、20:37 上楼、20:40 下楼、20:44 又上楼。20:38 玻璃响的时候，他在楼上，不在便利店。"},
+   motive:{by:"tangli",text:"等下，你刚发的催收截图顶部弹出一条通知——「买家：唱片到手没？23:00 楼下交货，钱先打一半。」发送时间是 20:15。"},
+   method:{by:"linwan",text:"我刚问了经纪人，他说从没让你确认什么保险。前台抽屉的备用钥匙我也看了，齿上沾着展柜锁孔的铜屑，今晚刚用过。"}},
+  throwLeadText:"问钥匙怎么了？经纪人让我确认保险的！你们别乱查——钥匙在前台抽屉，你们看就看！",
+  panic:{opp:"门禁……我上楼拿东西犯法吗？你们不能凭这个就说唱片是我拿的！",
+   method:"铜屑、铜屑能说明什么？经纪人他记错了不行吗？你们这是栽赃！",
+   motive:"那条通知不是你们想的那样！买家是我朋友，他开玩笑的！"},
+  exposedLine:"（顾航额头冒汗，反复说自己 20:35 在楼下，却拿不出 20:38 那会儿的任何记录。）",
+  steer:["唐梨离录音棚最近，20:38 的玻璃声是她听见的，你们问她啊。",
+   "周屿对账对了一晚上，谁知道他在导播间删什么？",
+   "苏野相机包那么大，装什么装不下？你们查他啊。"],
+  destroy:{motive:"唐梨：顾航刚才当着我的面把手机里一段聊天记录删了，还把回收站清了。",
+   method:"林晚：前台抽屉的备用钥匙被人擦过了，铜屑没了，钥匙还是湿的。",
+   opp:"周屿：他想删门禁记录？物业的系统不在他手里，删不掉。"},
+  breakSlot:"motive",
+  breakLine:"问够了没有！我退群了，你们爱查谁查谁！",
+  breakTrace:"唐梨：他摔在桌上的手机屏幕还亮着，停在和买家的聊天页——「唱片到手没？23:00 楼下交货，钱先打一半。」",
+  keys:{opp:{name:"门禁记录推翻小票说法",desc:"周屿导出的物业门禁：顾航 20:37 上楼、20:40 下楼。20:38 玻璃响时他在楼上，不在楼下便利店——他声称的「没上过楼」是假的，他有作案窗口。"},
+   method:{name:"备用钥匙铜屑＋经纪人否认",desc:"林晚核查：经纪人从没让顾航确认保险；前台抽屉的备用钥匙齿上沾着展柜锁孔的铜屑，今晚刚被用过。柜门锁着、无撬痕，正是备用钥匙开柜再锁好的样子。"},
+   motive:{name:"买家交货通知",desc:"顾航自证的催收截图顶部弹出买家通知（20:15）：「唱片到手没？23:00 楼下交货，钱先打一半。」他提前联系好买家，今晚交货还网贷。"}}},
+ chenmo:{how:"how_cable",why:"why_wage",
+  howText:"20:25 检修展柜灯时用胶带垫住锁舌，柜门看似锁着实际一拉就开；20:37 离开设备间，20:38 趁切歌灯暗拉开柜门，把唱片藏进录音棚角落的线材箱夹层，关门后锁舌复位，20:41 回设备间",
+  whyText:"被欠薪三个月、扬言罢工，昨晚已在二手平台询价，想把唱片卖掉抵工资再辞职",
+  lie:{where:"20:30 到 20:45 我在设备间调音，直播声音没断，调音台日志每两分钟一次操作，你们可以查。",
+   relation:"欠薪我闹过，偷东西我不干。你们这是往我头上扣。",
+   message:"20:25 我检修展柜的灯，线材箱放在录音棚角落，我刚理好，碰乱了直播要出事。"},
+  slip:{where:"我 20:37 离开过设备间，20:41 才回来……就去录音棚拿根线！20:38 我不在设备间，行了吧？",
+   relation:"三个月工资没发，我在二手平台问过这张唱片能卖多少……问价犯法吗？我没拿！",
+   message:"检修展柜灯时我把锁舌垫住了……我就是怕它自动锁死！线材箱你们别翻！"},
+  check:{
+   opp:{by:"zhouyu",text:"调音台日志我对了：20:30 到 20:37 有操作，20:37 到 20:41 空白，20:41 恢复。设备间门禁也是 20:37 出、20:41 进。20:38 他不在设备间。"},
+   motive:{by:"zhouyu",text:"询价帖我找到了，昨晚发的，问的就是这张签名黑胶的回收价，账号绑定的手机号尾号和陈默的一致，帖子还没删。"},
+   method:{by:"linwan",text:"我打开录音棚角落的线材箱夹层了：里面一圈圆形压痕，尺寸和黑胶严丝合缝，还沾着防静电袋碎屑。展柜锁舌上也有检修胶带的残胶。"}},
+  throwLeadText:"检修灯是正常工作！线材箱我刚理好，你们翻乱了直播出事谁负责？……看就看，别碰乱线！",
+  panic:{opp:"日志空白四分钟怎么了？我上厕所不行吗？你们凭这个定罪？",
+   method:"压痕、残胶……线材箱放过唱片形状的东西不行吗？你们这是栽赃！",
+   motive:"询价帖是我发的又怎样？问个价就成小偷了？"},
+  exposedLine:"（陈默手指不停敲调音台，反复说日志连续，却不敢把 20:37 到 20:41 的日志发出来。）",
+  steer:["顾航 20:24 问过备用钥匙在哪，这事你们不查，盯着我一个修设备的？",
+   "林晚天台那通电话打给谁的？她 20:44 才下来，你们问她啊。",
+   "唐梨在剪辑间导出了一段音频，导出的到底是什么？你们查她啊。"],
+  destroy:{motive:"周屿：刚才那条二手平台询价帖被下架了，我刷新页面已经没了。",
+   method:"林晚：线材箱夹层被人擦过了，碎屑没了，夹层还是湿的。",
+   opp:"周屿：调音台日志在系统里，他删不掉，空白那四分钟还在。"},
+  breakSlot:"method",
+  breakLine:"老子不干了，群也退了，你们自己查！",
+  breakTrace:"林晚：他走时踢翻了线材箱，夹层弹开了——里面一圈圆形压痕，还沾着防静电袋碎屑。",
+  keys:{opp:{name:"调音日志的四分钟空白",desc:"周屿核查：调音台日志 20:37–20:41 空白，设备间门禁 20:37 出、20:41 进。20:38 玻璃响时陈默不在设备间——他声称的「日志连续」是假的，他有往返录音棚的窗口。"},
+   method:{name:"线材箱夹层压痕＋锁舌残胶",desc:"林晚当场检查：线材箱夹层有一圈与黑胶尺寸严丝合缝的圆形压痕、沾着防静电袋碎屑；展柜锁舌上有检修胶带残胶。锁无撬痕，是因为锁舌提前被垫住、一拉就开，唱片就藏在夹层里。"},
+   motive:{name:"二手平台询价帖",desc:"周屿找到昨晚的询价帖：问的正是这张签名黑胶的回收价，账号绑定手机号尾号与陈默一致。被欠薪三个月，他提前找好了销赃渠道。"}}},
+ suye:{how:"how_camera",why:"why_shop",
+  howText:"20:26 拍展柜特写时把防潮卡片卡在锁舌上，柜门看似锁着实际一拉就开；20:36 离开天台，20:38 趁切歌灯暗拉开柜门，把唱片塞进相机包内衬，关门后锁舌复位，20:40 回天台继续连拍",
+  whyText:"想辞职开咖啡店缺八万周转，提前写好抵押借条草稿，打算把唱片抵押给朋友借钱",
+  lie:{where:"20:33 到 20:44 我在天台拍夜景，连拍 EXIF 每分钟一张，你们可以查时间。",
+   relation:"我就是个拍照的，唱片值多少钱我都不知道。",
+   message:"20:26 我拍展柜特写，相机包拉链坏了，别帮我拎，里面镜头贵。"},
+  slip:{where:"我 20:36 下过楼，20:40 才回天台……换镜头！20:38 我不在天台，行了吧？",
+   relation:"咖啡店缺八万周转，我写过借条草稿，想拿唱片抵押……草稿而已，我没真抵押！",
+   message:"拍特写时我把防潮卡片卡在锁舌上了……我就是怕柜门反光！相机包你们别翻！"},
+  check:{
+   opp:{by:"linwan",text:"天台门禁对上了：苏野 20:33 上天台、20:36 下楼、20:40 又上。他的 EXIF 也是 20:36 到 20:40 空白。20:38 玻璃响时，他不在天台。"},
+   motive:{by:"tangli",text:"剪辑间打印机里那张没打完的草稿我找到了：「以签名黑胶一张作抵押，借八万，周转一个月。」落款是苏野的名字缩写。"},
+   method:{by:"linwan",text:"我检查了苏野的相机包：拉链根本没坏，内衬一圈圆形压痕，沾着唱片防潮包的碎屑。展柜锁舌上也有防潮卡片的纸纤维。"}},
+  throwLeadText:"相机包拉链坏了，镜头摔了你们赔？……检查就检查，别把镜头碰坏了！",
+  panic:{opp:"EXIF 空白四分钟怎么了？我换镜头不行吗？你们凭这个定罪？",
+   method:"压痕、纸纤维……相机包放过圆形的东西不行吗？你们这是栽赃！",
+   motive:"借条草稿是我写的又怎样？写个草稿就成小偷了？"},
+  exposedLine:"（苏野反复说 EXIF 连着拍，却始终不肯把 20:36 到 20:40 的照片发出来。）",
+  steer:["周屿对账对了一晚上，他在导播间到底删了什么？你们查他啊。",
+   "顾航 20:24 问过备用钥匙在哪，问完唱片就丢了，你们不觉得巧吗？",
+   "林晚天台那通电话打给谁的？她可是 20:44 才下来的。"],
+  destroy:{motive:"唐梨：剪辑间打印机里那张草稿被人拿走了，只剩一点纸屑。",
+   method:"林晚：苏野相机包的内衬被人换过了，碎屑抖得干干净净。",
+   opp:"林晚：天台门禁是物业的记录，他删不掉；EXIF 的空白，删照片也补不回来。"},
+  breakSlot:"method",
+  breakLine:"我不拍了，群退了。你们慢慢查吧。",
+  breakTrace:"唐梨：他走得急，相机包内衬翻出来了——一圈圆形压痕，沾着防潮包碎屑，拉链其实根本没坏。",
+  keys:{opp:{name:"EXIF 与天台门禁的空白",desc:"林晚核查：天台门禁显示苏野 20:36 下楼、20:40 上楼，连拍 EXIF 20:36–20:40 空白。20:38 玻璃响时他不在天台——他声称的「连拍没断」是假的，他有下楼作案的窗口。"},
+   method:{name:"相机包内衬压痕＋锁舌纸纤维",desc:"林晚当场检查：相机包拉链根本没坏，内衬一圈圆形压痕、沾着防潮包碎屑；展柜锁舌上有防潮卡片纸纤维。锁无撬痕，是因为锁舌提前被卡住、一拉就开，唱片就塞在内衬里。"},
+   motive:{name:"抵押借条草稿",desc:"唐梨在剪辑间打印机找到没打完的草稿：「以签名黑胶一张作抵押，借八万，周转一个月。」落款是苏野的名字缩写。开咖啡店缺周转，他提前打好了抵押唱片的主意。"}}}
+};
+var DYN_HOW_OPTS = [
+ {id:"how_key",text:"用前台抽屉的备用钥匙开柜，唱片塞进外套内袋带下楼，再锁好柜子"},
+ {id:"how_cable",text:"检修展柜灯时垫住锁舌，20:38 拉开柜门，把唱片藏进线材箱夹层"},
+ {id:"how_camera",text:"拍展柜特写时卡住锁舌，20:38 拉开柜门，把唱片塞进相机包内衬"},
+ {id:"how_fake",text:"唱片根本没丢，是经纪人自导自演炒作"}
+];
+var DYN_WHY_OPTS = [
+ {id:"why_debt",text:"欠网贷被催收逼急，提前联系好买家，今晚交货还钱"},
+ {id:"why_wage",text:"被欠薪三个月，提前在二手平台询价，想卖掉唱片抵工资"},
+ {id:"why_shop",text:"想开咖啡店缺八万周转，提前写好借条，想把唱片抵押借钱"},
+ {id:"why_fan",text:"是老白的狂热粉丝，偷回去自己收藏"}
+];
+var DYN_CLUES = {
+ oc_guhang:{name:"顾航问过备用钥匙",desc:"唐梨说：20:24 顾航问展示柜的备用钥匙放哪了，她说在前台抽屉。柜门锁着、无撬痕——备用钥匙是开柜的一条路。甩给顾航，可要求当场核查钥匙和他的说法。",target:"guhang",kind:"lead"},
+ oc_chenmo:{name:"陈默检修展柜灯＋护着线材箱",desc:"陈默说：20:25 他检修展柜的灯，线材箱在录音棚角落谁都别碰。检修时能接触锁舌，线材箱夹层能藏唱片。甩给陈默，可要求当场检查线材箱和锁舌。",target:"chenmo",kind:"lead"},
+ oc_suye:{name:"苏野拍特写＋相机包拉链",desc:"苏野说：20:26 他拍展柜特写，相机包拉链坏了别帮他拎。拍特写时能接触锁舌，相机包内衬能藏唱片。甩给苏野，可要求当场检查相机包和锁舌。",target:"suye",kind:"lead"},
+ oc_linwan:{name:"林晚的天台电话",desc:"林晚说：20:32–20:44 她在天台接电话，细节别问了。甩给林晚，可要求她交代这通电话并核对门禁。",target:"linwan",kind:"lead"},
+ oc_zhouyu:{name:"周屿的对账",desc:"周屿说：赞助商的款明天对账，今晚别催我。甩给周屿，可要求他交代对账并核对导播日志。",target:"zhouyu",kind:"lead"},
+ oc_tangli:{name:"唐梨的导出音频",desc:"唐梨说：20:28–20:46 她在剪辑间导出音频，时间戳都在。甩给唐梨，可要求她交代导出的是什么并核对记录。",target:"tangli",kind:"lead"},
+ clr_guhang:{name:"顾航的说法被证实",desc:"林晚核查：经纪人 20:10 确实让顾航确认备用钥匙位置办保险，前台抽屉的备用钥匙齿上干净、今晚没被用过。顾航问钥匙不是为了开柜，备用钥匙这条手法排除。",target:"guhang",kind:"alibi"},
+ clr_chenmo:{name:"陈默的物件检查无痕迹",desc:"林晚当场检查：线材箱夹层只有备用线、无压痕无碎屑，展柜锁舌无胶带残胶。陈默检修时没动过锁，线材箱这条手法排除。",target:"chenmo",kind:"alibi"},
+ clr_suye:{name:"苏野的物件检查无痕迹",desc:"林晚当场检查：相机包拉链确实坏了，内衬只有防潮包、无圆形压痕，展柜锁舌无卡片纸纤维。苏野拍特写时没动过锁，相机包这条手法排除。",target:"suye",kind:"alibi"},
+ witness:{name:"20:38 的玻璃声",desc:"唐梨在隔壁剪辑间隔墙听见：直播切歌、灯光调暗的 20:38，展柜玻璃轻响——那一刻有人在录音棚里动了展柜。把这条甩给任何人，就是当面问他 20:38 在哪、拿记录来对。",target:null,kind:"lead"}
+};
+var DYN_DIRS = [
+ {id:"where",label:"案发时你在哪？（核对时间记录）",ask:"20:30 到 20:45 你在哪？尤其 20:38 玻璃响那会儿。把记录拿出来对。"},
+ {id:"relation",label:"你和唱片/老白什么关系？（问难处）",ask:"你跟老白、跟这张唱片，到底什么关系？最近有没有什么难处？"},
+ {id:"message",label:"解释你那条可疑发言（可当场检查）",ask:"你刚才在群里那句话，到底什么意思？解释清楚，必要时当场检查。"}
+];
+var DYN_CANDIDATES = ["guhang","chenmo","suye"];
+var dyn = null, dynBusy = false;
+function dynPerson(id){ for (var i=0;i<DYN_PEOPLE.length;i++) if (DYN_PEOPLE[i].id===id) return DYN_PEOPLE[i]; return null; }
+function dynClock(round){ var m = 21*60 + round*10; return Math.floor(m/60)+":"+("0"+(m%60)).slice(-2); }
+function dynClue(id){
+  if (DYN_CLUES[id]) { var c = DYN_CLUES[id]; return {id:id,name:c.name,desc:c.desc,target:c.target,kind:c.kind}; }
+  if (id.indexOf("sec_")===0){ var p=dynPerson(id.slice(4)); return {id:id,name:p.name+"的秘密",desc:p.secret,target:p.id,kind:"secret"}; }
+  if (id.indexOf("ali_")===0){ var q=dynPerson(id.slice(4)); return {id:id,name:q.name+"的不在场证明",desc:q.alibi,target:q.id,kind:"alibi"}; }
+  if (id.indexOf("key_")===0){ var k=DYN_CULPRITS[dyn.culprit].keys[id.slice(4)]; return {id:id,name:k.name,desc:k.desc,target:dyn.culprit,kind:"key"}; }
+  return null;
+}
+function dynBoard(){
+  var ids = dyn.marked.slice();
+  dyn.obtained.forEach(function(id){ if (ids.indexOf(id)<0) ids.push(id); });
+  return ids;
+}
+function dynKeyCount(){ return dyn.obtained.filter(function(id){return id.indexOf("key_")===0;}).length; }
+function newDyn(){
+  var cands = Object.keys(DYN_CULPRITS);
+  var culprit = cands[Math.floor(Math.random()*cands.length)];
+  var innocents = DYN_PEOPLE.filter(function(p){return p.id!==culprit;});
+  dyn = { status:"playing", culprit:culprit, round:0, trust:70, cleanup:0, cleanupStage:0,
+    pressure:{}, exposed:{}, broken:{}, quit:{}, asked:{}, coverUsed:{},
+    marked:[], obtained:[], destroyed:[], thrown:{}, observeCount:0, ambientIdx:0,
+    steerTarget:innocents[Math.floor(Math.random()*innocents.length)].id,
+    log:[
+     {from:"sys",text:"你被拉进了「午夜频率 · 周年直播群」"},
+     {from:"linwan",text:"侦探老师，麻烦你了。老白的绝版签名黑胶，20:20 我锁进展柜，主钥匙在我手里；20:45 回来，柜门关着锁着，唱片没了，锁上没有撬痕。"},
+     {from:"guhang",text:"经纪人 23:00 到场，带律师。唱片找不回来，今晚在场的人全得担责。",clueId:null},
+     {from:"tangli",text:"20:24 顾航问我展示柜的备用钥匙放哪了，我说在前台抽屉。",clueId:"oc_guhang"},
+     {from:"chenmo",text:"20:25 我检修了展柜的灯。线材箱放在录音棚角落，我刚理好，谁都别碰。",clueId:"oc_chenmo"},
+     {from:"suye",text:"20:26 我拍了展柜特写。我相机包拉链坏了，别帮我拎，里面镜头贵。",clueId:"oc_suye"},
+     {from:"linwan",text:"20:32 到 20:44 我在天台接了个电话，细节别问了。",clueId:"oc_linwan"},
+     {from:"zhouyu",text:"赞助商的款我明天对账，今晚别催我，先找唱片。",clueId:"oc_zhouyu"},
+     {from:"tangli",text:"20:28 到 20:46 我在剪辑间导出音频，时间戳都在，我没去过录音棚。",clueId:"oc_tangli"},
+     {from:"tangli",text:"还有，20:38 直播切歌、录音棚灯光调暗那会儿，我隔着墙听见展柜玻璃轻响了一声。",clueId:"witness"},
+     {from:"sys",text:"案发窗口 20:30–20:45。柜门锁着、无撬痕：开柜的人要么用了备用钥匙，要么提前动过锁舌。20:38 玻璃声是动柜的时刻。点可疑发言标记线索；追问可核对时间记录，甩线索可要求当场检查物件或说法——说法是真是假，核查结果会说话。每行动一次推进 10 分钟，23:00 前指认：谁、怎么干的、为什么，并握有至少 2 条关键证据。拖延和问偏会给凶手机会销毁还没固定的证据。"}
+    ]};
+  DYN_PEOPLE.forEach(function(p){ dyn.pressure[p.id]=0; });
+  save.dyn = dyn; persist();
+}
+function openDynIntro(){
+  var inProg = save.dyn && save.dyn.status==="playing";
+  var st = save.stars.dyn1 || 0;
+  var sus = DYN_PEOPLE.map(function(p){
+    return '<div class="suspect" style="cursor:default"><div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div><div><b>'+esc(p.name)+'</b><span>'+esc(p.role)+'</span></div></div>';
+  }).join("");
+  $("dynSheet").innerHTML =
+    '<button class="sheet-x" data-dyn-close aria-label="关闭">✕</button>'
+    + '<h2>午夜频率的空展柜</h2>'
+    + '<p class="sub">动态审讯 · 测试案'+(st>0?' · 已破案 '+starsHTML(st):"")+' · 每局凶手可能不同</p>'
+    + '<div class="rebuttal" style="margin-top:0">独立电台「午夜频率」周年直播，嘉宾老白的绝版签名黑胶 20:20 被锁进展柜，20:45 发现不见了——柜门关着锁着，锁无撬痕。20:38 切歌灯暗时，隔壁剪辑间的唐梨听见展柜玻璃轻响。六名工作人员人人有秘密。开柜的人要么用了备用钥匙，要么提前动过锁舌。你被拉进群，<b>21:00 到 23:00 共 12 轮</b>，每行动一次时间推进 10 分钟。</div>'
+    + '<p class="sub" style="margin-bottom:2px"><b style="color:var(--ink)">嫌疑人</b>（6 人）</p>'
+    + '<div class="suspect-grid">'+sus+'</div>'
+    + '<p class="sub"><b style="color:var(--ink)">每轮选一个动作</b>：<b>追问</b>（核对时间记录、问难处、要他解释可疑发言；问得够深，无辜者会交代秘密并拿出不在场证明，凶手会说漏嘴，核查随即跟上）、<b>甩证据</b>（把线索甩给它指向的人，要求当场检查物件或核对说法；「20:38 玻璃声」可甩给任何人问他当时在哪。甩错人全群信任下降）、<b>私聊</b>（更坦白，但群里时间照走）、<b>观察</b>（看他们自己聊，凶手会带节奏）。互相包庇的人会替对方圆谎。你拖得越久、问得越偏，凶手越有机会<b>销毁还没被你固定的证据</b>——证据链断了，猜对人也定不了罪。指认要答对谁/手法/动机三问 + 至少 2 条关键证据；<b>指错，凶手立刻脱身</b>；23:00 到点没指认，同样失败。</p>'
+    + '<button class="primary-btn" id="dynStart">'+(inProg ? "继续审讯（"+dynClock(save.dyn.round)+" · 剩余 "+(12-save.dyn.round)+" 轮）" : (st>0 ? "再来一局（凶手可能换人）" : "进入群聊，开始审讯"))+'</button>'
+    + (inProg ? '<button class="ghost-btn" id="dynRestart">放弃这一局，重新开始（凶手重新随机）</button>' : "");
+  $("ovDyn").classList.add("on");
+  bindDynClosers();
+  $("dynStart").addEventListener("click", function(){
+    $("ovDyn").classList.remove("on");
+    if (!inProg) newDyn(); else dyn = save.dyn;
+    showScreen("dyn"); renderDyn(true);
+  });
+  var rb = $("dynRestart");
+  if (rb) rb.addEventListener("click", function(){
+    $("ovDyn").classList.remove("on");
+    newDyn(); showScreen("dyn"); renderDyn(true);
+  });
+}
+function bindDynClosers(){
+  $("dynSheet").querySelectorAll("[data-dyn-close]").forEach(function(b){
+    b.addEventListener("click", function(){ $("ovDyn").classList.remove("on"); });
+  });
+}
+function renderDyn(scrollTop){
+  if (!dyn) return;
+  $("dynClock").textContent = dynClock(dyn.round);
+  $("dynClock").classList.toggle("urgent", dyn.round>=9);
+  $("dynTrustLabel").textContent = "群信任 " + dyn.trust + (dyn.trust<30 ? "（他们不太配合了）" : "");
+  var tf = $("dynTrustFill"); tf.style.width = dyn.trust + "%"; tf.classList.toggle("low", dyn.trust<30);
+  var risk = dyn.cleanup>=7 ? "高" : dyn.cleanup>=4 ? "中" : "低";
+  var riskEl = $("dynRisk");
+  riskEl.textContent = "证据风险 · " + risk + (dyn.destroyed.length ? "（已销毁 "+dyn.destroyed.length+" 条）" : "");
+  riskEl.classList.toggle("high", risk==="高");
+  $("dynRounds").textContent = "剩余 " + Math.max(0,12-dyn.round) + " 轮";
+  $("dynSuspects").innerHTML = DYN_PEOPLE.map(function(p){
+    var pr = dyn.pressure[p.id]||0;
+    var state = dyn.quit[p.id] ? "已退群" : dyn.broken[p.id] ? "已交代" : dyn.exposed[p.id] ? "秘密暴露" : "压力 "+pr;
+    return '<div class="dyn-chip'+(dyn.quit[p.id]?" quit":"")+(dyn.broken[p.id]&&p.id!==dyn.culprit?" cleared":"")+'">'
+      + '<div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div>'
+      + '<div class="who"><b>'+esc(p.name)+'</b><div class="track"><div class="fill'+(pr>=70?" hot":"")+'" style="width:'+pr+'%"></div></div></div>'
+      + '<span class="state">'+state+'</span></div>';
+  }).join("");
+  var html = "";
+  dyn.log.forEach(function(m){
+    if (m.from==="sys") { html += '<div class="sys-row"><span class="sys-pill">'+esc(m.text)+'</span></div>'; return; }
+    if (m.from==="evidence") {
+      html += '<div class="ev-card'+(m.lost?" lost":"")+'"><b>'+(m.lost?"证据被销毁":"拿到证据")+' · '+esc(m.name)+'</b><br>'+esc(m.text)+'</div>';
+      return;
+    }
+    if (m.from==="me") {
+      html += '<div class="msg me"><div class="avatar" style="background:#07c160">探</div><div class="msg-body">'
+        + '<p class="msg-name">'+(m.priv?'<span class="priv">私聊</span> · ':"")+'你</p>'
+        + '<div class="bubble">'+esc(m.text)+'</div></div></div>';
+      return;
+    }
+    var p = dynPerson(m.from);
+    var marked = m.clueId && dyn.marked.indexOf(m.clueId)>=0;
+    html += '<div class="msg"><div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div>'
+      + '<div class="msg-body"><p class="msg-name">'+(m.priv?'<span class="priv">私聊</span> · ':"")+esc(p.name)+'</p>'
+      + (m.clueId
+        ? '<button class="bubble'+(marked?" marked":"")+'" data-dyn-clue="'+m.clueId+'"><span class="pin-badge">📌 线索</span>'+esc(m.text)+'</button>'
+        : '<div class="bubble">'+esc(m.text)+'</div>')
+      + '</div></div>';
+  });
+  $("dynScroll").innerHTML = html;
+  $("dynScroll").querySelectorAll("[data-dyn-clue]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if (dynBusy || dyn.status!=="playing") return;
+      var id = b.getAttribute("data-dyn-clue");
+      var i = dyn.marked.indexOf(id);
+      if (i>=0) { dyn.marked.splice(i,1); blip(440); }
+      else { dyn.marked.push(id); blip(760); toast("已标记线索，甩证据时可以甩给相关的人"); }
+      save.dyn = dyn; persist(); renderDyn();
+    });
+  });
+  var board = dynBoard().length;
+  $("dynBoardSub").textContent = board + " 条";
+  $("dynThrowSub").textContent = board ? "已备 " + board + " 条线索" : "先标记线索";
+  var sc = $("dynScroll");
+  sc.scrollTop = scrollTop ? 0 : sc.scrollHeight;
+}
+function dynPlay(msgs, done){
+  dynBusy = true;
+  document.querySelectorAll("[data-dyn-act]").forEach(function(b){ b.disabled = true; });
+  var i = 0;
+  function next(){
+    if (i >= msgs.length) {
+      dynBusy = false;
+      document.querySelectorAll("[data-dyn-act]").forEach(function(b){ b.disabled = false; });
+      save.dyn = dyn; persist(); renderDyn();
+      if (done) done();
+      return;
+    }
+    dyn.log.push(msgs[i++]);
+    renderDyn();
+    blip(520 + Math.random()*160);
+    setTimeout(next, 620);
+  }
+  next();
+}
+function dynGrant(id, msgs){
+  if (dyn.obtained.indexOf(id)>=0 || dyn.destroyed.indexOf(id)>=0) return false;
+  dyn.obtained.push(id);
+  var c = dynClue(id);
+  msgs.push({from:"evidence",name:c.name,text:c.desc});
+  return true;
+}
+/* grant an innocent's alibi; 林晚 also reports 苏野 leaving the rooftop when he is the culprit,
+   because they shared the rooftop 20:33–20:44 and she would have noticed his absence */
+function dynGrantAli(pid, msgs){
+  var fresh = dynGrant("ali_"+pid, msgs);
+  if (fresh && pid==="linwan" && dyn.culprit==="suye") {
+    msgs.push({from:"linwan",text:"对了，苏野本来在天台另一头拍夜景，20:36 左右我回头他不在了，我以为他换机位去了。20:40 他又回来了。"});
+  }
+  return fresh;
+}
+function dynGrantSec(pid, msgs){
+  if (!dyn.exposed[pid]) dyn.exposed[pid] = true;
+  return dynGrant("sec_"+pid, msgs);
+}
+/* culprit slips on one direction; the named checker immediately verifies it in chat,
+   and only then is the key evidence fixed. dir: where->opp, relation->motive, message->method */
+function dynCulpritSlip(pid, dir, isPrivate, msgs){
+  var cd = DYN_CULPRITS[pid];
+  var slot = dir==="where" ? "opp" : dir==="relation" ? "motive" : "method";
+  msgs.push({from:pid,priv:isPrivate,text:cd.slip[dir]});
+  var chk = cd.check[slot];
+  msgs.push({from:chk.by,text:chk.text});
+  if (dynGrant("key_"+slot, msgs)) {
+    msgs.push({from:"sys",text:"说法和核查对上了——这条破绽被你固定成了关键证据。"});
+  } else if (dyn.destroyed.indexOf("key_"+slot)>=0) {
+    msgs.push({from:"sys",text:"可惜，这条证据之前已经被他销毁，核查结果没法再固定成证据了。"});
+  }
+}
+function dynPressure(pid, amt, msgs){
+  if (dyn.trust < 30) amt = Math.ceil(amt/2);
+  dyn.pressure[pid] = Math.min(100, (dyn.pressure[pid]||0) + amt);
+  var p = dynPerson(pid), isCulprit = pid === dyn.culprit;
+  if (dyn.pressure[pid] >= 60 && !dyn.exposed[pid] && !dyn.broken[pid]) {
+    if (isCulprit) {
+      dyn.exposed[pid] = true;
+      msgs.push({from:pid,text:DYN_CULPRITS[pid].exposedLine});
+    } else {
+      msgs.push({from:pid,text:p.high[p.secretTopic]});
+      dynGrantSec(pid, msgs);
+    }
+  }
+  if (dyn.pressure[pid] >= 100 && !dyn.broken[pid] && !dyn.quit[pid]) {
+    if (isCulprit) {
+      var cd = DYN_CULPRITS[pid];
+      dyn.quit[pid] = true;
+      msgs.push({from:pid,text:cd.breakLine});
+      msgs.push({from:"sys",text:p.name+"退出了群聊，再也问不到了。尽快指认——拖下去他会把剩下的证据处理干净。"});
+      var traceBy = DYN_PEOPLE.filter(function(x){return cd.breakTrace.indexOf(x.name+"：")===0;})[0];
+      msgs.push({from:traceBy?traceBy.id:"tangli",text:cd.breakTrace.replace(/^[^：]+：/,"")});
+      if (dynGrant("key_"+cd.breakSlot, msgs)) {
+        msgs.push({from:"sys",text:"他慌乱中留下的痕迹，被你固定成了一条关键证据。"});
+      }
+    } else {
+      dyn.broken[pid] = true;
+      dyn.pressure[pid] = 35;
+      if (!dyn.exposed[pid]) { msgs.push({from:pid,text:p.high[p.secretTopic]}); dynGrantSec(pid, msgs); }
+      msgs.push({from:p.aliBy,text:p.aliText});
+      dynGrantAli(pid, msgs);
+      msgs.push({from:pid,text:p.brokenText});
+    }
+  }
+}
+function dynEndRound(action){
+  dyn.round++;
+  var msgs = [];
+  var involvesCulprit = action.target === dyn.culprit && action.type !== "observe";
+  var clean = involvesCulprit ? 0 : 1;
+  if (action.type === "observe" || action.wrongThrow) clean += 1;
+  if (action.type === "private" && !involvesCulprit) clean += 1;
+  if (dyn.quit[dyn.culprit]) clean += 2;
+  dyn.cleanup += clean;
+  var thresholds = [4,7,10];
+  while (dyn.cleanupStage < 3 && dyn.cleanup >= thresholds[dyn.cleanupStage]) {
+    dyn.cleanupStage++;
+    var slots = ["motive","method","opp"];
+    var lost = null;
+    for (var i=0;i<slots.length;i++) {
+      var id = "key_"+slots[i];
+      if (dyn.obtained.indexOf(id)<0 && dyn.destroyed.indexOf(id)<0) { lost = id; break; }
+    }
+    if (lost === "key_opp") {
+      /* the opportunity record lives in systems the culprit does not control */
+      msgs.push({from:"sys",text:DYN_CULPRITS[dyn.culprit].destroy.opp+" 时间记录还在，他销毁不了。"});
+    } else if (lost) {
+      dyn.destroyed.push(lost);
+      msgs.push({from:"evidence",lost:true,name:"一条证据被销毁",text:DYN_CULPRITS[dyn.culprit].destroy[lost.slice(4)]+" 这条证据还没被你固定，已经查不到了。"});
+      if (dyn.destroyed.length >= 2) msgs.push({from:"sys",text:"证据链已经断了：只剩时间记录一条关键证据，就算猜对人也不够定罪了。"});
+    } else {
+      msgs.push({from:"sys",text:"凶手试图销毁证据，但关键证据已经被你固定，他无从下手。"});
+    }
+  }
+  if (dyn.round === 9) msgs.push({from:"sys",text:"22:30。经纪人还有半小时到场，剩下 3 轮。"});
+  if (dyn.round >= 12) {
+    dyn.status = "failed";
+    msgs.push({from:"sys",text:"23:00。经纪人带着律师推门进来，群聊被要求解散，唱片再也没有出现。"});
+    dynPlay(msgs, function(){ dynShowFail("时间到，凶手脱身了"); });
+    return;
+  }
+  if (msgs.length) dynPlay(msgs);
+  else { save.dyn = dyn; persist(); renderDyn(); }
+}
+function dynAsk(pid, dir, isPrivate){
+  var p = dynPerson(pid), isCulprit = pid === dyn.culprit;
+  var dirObj = DYN_DIRS.filter(function(d){return d.id===dir;})[0];
+  var key = pid+"_"+dir+(isPrivate?"_p":"");
+  var repeat = dyn.asked[key] || 0;
+  dyn.asked[key] = repeat + 1;
+  var msgs = [{from:"me",priv:isPrivate,text:(isPrivate?"（私聊"+p.name+"）":"@"+p.name+" ")+dirObj.ask}];
+  var gain = repeat ? 8 : (isPrivate ? 12 : 18);
+  var covered = false;
+  if (!isPrivate && !dyn.quit[p.cover] && !dyn.exposed[p.cover] && !dyn.coverUsed[pid]) {
+    covered = true; dyn.coverUsed[pid] = true; gain = Math.max(4, gain - 8);
+  }
+  var before = dyn.pressure[pid]||0;
+  var pressed = isPrivate || before + gain >= 45;
+  if (dyn.trust < 30 && repeat && !isCulprit) {
+    msgs.push({from:pid,priv:isPrivate,text:"我该说的都说了。你们不信我，我也没办法。"});
+  } else if (isCulprit) {
+    if (before + gain >= 40) dynCulpritSlip(pid, dir, isPrivate, msgs);
+    else msgs.push({from:pid,priv:isPrivate,text:DYN_CULPRITS[pid].lie[dir]});
+  } else if (dir === "where") {
+    if (p.secretTopic === "where" && pressed) {
+      msgs.push({from:pid,priv:isPrivate,text:p.high.where});
+      dynGrantSec(pid, msgs);
+    } else {
+      msgs.push({from:pid,priv:isPrivate,text:p.answers.where});
+    }
+    msgs.push({from:p.aliBy,text:p.aliText});
+    dynGrantAli(pid, msgs);
+  } else if (dir === p.secretTopic) {
+    if (pressed) {
+      msgs.push({from:pid,priv:isPrivate,text:p.high[dir]});
+      dynGrantSec(pid, msgs);
+      if (pid === "tangli") { msgs.push({from:p.aliBy,text:p.aliText}); dynGrantAli(pid, msgs); }
+    } else {
+      msgs.push({from:pid,priv:isPrivate,text:p.answers[dir]});
+    }
+  } else if (dir === "message" && DYN_CANDIDATES.indexOf(pid) >= 0 && (pressed || repeat)) {
+    msgs.push({from:pid,priv:isPrivate,text:p.leadHitText});
+    msgs.push({from:p.clearBy,text:p.clearText});
+    dynGrant("clr_"+pid, msgs);
+  } else {
+    var answer = p.answers[dir];
+    if (before >= 50) answer += "（他的声音有点抖。）";
+    msgs.push({from:pid,priv:isPrivate,text:answer});
+  }
+  if (covered) msgs.push({from:p.cover,text:p.coverLine});
+  if (isPrivate) {
+    var amb = DYN_PEOPLE[dyn.ambientIdx % DYN_PEOPLE.length]; dyn.ambientIdx++;
+    if (amb.id !== pid && !dyn.quit[amb.id]) msgs.push({from:amb.id,text:"（群里）"+amb.ambient});
+    msgs.push({from:"sys",text:"私聊期间，群里的时间照常流逝。"});
+  }
+  dynPressure(pid, gain, msgs);
+  dynPlay(msgs, function(){ dynEndRound({type:isPrivate?"private":"ask",target:pid}); });
+}
+function dynThrow(clueId, pid){
+  var clue = dynClue(clueId), p = dynPerson(pid);
+  var msgs = [{from:"me",text:"@"+p.name+" 解释一下这个：「"+clue.name+"」——"+clue.desc}];
+  dyn.thrown[clueId+"_"+pid] = true;
+  if (clueId === "witness") {
+    /* the glass sound identifies nobody; throwing it asks that person where they were at 20:38 */
+    if (pid === dyn.culprit) {
+      var before = dyn.pressure[pid]||0;
+      if (before + 16 >= 40) dynCulpritSlip(pid, "where", false, msgs);
+      else msgs.push({from:pid,text:DYN_CULPRITS[pid].lie.where});
+      dynPressure(pid, 16, msgs);
+    } else {
+      msgs.push({from:pid,text:p.answers.where});
+      msgs.push({from:p.aliBy,text:p.aliText});
+      dynGrantAli(pid, msgs);
+      dynPressure(pid, 8, msgs);
+    }
+    dynPlay(msgs, function(){ dynEndRound({type:"throw",target:pid}); });
+    return;
+  }
+  var hit = clue.target === pid;
+  if (hit && pid === dyn.culprit) {
+    dyn.trust = Math.min(100, dyn.trust + 5);
+    if (clue.kind === "lead") {
+      msgs.push({from:pid,text:DYN_CULPRITS[pid].throwLeadText});
+      var chk = DYN_CULPRITS[pid].check.method;
+      msgs.push({from:chk.by,text:chk.text});
+      if (dynGrant("key_method", msgs)) msgs.push({from:"sys",text:"当场检查的结果，和他的说法对不上——手法证据被你固定了。"});
+      else if (dyn.destroyed.indexOf("key_method")>=0) msgs.push({from:"sys",text:"可惜，手法证据之前已经被他销毁，检查结果没法再固定成证据了。"});
+    } else if (clue.kind === "key") {
+      msgs.push({from:pid,text:DYN_CULPRITS[pid].panic[clueId.slice(4)]});
+    } else {
+      msgs.push({from:pid,text:"「"+clue.name+"」……这、这能说明什么？你们这是栽赃！（他明显慌了。）"});
+    }
+    dynPressure(pid, 32, msgs);
+    dynPlay(msgs, function(){ dynEndRound({type:"throw",target:pid}); });
+  } else if (hit) {
+    if (clue.kind === "lead") {
+      msgs.push({from:pid,text:p.leadHitText});
+      if (p.clearText) msgs.push({from:p.clearBy,text:p.clearText});
+      else msgs.push({from:p.aliBy,text:p.aliText});
+      (p.leadGrants||["ali"]).forEach(function(g){
+        if (g === "sec") dynGrantSec(pid, msgs);
+        else if (g === "clr") dynGrant("clr_"+pid, msgs);
+        else dynGrantAli(pid, msgs);
+      });
+      dyn.trust = Math.min(100, dyn.trust + 3);
+    } else if (clue.kind === "secret") {
+      msgs.push({from:pid,text:p.secThrowText});
+      msgs.push({from:p.aliBy,text:p.aliText});
+      dynGrantAli(pid, msgs);
+    } else if (clue.kind === "alibi") {
+      msgs.push({from:pid,text:p.aliThrowText});
+    } else {
+      msgs.push({from:pid,text:"「"+clue.name+"」说的是我没错，但它证明不了唱片是我拿的。"});
+    }
+    dynPressure(pid, clue.kind === "alibi" ? 0 : 10, msgs);
+    dynPlay(msgs, function(){ dynEndRound({type:"throw",target:pid}); });
+  } else {
+    dyn.trust = Math.max(0, dyn.trust - 15);
+    var owner = clue.target ? dynPerson(clue.target).name : "别人";
+    msgs.push({from:pid,text:"「"+clue.name+"」说的是"+owner+"的事，跟我有什么关系？你查清楚再甩。"});
+    var others = DYN_PEOPLE.filter(function(x){return x.id!==pid && !dyn.quit[x.id];});
+    var o = others[Math.floor(Math.random()*others.length)];
+    msgs.push({from:o.id,text:"侦探，"+owner+"的线索甩给"+p.name+"，这让我们怎么配合你？"});
+    msgs.push({from:"sys",text:"甩错了。全群信任下降，他们之后会更不配合，凶手也趁机处理证据。"});
+    dynPlay(msgs, function(){ dynEndRound({type:"throw",target:pid,wrongThrow:true}); });
+  }
+}
+function dynObserve(){
+  dyn.observeCount++;
+  var msgs = [{from:"sys",text:"你没有说话，默默看着群聊。"}];
+  var pool = DYN_PEOPLE.filter(function(p){return p.id!==dyn.culprit && !dyn.quit[p.id];});
+  var a = pool[dyn.ambientIdx % pool.length]; dyn.ambientIdx++;
+  var b = pool[dyn.ambientIdx % pool.length]; dyn.ambientIdx++;
+  msgs.push({from:a.id,text:a.ambient});
+  if (b.id !== a.id) msgs.push({from:b.id,text:b.ambient});
+  if (!dyn.quit[dyn.culprit]) {
+    var cd = DYN_CULPRITS[dyn.culprit];
+    msgs.push({from:dyn.culprit,text:cd.steer[(dyn.observeCount-1) % cd.steer.length]});
+  }
+  dynPlay(msgs, function(){ dynEndRound({type:"observe",target:null}); });
+}
+function dynPickPerson(title, sub, cb){
+  var grid = DYN_PEOPLE.map(function(p){
+    var dis = dyn.quit[p.id];
+    var state = dis ? "已退群，问不到了" : dyn.broken[p.id] ? "已交代秘密" : "压力 "+(dyn.pressure[p.id]||0)+(dyn.exposed[p.id]?" · 秘密已暴露":"");
+    return '<button class="suspect" data-pick="'+p.id+'"'+(dis?" disabled":"")+'><div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div><div><b>'+esc(p.name)+'</b><span>'+esc(p.role)+'</span><span class="pressure-line">'+state+'</span></div></button>';
+  }).join("");
+  $("dynSheet").innerHTML = '<button class="sheet-x" data-dyn-close aria-label="关闭">✕</button><h2>'+esc(title)+'</h2><p class="sub">'+esc(sub)+'</p><div class="pick-grid">'+grid+'</div>';
+  $("ovDyn").classList.add("on"); bindDynClosers();
+  $("dynSheet").querySelectorAll("[data-pick]").forEach(function(btn){
+    btn.addEventListener("click", function(){ cb(btn.getAttribute("data-pick")); });
+  });
+}
+function dynPickDir(pid, isPrivate){
+  var p = dynPerson(pid);
+  $("dynSheet").innerHTML = '<button class="sheet-x" data-dyn-close aria-label="关闭">✕</button>'
+    + '<h2>'+(isPrivate?"私聊":"追问")+' '+esc(p.name)+'</h2>'
+    + '<p class="sub">'+(isPrivate?"私下问，他可能说群里不敢说的话。但群里时间照常流逝，凶手可能趁机处理证据。":"在群里公开追问。问「在哪」会核对时间记录，问难处和可疑发言问得够深会露出秘密或破绽；有人包庇他时会替他圆谎。")+' 本轮推进 10 分钟。</p>'
+    + '<div class="q-opts">' + DYN_DIRS.map(function(d){
+        var asked = dyn.asked[pid+"_"+d.id+(isPrivate?"_p":"")] || 0;
+        return '<button class="q-opt" data-dir="'+d.id+'">'+esc(d.label)+(asked?' <span style="color:var(--ink-dim)">（已问过，效果减弱）</span>':"")+'</button>';
+      }).join("") + '</div>';
+  $("ovDyn").classList.add("on"); bindDynClosers();
+  $("dynSheet").querySelectorAll("[data-dir]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      $("ovDyn").classList.remove("on");
+      dynAsk(pid, btn.getAttribute("data-dir"), isPrivate);
+    });
+  });
+}
+function dynOpenThrow(){
+  var board = dynBoard();
+  if (!board.length) { toast("还没有线索。点群里可疑的发言先标记，或通过追问/观察拿到证据"); return; }
+  $("dynSheet").innerHTML = '<button class="sheet-x" data-dyn-close aria-label="关闭">✕</button>'
+    + '<h2>甩证据</h2><p class="sub">选一条线索，再选甩给谁。线索指向谁就甩给谁——等于要求当场检查物件或核对说法，核查结果会证实或推翻他。「20:38 玻璃声」不指向任何人，可甩给任何人问他当时在哪。甩错人，全群信任 -15，凶手还会趁机处理证据。</p>'
+    + '<div class="q-opts">' + board.map(function(id){
+        var c = dynClue(id);
+        return '<button class="q-opt" data-throw-clue="'+id+'"><b>'+esc(c.name)+'</b><br><span style="color:var(--ink-dim);font-size:12.5px">'+esc(c.desc)+'</span></button>';
+      }).join("") + '</div>';
+  $("ovDyn").classList.add("on"); bindDynClosers();
+  $("dynSheet").querySelectorAll("[data-throw-clue]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var clueId = btn.getAttribute("data-throw-clue");
+      dynPickPerson("甩给谁？", "「"+dynClue(clueId).name+"」——这条线索指向谁，就甩给谁，要求他当场接受核查。甩错代价很大。", function(pid){
+        if (dyn.thrown[clueId+"_"+pid]) { toast("这条线索已经甩给过他了，换个人或换条线索"); return; }
+        $("ovDyn").classList.remove("on");
+        dynThrow(clueId, pid);
+      });
+    });
+  });
+}
+function dynOpenBoard(){
+  var board = dynBoard();
+  var items = board.map(function(id){
+    var c = dynClue(id);
+    var kind = c.kind==="key" ? "关键证据" : c.kind==="secret" ? "秘密" : c.kind==="alibi" ? "不在场/排除证据" : "线索";
+    return '<div class="clue-item"><div class="clue-main"><b>'+esc(c.name)+'</b><time>'+kind+'</time><p>'+esc(c.desc)+'</p></div></div>';
+  }).join("");
+  $("dynSheet").innerHTML = '<button class="sheet-x" data-dyn-close aria-label="关闭">✕</button>'
+    + '<h2>证据板</h2><p class="sub">已固定 '+board.length+' 条，其中关键证据 '+dynKeyCount()+' 条（指认需要至少 2 条）。'
+    + (dyn.destroyed.length ? '已被凶手销毁 '+dyn.destroyed.length+' 条。' : '还没有证据被销毁——拖延和问偏会给凶手机会。')
+    + '点群里可疑发言可以标记新线索（不花轮次）。推理顺序：20:38 谁不在声称的地点（机会）→ 当场检查谁的物件/说法对不上（手法）→ 谁提前联系了买家/询价/写借条（动机）。</p>'
+    + (items || '<div class="empty-note">还没有线索。<br>点群里可疑的发言标记，或追问、观察拿证据。</div>')
+    + '<button class="ghost-btn" data-dyn-close>关闭</button>';
+  $("ovDyn").classList.add("on"); bindDynClosers();
+}
+var dynSel = {who:null,how:null,why:null};
+function dynOpenAccuse(){
+  dynSel = {who:null,how:null,why:null};
+  var sus = DYN_PEOPLE.map(function(p){
+    return '<button class="suspect" data-acc-who="'+p.id+'"><div class="avatar" style="background:'+p.color+'">'+esc(p.name[0])+'</div><div><b>'+esc(p.name)+'</b><span>'+esc(p.role)+(dyn.quit[p.id]?" · 已退群":"")+'</span></div></button>';
+  }).join("");
+  function opts(list, k){
+    return '<div class="q-opts">' + list.map(function(o){
+      return '<button class="q-opt" data-acc="'+k+'" data-opt="'+o.id+'">'+esc(o.text)+'</button>';
+    }).join("") + '</div>';
+  }
+  $("dynSheet").innerHTML = '<button class="sheet-x" data-dyn-close aria-label="关闭">✕</button>'
+    + '<h2>指认凶手</h2>'
+    + '<p class="sub">现在是 '+dynClock(dyn.round)+'，你握有关键证据 '+dynKeyCount()+' 条（需要至少 2 条，且没被销毁）。三问全对才算破案；<b style="color:#ff9a9d">指错任何一问，凶手立刻脱身，案件失败，没有第二次机会。</b>手法看当场检查的结果，动机看交易记录，别凭谁心虚猜。</p>'
+    + '<p class="q-label">第一问 · 谁干的？</p><div class="suspect-grid">'+sus+'</div>'
+    + '<p class="q-label">第二问 · 怎么干的？</p>' + opts(DYN_HOW_OPTS,"how")
+    + '<p class="q-label">第三问 · 为什么？</p>' + opts(DYN_WHY_OPTS,"why")
+    + '<button class="primary-btn danger" id="dynDoAccuse" disabled>三问都答完才能指认</button>';
+  $("ovDyn").classList.add("on"); bindDynClosers();
+  function refresh(){
+    var btn = $("dynDoAccuse");
+    var ready = dynSel.who && dynSel.how && dynSel.why;
+    btn.disabled = !ready;
+    btn.textContent = ready ? "指认「"+dynPerson(dynSel.who).name+"」就是凶手（不可撤销）" : "三问都答完才能指认";
+  }
+  $("dynSheet").querySelectorAll("[data-acc-who]").forEach(function(b){
+    b.addEventListener("click", function(){
+      dynSel.who = b.getAttribute("data-acc-who");
+      $("dynSheet").querySelectorAll("[data-acc-who]").forEach(function(x){x.classList.remove("sel");});
+      b.classList.add("sel"); refresh(); blip(560);
+    });
+  });
+  $("dynSheet").querySelectorAll("[data-acc]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-acc");
+      dynSel[k] = b.getAttribute("data-opt");
+      $("dynSheet").querySelectorAll('[data-acc="'+k+'"]').forEach(function(x){x.classList.remove("sel");});
+      b.classList.add("sel"); refresh(); blip(560);
+    });
+  });
+  $("dynDoAccuse").addEventListener("click", function(){
+    $("ovDyn").classList.remove("on");
+    var cd = DYN_CULPRITS[dyn.culprit];
+    var right = dynSel.who===dyn.culprit && dynSel.how===cd.how && dynSel.why===cd.why;
+    if (right && dynKeyCount()>=2) dynShowSolved();
+    else {
+      dyn.status = "failed"; save.dyn = dyn; persist();
+      var reason = dynSel.who!==dyn.culprit ? "你指错了人。真正的凶手趁乱带着唱片离开了大楼。"
+        : dynKeyCount()<2 ? "你指对了人，但手里的关键证据不够（"+dynKeyCount()+" 条）——被销毁的证据让指认站不住脚，他大摇大摆地走了。"
+        : "人指对了，但手法或动机答错，他当场反驳得你哑口无言，趁乱脱身了。";
+      dynShowFail("指认失败，凶手脱身了", reason);
+    }
+  });
+}
+function dynKeyStatus(slot){
+  if (dyn.obtained.indexOf("key_"+slot)>=0) return "（你已固定这条）";
+  if (dyn.destroyed.indexOf("key_"+slot)>=0) return "（这条已被他销毁）";
+  return "（你没拿到这条，它本可通过核查获得）";
+}
+function dynRevealHTML(){
+  var cd = DYN_CULPRITS[dyn.culprit], culprit = dynPerson(dyn.culprit);
+  var secrets = DYN_PEOPLE.filter(function(p){return p.id!==dyn.culprit;}).map(function(p){
+    return '<div class="reveal-step"><div class="step-no">·</div><p><b>'+esc(p.name)+'（'+esc(p.role)+'）</b>的秘密：'+esc(p.secret)+'<br>排除依据：'+esc(p.alibi)+'</p></div>';
+  }).join("");
+  return '<p class="sub" style="margin:10px 0 8px"><b style="color:var(--ink)">推理链（每一步都来自群里可核查的说法和记录）：</b></p>'
+    + '<div class="reveal-step"><div class="step-no">1</div><p><b>时间线。</b>20:20 林晚把唱片锁进展柜；20:24 顾航问备用钥匙、20:25 陈默检修展柜灯、20:26 苏野拍展柜特写——三个人都接触过展柜。20:38 切歌灯暗时唐梨隔墙听见展柜玻璃响，20:45 发现柜门关着锁着、锁无撬痕。所以开柜的人要么用了备用钥匙，要么提前动过锁舌；动柜的时刻就是 20:38。</p></div>'
+    + '<div class="reveal-step"><div class="step-no">2</div><p><b>机会——谁 20:38 不在声称的地点。</b>'+esc(cd.keys.opp.desc)+esc(dynKeyStatus("opp"))+'其余五人的时间记录经核查都覆盖 20:38（见下方排除依据），只有'+esc(culprit.name)+'的记录在 20:38 有空白。</p></div>'
+    + '<div class="reveal-step"><div class="step-no">3</div><p><b>手法——当场检查对不上。</b>'+esc(cd.keys.method.desc)+esc(dynKeyStatus("method"))+'所以手法是：'+esc(cd.howText)+'。另外两条手法对应的物件/说法经同样的当场检查会被证实无痕迹，炒作说也解释不了 20:38 的玻璃声和空柜。</p></div>'
+    + '<div class="reveal-step"><div class="step-no">4</div><p><b>动机——提前留下的交易记录。</b>'+esc(cd.keys.motive.desc)+esc(dynKeyStatus("motive"))+'所以动机是：'+esc(cd.whyText)+'。交易记录指向变现，不是粉丝收藏。</p></div>'
+    + '<div class="reveal-step"><div class="step-no">5</div><p><b>结论。</b>机会、手法、动机三条链都指向同一个人：<b>'+esc(culprit.name)+'（'+esc(culprit.role)+'）</b>。</p></div>'
+    + '<p class="sub" style="margin:10px 0 8px"><b style="color:var(--ink)">其他人的谎，都与唱片无关，且都能被记录排除：</b></p>' + secrets;
+}
+function dynShowSolved(){
+  dyn.status = "solved";
+  var stars = 1 + (dyn.trust>=50?1:0) + ((dyn.round<=8 || dynKeyCount()>=3)?1:0);
+  if (stars > (save.stars.dyn1||0)) save.stars.dyn1 = stars;
+  save.dyn = dyn; persist();
+  blip(990); setTimeout(function(){ blip(1320); }, 140);
+  $("dynSheet").innerHTML =
+    '<div class="big-stars">'+starsHTML(stars)+'</div>'
+    + '<div class="result-title">破案！凶手是'+esc(dynPerson(dyn.culprit).name)+'</div>'
+    + '<p class="result-sub">'+dynClock(dyn.round)+' 结案 · 用了 '+dyn.round+' 轮 · 群信任 '+dyn.trust+' · 关键证据 '+dynKeyCount()+' 条'
+    + (dyn.destroyed.length ? ' · 被销毁 '+dyn.destroyed.length+' 条' : ' · 证据一条没丢') + '</p>'
+    + dynRevealHTML()
+    + '<button class="primary-btn" id="dynAgain">再来一局（凶手可能换人）</button>'
+    + '<button class="ghost-btn" id="dynToList">返回案件列表</button>';
+  $("ovDyn").classList.add("on");
+  $("dynAgain").addEventListener("click", function(){ $("ovDyn").classList.remove("on"); newDyn(); renderDyn(true); });
+  $("dynToList").addEventListener("click", function(){ $("ovDyn").classList.remove("on"); showScreen("home"); });
+}
+function dynShowFail(title, reason){
+  dyn.status = "failed"; save.dyn = dyn; persist();
+  blip(220);
+  $("dynSheet").innerHTML =
+    '<div class="result-title" style="margin-top:8px">'+esc(title)+'</div>'
+    + '<p class="result-sub">'+esc(reason || "23:00 经纪人到场，唱片再也没有出现。")+'<br>用了 '+dyn.round+' 轮 · 群信任 '+dyn.trust+' · 关键证据 '+dynKeyCount()+' 条'
+    + (dyn.destroyed.length ? ' · 被销毁 '+dyn.destroyed.length+' 条' : '') + '</p>'
+    + dynRevealHTML()
+    + '<button class="primary-btn" id="dynRetry">重新审讯（凶手重新随机）</button>'
+    + '<button class="ghost-btn" id="dynFailToList">返回案件列表</button>';
+  $("ovDyn").classList.add("on");
+  $("dynSheet").classList.remove("shake"); void $("dynSheet").offsetWidth; $("dynSheet").classList.add("shake");
+  $("dynRetry").addEventListener("click", function(){ $("ovDyn").classList.remove("on"); newDyn(); renderDyn(true); });
+  $("dynFailToList").addEventListener("click", function(){ $("ovDyn").classList.remove("on"); showScreen("home"); });
+}
+function dynAction(act){
+  if (dynBusy || !dyn || dyn.status!=="playing") return;
+  if (act==="ask") dynPickPerson("追问谁？", "在群里公开追问。问「在哪」核对时间记录，问难处和可疑发言问得够深会露出秘密或破绽；包庇他的人会替他圆谎。", function(pid){ dynPickDir(pid,false); });
+  else if (act==="private") dynPickPerson("私聊谁？", "私下问更坦白，但群里时间照常流逝，凶手可能趁机处理证据。", function(pid){ dynPickDir(pid,true); });
+  else if (act==="throw") dynOpenThrow();
+  else if (act==="observe") dynObserve();
+  else if (act==="board") dynOpenBoard();
+  else if (act==="accuse") dynOpenAccuse();
+}
+
+
+/* ============ wiring ============ */
+$("btnBack").addEventListener("click", function(){ showScreen("home"); });
+$("btnEvidence").addEventListener("click", openEvidence);
+$("btnPrivate").addEventListener("click", openPrivate);
+$("btnHint").addEventListener("click", openHint);
+$("btnAccuse").addEventListener("click", openAccuse);
+$("dynBack").addEventListener("click", function(){ showScreen("home"); });
+document.querySelectorAll("[data-dyn-act]").forEach(function(b){
+  b.addEventListener("click", function(){ dynAction(b.getAttribute("data-dyn-act")); });
+});
+$("ovDyn").addEventListener("click", function(e){ if (e.target === this && dyn && dyn.status==="playing") this.classList.remove("on"); });
+renderHome();
+</script>
+<a href="../../" style="position:fixed;top:10px;left:10px;z-index:9999;background:rgba(0,0,0,.55);color:#fff;text-decoration:none;font-size:12px;padding:6px 12px;border-radius:999px;font-family:system-ui">← 游戏角落</a></body>
+</html>
