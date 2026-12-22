@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>故事推理 · 归潮</title>
+<style>
+  :root{
+    --bg:#e9e4d8; --paper:#f7f3ea; --paper2:#efe9db; --ink:#232a30; --muted:#6d7268;
+    --line:#d8d0bf; --accent:#a63a2e; --accent-ink:#fff7f0; --teal:#2e5f5d;
+    --good:#2e6b46; --bad:#a63a2e; --card:#fffdf7; --shadow:0 18px 50px rgba(35,42,48,.18);
+    --fs:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1218; --paper:#161e27; --paper2:#1b2531; --ink:#e6e1d4; --muted:#9aa3a8;
+      --line:#2c3947; --accent:#c8553f; --accent-ink:#fff7f0; --teal:#7fb5ad;
+      --good:#7fc79a; --bad:#e08a76; --card:#1d2835; --shadow:0 18px 50px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .wrap{max-width:700px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+  @media (max-width:760px){.wrap{max-width:none}}
+
+  /* ---------- cover ---------- */
+  #cover{flex:1;overflow-y:auto;padding:28px 22px 34px;position:relative}
+  .seal{
+    position:absolute;top:26px;right:22px;width:52px;height:52px;border:2px solid var(--accent);
+    color:var(--accent);display:grid;place-items:center;font-size:15px;line-height:1.15;
+    letter-spacing:2px;text-align:center;transform:rotate(3deg);border-radius:4px;font-weight:700;
+  }
+  .kicker{color:var(--teal);letter-spacing:.35em;font-size:13px;margin:6px 0 14px}
+  h1.title{font-size:56px;margin:0;letter-spacing:.18em;font-weight:700}
+  .subtitle{font-size:19px;color:var(--muted);margin:10px 0 4px;letter-spacing:.08em}
+  .waves{margin:22px 0 6px;color:var(--teal);opacity:.75}
+  .intro{font-size:17px;line-height:1.95;margin:14px 0}
+  .intro b{color:var(--accent)}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}
+  .meta span{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 13px;font-size:13.5px;color:var(--muted)}
+  .cover-btns{display:grid;gap:12px;margin-top:8px}
+  .btn{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    border-radius:12px;padding:14px 18px;font-size:17px;letter-spacing:.06em;text-align:center;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .btn:disabled{opacity:.45;cursor:default}
+  .howto{margin-top:26px;border-top:1px solid var(--line);padding-top:16px;font-size:15px;line-height:1.9;color:var(--muted)}
+  .howto b{color:var(--ink)}
+  .endings{margin-top:18px;font-size:14.5px;color:var(--muted);line-height:1.9}
+  .endings .got{color:var(--accent);font-weight:700}
+
+  /* ---------- reading ---------- */
+  #game{flex:1;display:none;flex-direction:column;min-height:0}
+  #game.on{display:flex}
+  .topbar{
+    display:flex;align-items:center;gap:8px;padding:10px 14px 8px;
+    border-bottom:1px solid var(--line);background:var(--paper);
+  }
+  .topbar .ch{flex:1;min-width:0;font-size:15px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score{font-size:14px;color:var(--accent);font-weight:700;white-space:nowrap}
+  .icon-btn{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:9px;padding:6px 11px;font-size:14px;min-height:38px;white-space:nowrap;
+  }
+  .progress{height:3px;background:var(--line)}
+  .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+  #scroll{flex:1;overflow-y:auto;padding:22px 22px 30px;background:var(--paper)}
+  .chapter-head{text-align:center;margin:8px 0 26px}
+  .chapter-head .no{color:var(--teal);letter-spacing:.4em;font-size:13px}
+  .chapter-head h2{font-size:27px;margin:8px 0 0;letter-spacing:.14em}
+  .chapter-head .rule{width:44px;height:2px;background:var(--accent);margin:14px auto 0}
+  #story p{
+    font-size:var(--fs);line-height:2.05;margin:0 0 1.1em;text-indent:2em;text-align:justify;
+  }
+  #story p:last-child{animation:fadein .45s ease both}
+  #story p.dlg{text-indent:0}
+  #story p.dlg b{color:var(--teal)}
+  #story p.sys{
+    text-indent:0;text-align:center;color:var(--muted);font-size:14.5px;letter-spacing:.15em;
+    border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:9px 6px;
+  }
+  #story p.clue-note{
+    text-indent:0;background:var(--paper2);border-radius:10px;padding:11px 15px;
+    font-size:15px;line-height:1.8;color:var(--teal);
+  }
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#story p{animation:none}.progress i{transition:none}}
+
+  .judge{
+    margin:6px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px 18px;box-shadow:var(--shadow);animation:fadein .45s ease both;
+  }
+  .judge .tag{color:var(--accent);letter-spacing:.35em;font-size:13px;font-weight:700}
+  .judge h3{font-size:20px;line-height:1.65;margin:10px 0 16px;font-weight:700}
+  .opt{
+    display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);
+    border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 10px;
+    font-size:16.5px;line-height:1.65;
+  }
+  .opt .k{color:var(--teal);font-weight:700;margin-right:8px}
+  .opt.picked{border-color:var(--teal);background:var(--paper2)}
+  .opt.right{border-color:var(--good);background:var(--paper2)}
+  .opt.wrong{border-color:var(--bad);opacity:.75}
+  .opt:disabled{cursor:default}
+  .opt .seq{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+    background:var(--accent);color:var(--accent-ink);font-size:13px;margin-right:8px;vertical-align:-5px;
+  }
+  .feedback{border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.9;margin-top:6px}
+  .feedback.good{background:var(--paper2);color:var(--good)}
+  .feedback.bad{background:var(--paper2);color:var(--bad)}
+  .feedback .delta{font-weight:700}
+  .judge .row{display:flex;gap:10px;margin-top:12px}
+  .judge .row .btn{flex:1}
+
+  .bottombar{
+    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--paper);border-top:1px solid var(--line);
+  }
+  #continueBtn{width:100%;font-size:18px;padding:15px;border-radius:13px}
+
+  /* ---------- final / ending ---------- */
+  .final-group{margin-bottom:20px}
+  .final-group h4{margin:0 0 10px;font-size:16px;color:var(--teal);letter-spacing:.2em}
+  .ending-badge{text-align:center;margin:10px 0 4px}
+  .ending-badge .stamp{
+    display:inline-block;border:2px solid var(--accent);color:var(--accent);border-radius:6px;
+    padding:8px 18px;font-size:22px;font-weight:700;letter-spacing:.25em;transform:rotate(-2deg);
+  }
+  .reveal{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+  .reveal h4{letter-spacing:.3em;color:var(--teal);font-size:15px;margin:0 0 12px}
+  .reveal ol{margin:0;padding-left:1.4em;font-size:16px;line-height:2}
+  .reveal li{margin-bottom:8px}
+  .stat-line{text-align:center;color:var(--muted);font-size:15px;line-height:1.9;margin:14px 0}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;background:rgba(10,14,18,.55);display:none;z-index:20;
+    align-items:flex-end;justify-content:center;
+  }
+  .modal.on{display:flex}
+  .sheet{
+    background:var(--paper);color:var(--ink);width:100%;max-width:700px;max-height:86dvh;
+    border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .sheet-head{display:flex;align-items:center;gap:8px;padding:16px 18px 10px}
+  .sheet-head h3{flex:1;margin:0;font-size:19px;letter-spacing:.15em}
+  .tabs{display:flex;gap:8px;padding:0 18px 12px}
+  .tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:9px;font-size:15px}
+  .tab.on{color:var(--accent);border-color:var(--accent);font-weight:700}
+  .sheet-body{overflow-y:auto;padding:4px 18px 22px}
+  .clue-item,.person-item,.tl-item{border-bottom:1px dashed var(--line);padding:12px 2px}
+  .clue-item b,.person-item b{color:var(--teal)}
+  .clue-item p,.person-item p{margin:5px 0 0;font-size:15px;line-height:1.85;color:var(--muted)}
+  .person-item .role{font-size:13.5px;color:var(--accent);letter-spacing:.1em}
+  .tl-item{display:flex;gap:14px;font-size:15.5px;line-height:1.8}
+  .tl-item .t{color:var(--accent);font-weight:700;white-space:nowrap}
+  .empty{color:var(--muted);text-align:center;padding:26px 0;font-size:15px}
+  .chapter-item{
+    display:flex;width:100%;align-items:center;gap:12px;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin-bottom:10px;color:var(--ink);font-size:16.5px;
+  }
+  .chapter-item .no{color:var(--teal);font-size:13px;letter-spacing:.15em;white-space:nowrap}
+  .chapter-item:disabled{opacity:.5}
+  .font-row{display:flex;align-items:center;gap:10px;padding:6px 0 14px;font-size:15.5px}
+  .font-row .btn{flex:1;padding:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- cover -->
+  <section id="cover">
+    <div class="seal">故事<br>推理</div>
+    <p class="kicker">第一案</p>
+    <h1 class="title">归潮</h1>
+    <p class="subtitle">栖潮美术馆 · 暴雨之夜</p>
+    <svg class="waves" width="100%" height="34" viewBox="0 0 640 34" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 10 Q 40 0 80 10 T 160 10 T 240 10 T 320 10 T 400 10 T 480 10 T 560 10 T 640 10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M0 24 Q 40 14 80 24 T 160 24 T 240 24 T 320 24 T 400 24 T 480 24 T 560 24 T 640 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+    </svg>
+    <p class="intro">开幕前夜，收藏家顾衡死在自己的书房里。桌上的钟停在 <b>22:03</b>，窗开着，地上留着一只 43 码的湿鞋印——看起来，凶手一目了然。</p>
+    <p class="intro">可这座岛上六个人，人人都在撒谎；每个人藏起来的秘密，都足以成为杀人的理由。而你，是唯一的外人。</p>
+    <p class="intro">读下去。在关键处，故事会停下来，等你判断。判断对了，真相靠近一步；判断错了，有人会趁机把话圆回去。</p>
+    <div class="meta">
+      <span>约 25 分钟</span><span>十一章</span><span>12 次判断</span><span>四种结局</span><span>无时间限制</span>
+    </div>
+    <div class="cover-btns">
+      <button class="btn primary" id="startBtn">开始阅读</button>
+      <button class="btn" id="continueCoverBtn" style="display:none">继续上次的进度</button>
+      <button class="btn" id="chaptersCoverBtn">章节回放</button>
+    </div>
+    <div class="howto">
+      <b>怎么玩</b><br>
+      点「继续」逐段读故事。出现<b>判断</b>时，凭已经读到的细节作答——所有答案都藏在前文里，不会凭空出现。答对推理值 +5，答错 −3。随时打开右上角<b>线索本</b>，翻看自动记录的线索、人物与时间线。最后，你要当众指认：谁干的、怎么干的、为什么。
+    </div>
+    <div class="endings" id="endingsBox"></div>
+  </section>
+
+  <!-- game -->
+  <section id="game">
+    <div class="topbar">
+      <div class="ch" id="chLabel">归潮</div>
+      <div class="score" id="scoreLabel">推理值 40</div>
+      <button class="icon-btn" id="fontBtn" aria-label="字号">字号</button>
+      <button class="icon-btn" id="noteBtn">线索本</button>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div id="scroll">
+      <div id="story"></div>
+    </div>
+    <div class="bottombar">
+      <button class="btn primary" id="continueBtn">继续</button>
+    </div>
+  </section>
+</div>
+
+<!-- notebook / chapters modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">线索本</h3>
+      <button class="icon-btn" id="sheetClose">关闭</button>
+    </div>
+    <div class="tabs" id="sheetTabs">
+      <button class="tab on" data-tab="clues">线索</button>
+      <button class="tab" data-tab="people">人物</button>
+      <button class="tab" data-tab="timeline">时间线</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 数据：人物 / 线索 ================= */
+var PEOPLE = {
+  guheng:{name:"顾衡",role:"收藏家 · 栖潮美术馆馆长 · 68 岁",desc:"半生收藏，晚年把藏品搬上这座小岛。开幕前夜宣布：明早九点的发布会上，要撤下一件展品，并「该报警的事也会报警」。当晚死于书房。"},
+  guwanqing:{name:"顾晚晴",role:"顾衡之女 · 美术馆实际管理者 · 34 岁",desc:"精明干练，与父亲在美术馆去留上争执多年。晚餐时当众顶撞父亲，是众人眼中动机最明显的人。"},
+  luzeming:{name:"陆则明",role:"首席策展人 · 41 岁",desc:"跟随顾衡十二年，展览大小事务一手包办。沉稳周到，记得每个人的茶水喜好，也记得每一件展品的编号。"},
+  baizhi:{name:"白芷",role:"修复师 · 29 岁",desc:"在西翼修复室工作，左手惯用，修复手套只戴 S 码。对《归潮图》的颜料，她似乎有话没说完。"},
+  chengye:{name:"程野",role:"安保主管兼司机 · 38 岁",desc:"退伍后跟了顾衡八年，鞋码 43。暴雨夜负责巡逻与监控，酒窖的摄像头在他值班时黑了二十三分钟。"},
+  tangli:{name:"唐梨",role:"记者 · 31 岁",desc:"受邀报道开幕，录音笔从不离手。她追问《归潮图》来源的样子，不像一个普通的文化记者。"},
+  heman:{name:"何满仓",role:"管家兼厨师 · 61 岁",desc:"在顾家做了三十年，21:30 把茶送到书房门口。最近总躲着人接电话，手抖得端不稳托盘。"},
+  linche:{name:"林澈（你）",role:"保险调查员 · 32 岁",desc:"受顾衡之邀，在开幕前为藏品做最后核验。暴雨封岛，警察要到天亮才能上岛——这一夜，只能你来问。"}
+};
+var CLUES = {
+  geo:{t:"美术馆的格局",d:"东翼是顾衡的书房，西翼是修复室与策展办公室，中间隔着中央展厅。另有一条员工走廊从西翼直通东翼，绕开展厅，走廊门需刷卡。"},
+  folder:{t:"蓝色文件夹",d:"下午陆则明抱着一只蓝色文件夹进书房，顾衡让他放进书桌第二层抽屉。文件夹里装的是什么，只有他们两人知道。"},
+  code:{t:"修复室抽屉密码",d:"下午陆则明向白芷借标签纸，白芷当着你的面报出抽屉密码 0417。那只抽屉里放着修复室备用门卡和各码手套。"},
+  glovesize:{t:"手套的尺码",d:"白芷递给你一副 S 码手套，说修复室常备 S 与 L 两码：S 是她自己的，L 是给访客的。"},
+  boots:{t:"43 码的备用雨靴",d:"程野的备用雨靴常年放在西翼员工门边，43 码。他巡逻时穿的是自己脚上那双。"},
+  announce:{t:"晚餐时的宣布",d:"顾衡宣布明早九点开发布会：撤下一件展品、交代来源问题，「该报警的事，也会报警」。桌上六个人，脸色都变了。"},
+  tea:{t:"21:30 的茶",d:"何满仓 21:30 把茶送到书房门口，顾衡隔门应声，自己开门取了托盘。那时他还活着，声音清醒。"},
+  intercom:{t:"22:12 的对讲机",d:"22:12，书房的对讲机接通中央展厅，顾衡的声音传来：「茶不用续了，明早见。」你、顾晚晴、何满仓三人同时听见。"},
+  rain:{t:"22:18 雨停",d:"暴雨在 22:18 骤停，码头雾号响起。此后窗外再无雨水打入。"},
+  scene:{t:"书房现场",d:"顾衡倒在书桌旁，后脑有伤。青铜海螺镇纸滚落在地，表面被擦过，凹槽里却留着血迹与头发。书桌抽屉关着，没有撬痕。"},
+  clock:{t:"停在 22:03 的钟",d:"书桌上的机械钟停在 22:03，钟身端正地立着，没有倾倒的痕迹。"},
+  window:{t:"开着的窗与干画册",d:"书房窗开着，窗台外侧湿透；可窗内紧挨着的画册与宣纸干爽平整，一滴雨也没沾。"},
+  footprint:{t:"一只湿鞋印",d:"窗下有一只 43 码湿鞋印，鞋尖朝内。只有一只，没有交替的步迹；鞋跟处沾的不是泥，而是淡蓝色的粉末。"},
+  glovepiece:{t:"镇纸凹槽里的碎片",d:"镇纸凹槽里除血迹外，还嵌着一小片丁腈手套碎片，带淡蓝色颜料粉。碎片来自一只大号手套。"},
+  slip:{t:"一句抢先的话",d:"发现尸体时抽屉还关着，没人打开看过。陆则明却脱口而出：「蓝色文件夹不见了？」"},
+  wine:{t:"酒窖的二十三分钟",d:"21:25–21:48 酒窖摄像头被关掉。程野承认偷了两瓶开幕酒想转卖，口袋里还有没扔掉的酒塞。"},
+  chengyealibi:{t:"程野的巡逻记录",d:"大门与码头摄像头拍到程野 22:01 在大门、22:10–22:24 沿码头巡逻，全程在馆外。"},
+  sparecard:{t:"不见的备用门卡",d:"修复室抽屉里的备用门卡不见了。白芷说下午还在，她自己的门卡则一直带在身上。"},
+  painting:{t:"《归潮图》的颜料",d:"白芷检测出主展品《归潮图》用了二十世纪才有的钛白颜料——这幅号称清代的画，来源是假的。她与唐梨 21:15 在修复室密谈此事，唐梨的录音有时间戳。"},
+  tanglialibi:{t:"唐梨的编辑连线",d:"唐梨 22:09–22:24 与报社编辑全程连线赶稿，编辑能作证她一直在记者室。记者室去书房必须穿过中央展厅。"},
+  sell:{t:"卖馆意向书",d:"顾晚晴 21:10 的电话是打给酒店集团的：她已私下签了美术馆转让意向书，一直瞒着父亲。"},
+  hallalibi:{t:"展厅里的两个人",d:"22:00–22:25，顾晚晴与何满仓一直在中央展厅调试开幕灯光，你也在场。去书房的正路，就从你们眼皮底下过。"},
+  silver:{t:"被典当的银器",d:"何满仓欠下赌债，偷偷典当了顾家银器。他躲着接的电话，是债主催债。"},
+  actualwindow:{t:"真正的作案时间",d:"顾衡 22:12 还在对讲机里说话，尸体 22:25 被发现。凶手只能在 22:12 之后、22:25 之前动手——22:03 是假的。"},
+  cardlog:{t:"员工走廊刷卡记录",d:"22:17，备用门卡从西翼刷开走廊门；22:23，同一张卡从东翼刷回；22:24，白芷用自己的卡通过。凶手来自西翼。"},
+  baizhialibi:{t:"白芷的视频连线",d:"22:10–22:24，白芷与海外鉴定专家视频连线，画面连续，她从未离开修复室。专家与录像都能作证。"},
+  luzemingwindow:{t:"陆则明的空档",d:"陆则明与赞助商的视频会议 21:40–22:15，赞助商确认他全程在西翼办公室应答。22:15 散会后，他独自留在西翼，无人作证。"},
+  invoices:{t:"假发票",d:"蓝色文件夹里是修复经费的发票复印件：开票的「恒艺装裱」三年前已注销，十二年里被陆则明用来套取经费。顾衡在便签上写：「明早先报警，再开发布会。」"},
+  folderfound:{t:"海报筒里的文件夹",d:"蓝色文件夹被藏在陆则明办公室的海报筒里，筒盖有新鲜刮痕。文件夹完好，发票与便签都在。"}
+};
+
+/* ================= 故事节点 ================= */
+/* scene: {ch,title,paras:[],clues:[],people:[],tl:[[time,text]]}
+   judge: {judge:{q,options,correct,good,bad,clues}}
+   order: {order:{q,items,answer(正确顺序的下标),good,bad}}
+   final: {final:true} */
+var NODES = [
+{ch:1,title:"暴雨与归潮",people:["linche","guheng","luzeming","baizhi"],clues:["geo","folder","code","glovesize","boots"],paras:[
+"渡轮在下午四点停航。你站在栖潮美术馆的门廊下，看暴雨把海面砸成一片白雾——这座小岛，今夜与外界断了联系。",
+"顾衡请你来，是为开幕前的藏品做最后核验。保险调查员的活儿本该枯燥：对编号、看封条、签字。可老人握着你的手说了一句不相干的话：「明早发布会之后，这馆里有些账，要重新算。」",
+"美术馆的格局你走一遍就记住了：东翼是顾衡的书房，西翼是修复室和策展办公室，中间是中央展厅。另有一条员工走廊从西翼直通东翼，绕开展厅——走廊门要刷卡，平时只有员工走。",
+"首席策展人陆则明抱着一只蓝色文件夹迎上来，笑得周到。他跟了顾衡十二年，记得每个人的茶水喜好。顾衡摆摆手：「放我书桌第二层抽屉里，明早要用。」陆则明应声去了书房。",
+"修复室里，白芷正对着主展品《归潮图》出神。她递给你一副手套，S 码，紧得勒手。「修复室常备两码，」她说，「S 是我的，L 是给访客的。」她是左撇子，镊子在左手里转得飞快。",
+"陆则明探头进来借标签纸。白芷头也不抬：「抽屉密码 0417，自己拿。备用门卡也在那只抽屉里，别给我弄乱了。」陆则明笑着应了，手指在抽屉边停了停。",
+"门廊边，程野的备用雨靴整齐地摆着，43 码，靴筒上还沾着昨天的泥。他是安保主管，退伍后跟了顾衡八年，巡逻时穿自己脚上那双，这双备用的常年放在西翼员工门边。",
+"书房里，顾衡亲手给桌上的机械钟上弦。「这钟跟了我四十年，」他说，「走时比人可靠。」窗外雨声如鼓，你忽然觉得，这句话说得太满了。"
+]},
+{ch:2,title:"晚餐桌上的宣布",people:["guheng","guwanqing","luzeming","baizhi","chengye","tangli","heman"],clues:["announce"],paras:[
+"晚餐桌上坐了七个人。顾衡、女儿顾晚晴、策展人陆则明、修复师白芷、安保程野、记者唐梨、管家何满仓——和你这个外人。",
+"顾晚晴先挑起话头：「爸，酒店集团的条件又加了。美术馆每年亏多少，您比我清楚。」顾衡把筷子一放：「我的馆，不卖。」父女俩的争执显然不是第一次，桌上没人敢接话。",
+"唐梨转着录音笔，问得却不客气：「顾老，《归潮图》说是清代佚名手笔，可它的来源，展签上只写了『顾氏旧藏』四个字。明天发布会，能多说说吗？」白芷的勺子在碗边磕出一声轻响。",
+"陆则明适时打圆场，报了一串修复经费的数字，流利得像背过。何满仓上菜时手抖，汤洒了半勺，躲闪着说最近睡不好。程野只顾埋头吃，手机在桌下亮了又灭。",
+"顾衡忽然站起来。老人环视一圈，声音不高，却让雨声都显得远了：",
+{d:"顾衡：「明早九点，发布会照常。有一件展品要撤下来，它的来历，我要当众交代清楚。还有——该报警的事，也会报警。」"},
+"桌上安静了三秒。你看得很清楚：六个人的脸色，在同一句话里，各自变了。有人捏紧了杯子，有人垂下眼，有人的笑僵在半途。",
+"散席后是开幕灯光彩排。顾衡说累了，先回东翼书房，交代何满仓：「九点半把茶送到门口就行，别敲门吵我。」其余人各回各处，暴雨把整座馆子泡在水声里。"
+]},
+{ch:3,title:"茶与对讲机",clues:["tea","intercom","rain"],tl:[["21:30","何满仓送茶到书房门口，顾衡隔门应声取走托盘"],["22:12","对讲机里传来顾衡的声音：「茶不用续了，明早见。」"],["22:18","暴雨骤停，码头雾号响起"],["22:25","白芷在书房发现顾衡的尸体"]],paras:[
+"夜里九点半，何满仓端着茶去东翼。书房门开了一条缝，顾衡的声音从里面传出来，清醒，带着点不耐烦：「放门口，我自己拿。」托盘被一只手稳稳接了进去。",
+"21:40，陆则明在西翼办公室与赞助商开视频会议，隔着磨砂玻璃，能看见他端坐应答的身影。唐梨回了记者室赶稿，键盘声断断续续。白芷进了修复室，门一关，再没出来。",
+"22:00，你陪顾晚晴与何满仓在中央展厅调试开幕灯光。一盏一盏试过去，光影在空荡的展厅里涨落，像潮汐。去东翼书房的正路，就从展厅边上过，谁也绕不开你们的眼睛。",
+"22:12，展厅墙上的对讲机忽然响了。是书房接过来的，顾衡的声音带着电流的沙沙声：",
+{d:"顾衡：「茶不用续了。明早见。」"},
+"顾晚晴对着对讲机应了一声，何满仓把凉了的茶壶往怀里拢了拢。没人觉得这有什么不对——老人不过是改了主意。",
+"22:18，暴雨像被谁关了阀门，骤然停了。码头的雾号拖长了声调。窗玻璃上水痕未干，馆子里一下子静得能听见灯管的嗡鸣。",
+"七分钟后，东翼传来白芷的尖叫。你们冲进书房时，她站在门边，脸色惨白，手里还攥着要送的修复报告。顾衡倒在书桌旁，一动不动。"
+]},
+{ch:4,title:"二十二点二十五分",clues:["scene","clock","window","footprint","glovepiece","slip"],paras:[
+"警察要等天亮渡轮复航才能上岛。你让所有人退到门外，自己蹲下来，一寸一寸看这间书房。",
+"顾衡倒在书桌旁，后脑有伤，血不多。青铜海螺镇纸滚落在地，表面被擦得发亮，凹槽里却留着血迹和几根头发——凶手擦了镇纸，却没擦干净它的缝。凹槽里还嵌着一小片丁腈手套的碎片，沾着淡蓝色颜料粉，碎片的弧度说明它来自一只大号手套。",
+"书桌上的机械钟停在 22:03。钟身端端正正立着，没有倾倒的痕迹。茶杯空了，搁在手边。",
+"书房的窗开着，窗台外侧被雨打得湿透。可窗内紧挨着的画册和一叠宣纸，干爽平整，连个水点都没有。窗下地板上，一只 43 码的湿鞋印，鞋尖朝内——只有一只，没有交替的步迹。鞋跟处沾的不是泥，是淡蓝色的粉末，和手套碎片上的一样。",
+"书桌抽屉关得好好的，没有撬痕。你正要伸手，身后陆则明忽然开口，声音发紧：",
+{d:"陆则明：「蓝色文件夹……不见了？」"},
+"你回头看他。抽屉还关着，没人打开看过。下午那只蓝色文件夹被放进第二层抽屉时，在场的只有你、顾衡和他本人。",
+"程野在门外沉声说：「窗开着，鞋印朝里——是有人从外面翻进来的。22:03，钟都停了。」顾晚晴抱着手臂，盯着那只鞋印：「43 码……程野，你穿多少码？」程野的脸一下子涨红了。"
+]},
+{judge:{q:"程野说「有人 22:03 从窗外翻进来」。现场哪一处细节，最先推翻这个说法？",
+options:["镇纸凹槽里留着血迹和头发","窗开着、窗台湿透，窗内的画册与宣纸却干爽无水","茶杯已经空了，搁在顾衡手边","机械钟停在 22:03，钟身没有倾倒"],
+correct:1,
+good:"正是。若窗在暴雨中被打开，雨水必然打湿窗内的画册与宣纸。它们干爽平整，说明窗是雨停之后——也就是 22:18 以后——才被打开的。所谓「翻窗入室」，是事后摆出来的样子。",
+bad:"这一处虽是疑点，却推不翻「翻窗」的说法。真正致命的是窗边的画册：暴雨时开窗，雨必然打进来，可画册与宣纸干爽平整——窗只能是 22:18 雨停后才打开的。「翻窗入室」是事后摆出来的样子。",
+clues:["window"]}},
+{ch:5,title:"第一个撒谎的人",people:["chengye"],clues:["wine","chengyealibi"],tl:[["21:25–21:48","酒窖摄像头被关掉（程野偷酒）"],["22:10–22:24","程野在码头巡逻，摄像头全程拍到"]],paras:[
+"你先问程野。不是因为鞋印——是因为监控。安保室的记录显示，酒窖摄像头在 21:25 到 21:48 之间被人为关掉，二十三分钟，恰好在顾衡回书房之后。",
+"程野起先咬死是线路故障。你把他口袋里露出的酒塞按在桌上，他盯着那截软木，肩膀垮了下来。",
+{d:"程野：「酒是我偷的。两瓶开幕酒，想转手卖了……我欠了网贷。摄像头是我关的，我怕被拍到。」"},
+"他说 21:48 把摄像头打开后，就回了大门岗亭。记录对得上：大门摄像头 22:01 拍到他，码头摄像头 22:10 到 22:24 全程拍到他沿码头巡逻，雨衣滴着水，从未靠近东翼。",
+"「鞋印是我的码，可那不是我踩的。」他急得站起来，「我的备用靴放在西翼门边，谁都能拿。巡逻我穿的是脚上这双——你看，鞋底的花纹都不一样！」",
+"第一个撒谎的人，谎言底下藏的是一桩偷酒的小罪。可这座馆子里，还有五个人没开口。"
+]},
+{judge:{q:"程野关掉酒窖摄像头、又对巡逻路线撒谎。他最可能在掩盖什么？",
+options:["他 22:03 翻窗进了书房","他偷了开幕酒，怕被摄像头拍到","他替某个人放哨，掩护对方进出","他私下见了顾晚晴，商量卖馆"],
+correct:1,
+good:"对。酒塞、网贷、被关掉的恰好是酒窖的摄像头——他的谎言只够遮住一桩偷酒案。而码头摄像头证明，关键时段他全程在馆外。鞋印的码数指向他，恰恰可能是有人借他的靴子栽赃。",
+bad:"证据对不上：酒塞在他口袋里，被关的恰好是酒窖摄像头，他掩盖的是偷酒。更重要的是，码头摄像头拍到他 22:10–22:24 全程在馆外——他进不了书房。鞋印指向他，反而像是有人借靴栽赃。",
+clues:["wine"]}},
+{judge:{q:"镇纸凹槽里的手套碎片沾着淡蓝色颜料粉，来自一只大号手套。下一步，你先去查哪里？",
+options:["酒窖——程野在那里待过二十三分钟","厨房——何满仓的茶经他手送进书房","修复室——颜料与手套的源头在那里","记者室——唐梨的录音笔或许录到了什么"],
+correct:2,
+good:"你直奔西翼修复室。淡蓝色颜料粉、大号丁腈手套——这两样东西的源头，都在白芷的工作台上。",
+bad:"你绕了一圈，一无所获，还给了某些人喘息的工夫。淡蓝色颜料粉与大号手套的源头在修复室——你最终还是推开了那扇门，只是晚了些。",
+clues:["glovepiece"]}},
+{ch:6,title:"修复室的秘密",people:["baizhi","tangli"],clues:["sparecard","painting"],tl:[["21:15","白芷与唐梨在修复室密谈《归潮图》颜料问题"]],paras:[
+"修复室里，颜料粉在台灯下泛着淡蓝的光。白芷听完你的来意，沉默了很久，拉开抽屉：手套整齐地码着，S 码一摞，L 码一摞，L 码那摞少了一副。她又翻了翻，脸色变了：「备用门卡……不见了。下午还在的。」",
+"垃圾桶里有一只被丢弃的丁腈手套，L 码，沾着同样的淡蓝粉末。白芷举起自己的手——小小的一只：「我戴 S 码。L 码是给访客的，谁来修复室都能拿。」",
+"唐梨被叫来时，录音笔还开着。她与白芷对视一眼，终于交了底：21:15，她们在修复室密谈。白芷检测出《归潮图》用了二十世纪才有的钛白颜料——这幅「清代佚名」的镇馆之宝，来源是假的。",
+{d:"唐梨：「我爸当年是给顾衡装裱的师傅，画出了问题，黑锅扣在他头上，他郁郁而终。我追这幅画，追了六年。」"},
+"「可顾老昨晚说要当众交代，」白芷低声说，「他是真想认了。我们杀他做什么？他死了，真相才真的沉了。」唐梨的录音笔有完整时间戳：21:15 到 21:35，她们两人在修复室，一步没出。",
+"临走时唐梨补了一句：22:09 到 22:24，她在记者室与编辑全程连线赶稿，编辑可以作证。记者室去书房，必须穿过中央展厅——而那时，展厅里有人。"
+]},
+{judge:{q:"唐梨的录音时间戳与白芷的证词互相印证。21:15 那场密谈，真正说明了什么？",
+options:["白芷与唐梨合谋，在修复室策划了谋杀","两人在谈《归潮图》造假——顾衡本打算当众认错，她们没有杀他的理由","唐梨用录音敲诈顾衡，勒索封口费","白芷把备用门卡交给了唐梨"],
+correct:1,
+good:"对。她们要的是顾衡亲口认错——他活着，真相才能大白；他死了，黑锅永远扣在唐梨父亲头上。密谈不是合谋，是两个追真相的人，差一点就等到了答案。",
+bad:"想想动机：她们追的是顾衡当众认错。他活着，真相大白；他死了，一切沉底。21:15 的密谈说明的是——这两个人，恰恰是最希望顾衡活到明早的人。",
+clues:["painting"]}},
+{ch:7,title:"每个人都有秘密",people:["guwanqing","heman"],clues:["sell","silver","hallalibi"],tl:[["22:00–22:25","顾晚晴、何满仓与你在中央展厅调试灯光"]],paras:[
+"顾晚晴的电话记录摆在桌上：21:10，她与酒店集团通话三十五分钟。她抱着手臂，声音发硬：「意向书是我签的。馆子年年亏，我想卖，爸不让。我瞒着他，仅此而已。」",
+"「可 22:00 以后，我一直在展厅调灯。」她看着你，「何叔在，你也在。去书房的路就从展厅过——我要是离开过，你们会不知道？」这是实话，你整晚都在场。",
+"何满仓老泪纵横地交了底：赌债、被典当的银器、债主的催债电话。他 21:30 送茶时，顾衡的声音清醒有力；22:00 以后，他与顾晚晴、与你，一起待在展厅，直到尖叫声传来。",
+"「茶是我送的，可我没进屋。」老人搓着手，「老爷子自己开门拿的托盘。22:12 对讲机响的时候，我就在展厅，亲耳听见他说话——那声音，我听了三十年，不会错。」",
+"至此，六个人里四个人的秘密都摊开了：偷酒的、卖馆的、欠债的、追真相的。每一个都撒了谎，每一个的谎言底下，却都不是命案。",
+"还剩下两个人没被问透：白芷，和陆则明。而那个停在 22:03 的钟，像一句没说完的谎，悬在所有人头顶。"
+]},
+{judge:{q:"顾晚晴 21:10 那通瞒着所有人的电话，内容是什么？",
+options:["与凶手约定作案时间","向酒店集团确认卖馆意向书","向警方举报父亲的藏品造假","与陆则明商量转移藏品"],
+correct:1,
+good:"对。她瞒的是卖馆意向书——这是她与父亲争执的根源，也是她看起来动机最明显的原因。但 22:00–22:25 她与何满仓、与你同在展厅，她没有作案的时间与路径。",
+bad:"电话记录与她的供述对得上：那是打给酒店集团的，谈卖馆意向书。她确实瞒了父亲，可 22:00–22:25 她与何满仓、与你同在中央展厅——她没有离开过你的视线。",
+clues:["sell"]}},
+{ch:8,title:"时间是假的",clues:["actualwindow","tanglialibi"],paras:[
+"你把所有人请回中央展厅。灯光还停在彩排的最后一档，照得每个人的影子都很长。",
+"「先说钟。」你把机械钟放在桌上，「它停在 22:03，于是所有人都以为，顾老死在 22:03。可今晚有三个人亲耳听见——22:12，他在对讲机里说话。」",
+"顾晚晴猛地抬头。何满仓喃喃道：「茶不用续了，明早见……」",
+"「所以 22:03 是假的。有人在事后拨回了钟的指针，选了一个对自己最有利的时刻。」你环视众人，「真正的作案时间，在 22:12 之后、22:25 白芷发现尸体之前。十三分钟。」",
+"「这十三分钟里：顾晚晴、何满仓和我在展厅；程野在码头，摄像头全程拍到；唐梨在记者室与编辑连线，去书房必须穿过展厅——她过不来。」",
+"你的目光移向西翼的方向。「剩下的人，在西翼。而西翼到东翼书房，有一条绕开展厅的员工走廊。」"
+]},
+{order:{q:"把今晚的四个时刻按先后排好——这是推翻 22:03 的根基。",
+items:["暴雨骤停，雾号响起","何满仓送茶，顾衡隔门应声","白芷发现尸体，尖叫","对讲机里顾衡说「茶不用续了」"],
+answer:[1,3,0,2],
+good:"21:30 茶到门口，22:12 对讲机里人还活着，22:18 雨停，22:25 发现尸体。钟停在 22:03，却与 22:12 的声音自相矛盾——时间，是被人动过手脚的。",
+bad:"顺序错了，推理就会塌。正确的链条是：21:30 送茶时人活着，22:12 对讲机里人还活着，22:18 雨停，22:25 发现尸体。22:03 的钟，与 22:12 的声音不可能同时为真。",
+clues:["actualwindow"]}},
+{judge:{q:"为什么说停在 22:03 的钟是被人动过手脚的？",
+options:["机械钟走时不准，误差有九分钟","22:12 顾衡还在对讲机里说话，人不可能死于 22:03","钟身没有倾倒，说明它不是被撞停的","顾衡下午刚给钟上过弦"],
+correct:1,
+good:"正是。22:12 的对讲机有三个人亲耳听证，顾衡那时还活着。死于 22:03 不成立——凶手把指针拨回了一个对自己有利的时刻：那时他有不在场证明，而白芷独自在修复室。",
+bad:"关键不在钟本身，而在对讲机：22:12，顾衡的声音被三个人亲耳听见。人不可能死在 22:03。凶手拨回指针，是为了把死亡时间挪到自己有不在场证明、而别人落单的时刻。",
+clues:["clock","intercom"]}},
+{judge:{q:"窗下那只 43 码湿鞋印，真正说明了什么？",
+options:["程野 22:03 翻窗进了书房","凶手穿着程野的备用雨靴，故意留下一只鞋印栽赃","顾衡自己穿着雨靴在窗边站过","鞋印是白芷发现尸体时踩的"],
+correct:1,
+good:"对。只有一只鞋印、没有交替步迹，鞋跟沾的不是泥而是修复室的淡蓝颜料粉，窗内画册又干爽无水——这只鞋印是雨停后被人「摆」出来的，靴子就取自西翼门边。栽赃程野的人，来自西翼。",
+bad:"再看细节：只有一只鞋印、没有步迹，鞋跟沾的是修复室的淡蓝颜料粉而非泥土，窗内画册干爽无水。这不是翻窗的痕迹，是雨停后有人穿着程野的备用靴「摆」出来的——摆它的人，来自西翼。",
+clues:["footprint","boots"]}},
+{ch:9,title:"西翼走廊",clues:["cardlog","baizhialibi","luzemingwindow"],tl:[["22:15","陆则明与赞助商的视频会议结束"],["22:17","备用门卡刷开员工走廊（西翼→东翼）"],["22:23","备用门卡从东翼刷回西翼"],["22:24","白芷用自己的门卡通过走廊"]],paras:[
+"安保室的刷卡记录调出来了。员工走廊的门，今晚被刷开过三次：",
+"22:17，修复室的备用门卡，从西翼刷开走廊；22:23，同一张卡，从东翼刷回西翼；22:24，白芷用自己的门卡通过，去给顾衡送报告——然后发现了尸体。",
+"所有人的目光转向白芷。备用卡出自她的抽屉，颜料粉出自她的修复室，22:03 的假时间里她独自一人——这口锅，扣得严严实实。",
+"白芷却平静下来，打开手机：「22:10 到 22:24，我在和海外鉴定专家视频连线，谈《归潮图》的颜料。画面连续，我一步没离开修复室。录像和专家，都能作证。」她把手机推到你面前，时间戳一分不差。",
+"「我瞒着，是因为这事牵涉顾老的名声。」她看向陆则明，「倒是你——你的视频会议 22:15 结束。之后呢？」",
+"陆则明笑了笑：「散会后我在办公室整理明天的流程，独自一人。没人能证明，也没人能证明我离开过。」赞助商的确认也到了：21:40 到 22:15，他全程在西翼办公室应答，一问一答，清清楚楚。",
+"你看着刷卡记录：22:17。陆则明散会后两分钟，备用卡刷开了走廊。而知道修复室抽屉密码 0417 的人，除了白芷——还有下午当着你的面问密码的陆则明。"
+]},
+{judge:{q:"22:17 备用门卡刷开员工走廊，这条记录真正说明了什么？",
+options:["白芷就是凶手，卡是她的","凶手来自西翼，且知道修复室抽屉密码、能拿到备用卡","程野用备用卡进了书房","顾衡自己刷卡去了西翼"],
+correct:1,
+good:"对。卡在白芷的抽屉里，可知道密码的人不止她一个。记录证明的是路径：凶手从西翼出发，绕开展厅进东翼，再原路返回——他熟悉这座馆子，也熟悉那只抽屉。",
+bad:"卡是白芷的，不等于人是白芷。记录证明的是路径与权限：凶手来自西翼，知道抽屉密码 0417，拿得到备用卡，绕开展厅进出东翼。下午问过密码的人，你亲眼见过。",
+clues:["cardlog","code"]}},
+{judge:{q:"白芷 22:10–22:24 与海外专家的连续视频连线，能否排除她的嫌疑？",
+options:["不能，视频可以提前录制","能——画面连续、时间戳完整，她全程在修复室，无法在 22:17 出现在走廊","不能，她可能中途离开又回来","能，因为她是左撇子"],
+correct:1,
+good:"能。作案窗口是 22:12–22:25，走廊刷卡在 22:17，而她 22:10–22:24 全程出现在连续画面里。备用卡、颜料粉、假时间——所有指向她的证据，都是有人替她准备好的。",
+bad:"可以排除。作案窗口 22:12–22:25、走廊刷卡 22:17，而她 22:10–22:24 全程在连续视频画面中。指向她的证据越齐全，越说明有人提前替她备好了这口锅。",
+clues:["baizhialibi"]}},
+{ch:10,title:"蓝色文件夹",clues:["invoices"],paras:[
+"还剩最后一块拼图：动机。顾衡明早要「报警」——报的是谁的警？",
+"白芷从 dossier 里抽出一叠复印件：「这是我整理颜料资料时顺手查到的。修复经费的发票，开票方『恒艺装裱』，三年前就注销了。可这十二年，馆里年年向它付款——经手人，始终是同一个人。」",
+"十二年。陆则明跟随顾衡，恰好十二年。",
+"顾衡的读书笔记里夹着一张便签，是老人自己的字迹：「明早先报警，再开发布会。画的事我认，账的事，不能就这么算了。」",
+"蓝色文件夹里装的，正是这些发票的原件与账目。它不在书桌抽屉里——凶手带走了它。可暴雨封岛，他没法把文件夹送出馆子，只能先藏起来。",
+"陆则明站在西翼办公室门口，神色如常：「林先生，馆子这么大，你慢慢找。明早警察来了，自然有公道。」",
+"你想起下午他抱着文件夹的样子，想起他问抽屉密码时手指的停顿，想起发现尸体时他那句抢先的话。文件夹，一定藏在他伸手可及、又不会被人随手翻到的地方。"
+]},
+{judge:{q:"蓝色文件夹被凶手带离书房、藏在馆内。你先搜哪里？",
+options:["修复室垃圾桶——那里已经有一只手套","酒窖——程野在那里藏过酒","陆则明办公室的海报筒——伸手可及，又不会被随手翻开","厨房储藏间——何满仓的地盘"],
+correct:2,
+good:"海报筒的筒盖有新鲜刮痕。你抽出海报，蓝色文件夹就卷在里面——发票原件、账目、顾衡的便签，一样不少。藏它的人打算等风头过去再处理，可惜等不到明早了。",
+bad:"你搜错了地方，陆则明在门边轻轻舒了口气。可你随即想起他办公室墙边的海报筒——伸手可及、不会被随手翻开。筒盖有新鲜刮痕，蓝色文件夹就卷在海报里，发票与便签一样不少。",
+clues:["folderfound"]}},
+{judge:{q:"发现尸体时抽屉还关着，陆则明却说「蓝色文件夹不见了」。这句话为什么致命？",
+options:["他记错了文件夹的颜色","没人打开过抽屉，他不可能知道文件夹不在里面——除非是他拿走的","他下午亲手把文件夹放进抽屉","顾衡曾告诉他文件夹的内容"],
+correct:1,
+good:"正是。抽屉关着，没人看过里面。他脱口而出文件夹不见了，说明他早就知道——因为带走文件夹的人，就是他自己。这一句，是他今晚唯一的失言。",
+bad:"关键在「没人打开过抽屉」。他放进去过，只能证明他知道文件夹在那里；他说「不见了」，却是在无人查看时断言它不在了。知道这件事的，只有拿走它的人。",
+clues:["slip","folder"]}},
+{ch:11,title:"指认",paras:[
+"天快亮了。雨后的海面平静得像什么都没发生过，渡轮的灯在雾里一明一暗。警察上岛之前，你把六个人请回中央展厅。",
+"偷酒的、卖馆的、欠债的、追真相的——每个人的秘密都摊在灯光下。现在，轮到最后一个人。",
+"「顾老明早要做的事有两件：认画的错，报账的警。」你说，「画的事，有人等了他六年；账的事，有人怕了十二年。杀他的，是怕的那一个。」",
+"所有人都看着你。指认吧——谁干的，怎么干的，为什么。三问答全，这桩案子才算真正落潮。"
+]},
+{final:true}
+];
+
+var FINAL = {
+  who:{q:"谁杀了顾衡？",options:["顾晚晴","陆则明","白芷","程野","唐梨","何满仓"],correct:1},
+  how:{q:"他是怎么做到的？",options:[
+    "21:25 关掉酒窖摄像头，22:03 翻窗进书房行凶",
+    "在 21:30 的茶里下药，再伪造跌倒现场",
+    "22:17 用备用门卡走员工走廊进书房，用镇纸击打顾衡，拨回时钟、摆下鞋印与开窗，带走蓝色文件夹",
+    "彩排时躲进书房衣柜，等顾衡睡下后行凶"],correct:2},
+  why:{q:"他为什么必须在今晚动手？",options:[
+    "为了阻止顾衡卖掉美术馆",
+    "为了掩盖《归潮图》造假，保住顾衡的名声",
+    "为了偿还赌债，偷走藏品变卖",
+    "顾衡发现了他十二年套取修复经费的假发票，明早就要报警"],correct:3}
+};
+var REVEAL = [
+"21:30 何满仓送茶，22:12 对讲机里顾衡还活着——停在 22:03 的钟是假的，凶手把死亡时间拨回了自己有不在场证明、白芷落单的时刻。",
+"22:18 雨停后窗才被打开（窗内画册干爽），窗下只有一只沾着修复室颜料粉的 43 码鞋印——翻窗与鞋印都是摆出来的，栽赃程野。",
+"真正的作案窗口是 22:12–22:25。这段时间顾晚晴、何满仓与你在展厅，程野在码头被摄像头拍到，唐梨与编辑连线且过不了展厅，白芷 22:10–22:24 全程在视频画面里——五个人全部排除。",
+"22:17 备用门卡刷开员工走廊，22:23 刷回。凶手来自西翼，知道修复室抽屉密码 0417——下午当着你的面问密码的，是陆则明；他的视频会议恰好 22:15 结束，之后无人作证。",
+"镇纸凹槽里的手套碎片来自 L 码手套（白芷戴 S 码），备用雨靴取自西翼门边，蓝色文件夹藏在他办公室的海报筒里。发现尸体时抽屉未开，他却脱口说出文件夹不见了。",
+"动机：十二年里他用已注销的「恒艺装裱」开假发票套取修复经费。顾衡查到了账目，便签写着「明早先报警」——他必须在天亮之前，让顾衡闭嘴，并拿走文件夹。"
+];
+var ENDINGS = {
+  true:{name:"真相大白 · 归潮",text:"三问答全，证据链一环不缺。陆则明在渡轮靠岸前交代了一切：假发票、备用卡、拨回的钟、摆下的鞋印。发布会照常举行——顾晚晴替父亲认了画的错，也报了账的警。唐梨在稿子的最后写道：潮水退去时，沉了十二年的东西，终于露了出来。"},
+  costly:{name:"真相大白 · 代价",text:"指认无误，陆则明被警察带走。可你一路的误判给了他喘息之机：海报筒里的文件夹少了两页关键账目，十二年的数目再也对不全。真相大白了，只是迟到得有些狼狈。顾晚晴说：「至少，我爸等到了这一天。」"},
+  escape:{name:"证据不足 · 脱身",text:"你指对了人，却答错了手法或动机。陆则明抓住你推理里的漏洞，当众反问得你哑口无言。警察上岛时，他已以「配合调查」为由从容离开——蓝色文件夹的下落，成了永远的悬案。有些真相，差一环就沉底。"},
+  wrong:{name:"冤案 · 错认",text:"你指认错了人。被冤枉者在展厅里崩溃大哭，而真正的凶手站在人群最后，轻轻舒了一口气。等警察查清时，蓝色文件夹早已化作灰烬。这一夜的潮水，带走了真相。"}
+};
+
+/* ================= 状态 ================= */
+var SAVE_KEY = "gu-shi-tui-li-v1";
+var state = null;
+function freshState(){
+  return {node:0,para:0,score:40,correct:0,answered:{},clues:[],people:[],timeline:[],
+          phase:"story",finalPick:{},ending:null,finished:false,endings:[],font:18,checkpoints:{}};
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{ var s = localStorage.getItem(SAVE_KEY); if(s){ state = JSON.parse(s); return true; } }catch(e){}
+  state = freshState(); return false;
+}
+var hasSave = load();
+if(!state.checkpoints) state.checkpoints = {};
+if(!state.endings) state.endings = [];
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function addUnique(arr, items){ (items||[]).forEach(function(x){ if(arr.indexOf(x)<0) arr.push(x); }); }
+function chapterOf(nodeIdx){
+  for(var i=nodeIdx;i>=0;i--){ if(NODES[i].ch) return NODES[i]; }
+  return NODES[0];
+}
+function applyNodeUnlocks(node){
+  if(node.clues) addUnique(state.clues, node.clues);
+  if(node.people) addUnique(state.people, node.people);
+  if(node.tl) node.tl.forEach(function(t){
+    var key=t[0]+"|"+t[1];
+    if(!state.timeline.some(function(x){return x[0]+"|"+x[1]===key;})) state.timeline.push(t);
+  });
+}
+function snapshot(){
+  return JSON.parse(JSON.stringify({node:state.node,score:state.score,correct:state.correct,
+    answered:state.answered,clues:state.clues,people:state.people,timeline:state.timeline}));
+}
+
+/* ================= 渲染 ================= */
+var orderPick = [];
+function renderCover(){
+  $("cover").style.display = "block";
+  $("game").classList.remove("on");
+  var inProgress = state.node>0 && !state.finished;
+  $("continueCoverBtn").style.display = inProgress ? "block" : "none";
+  if(inProgress){
+    var ch = chapterOf(state.node);
+    $("continueCoverBtn").textContent = "继续上次的进度（第"+ch.ch+"章 · "+ch.title+"）";
+  }
+  $("startBtn").textContent = (state.node>0||state.finished) ? "重新开始（从第一章）" : "开始阅读";
+  var names = {true:"真相大白·归潮",costly:"真相大白·代价",escape:"证据不足·脱身",wrong:"冤案·错认"};
+  var got = state.endings||[];
+  $("endingsBox").innerHTML = "结局收集：" + Object.keys(names).map(function(k){
+    return got.indexOf(k)>=0 ? '<span class="got">'+names[k]+"</span>" : "？？？";
+  }).join("　·　") + (state.finished ? "<br>已通关，章节回放已解锁。" : "");
+}
+function showGame(){
+  $("cover").style.display = "none";
+  $("game").classList.add("on");
+  document.documentElement.style.setProperty("--fs", state.font+"px");
+  render();
+}
+function render(){
+  var node = NODES[state.node];
+  var ch = chapterOf(state.node);
+  $("chLabel").textContent = "第"+ch.ch+"章 · "+ch.title;
+  $("scoreLabel").textContent = "推理值 "+state.score;
+  $("progressBar").style.width = Math.round(state.node/(NODES.length-1)*100)+"%";
+  var html = "";
+  if(node.ch){
+    html += '<div class="chapter-head"><div class="no">第 '+node.ch+' 章</div><h2>'+esc(node.title)+'</h2><div class="rule"></div></div>';
+    var shown = node.paras.slice(0, state.para+1);
+    shown.forEach(function(p){
+      if(typeof p === "string") html += "<p>"+esc(p)+"</p>";
+      else if(p.d) html += '<p class="dlg"><b>'+esc(p.d.split("：")[0])+"：</b>"+esc(p.d.split("：").slice(1).join("："))+"</p>";
+    });
+    var isLastPara = state.para >= node.paras.length-1;
+    $("continueBtn").textContent = isLastPara ? "继续" : "继续 ▾";
+    $("continueBtn").disabled = false;
+  } else if(node.judge || node.order){
+    html += judgeHtml(node);
+    var ans = state.answered[state.node];
+    $("continueBtn").textContent = ans ? "继续" : "作出判断后继续";
+    $("continueBtn").disabled = !ans;
+  } else if(node.final){
+    html += finalHtml();
+    $("continueBtn").textContent = state.ending ? "回到封面" : "当众指认";
+    $("continueBtn").disabled = !(state.finalPick.who!==undefined && state.finalPick.how!==undefined && state.finalPick.why!==undefined);
+  }
+  $("story").innerHTML = html;
+  bindStoryButtons(node);
+  var sc = $("scroll");
+  sc.scrollTop = sc.scrollHeight;
+}
+function judgeHtml(node){
+  var isOrder = !!node.order;
+  var j = isOrder ? node.order : node.judge;
+  var ans = state.answered[state.node];
+  var html = '<div class="judge"><div class="tag">判 断</div><h3>'+esc(j.q)+"</h3>";
+  var items = isOrder ? j.items : j.options;
+  items.forEach(function(opt,i){
+    var cls = "opt", mark = "";
+    if(isOrder){
+      var pos = orderPick.indexOf(i);
+      if(pos>=0){ cls += " picked"; mark = '<span class="seq">'+(pos+1)+"</span>"; }
+      else mark = '<span class="k">'+String.fromCharCode(65+i)+"</span>";
+    } else {
+      mark = '<span class="k">'+String.fromCharCode(65+i)+"</span>";
+      if(ans){
+        if(i===j.correct) cls += " right";
+        else if(i===ans.pick) cls += " wrong";
+      }
+    }
+    html += '<button class="'+cls+'" data-opt="'+i+'" '+(ans?"disabled":"")+">"+mark+esc(opt)+"</button>";
+  });
+  if(isOrder && !ans){
+    html += '<div class="row"><button class="btn" id="orderReset">重排</button>'+
+            '<button class="btn primary" id="orderSubmit" '+(orderPick.length===items.length?"":"disabled")+">确认顺序</button></div>";
+    html += '<p style="color:var(--muted);font-size:14px;margin:10px 0 0">依次点选四个时刻，排成先后顺序。</p>';
+  }
+  if(ans){
+    html += '<div class="feedback '+(ans.right?"good":"bad")+'">'+
+      (ans.right ? "判断正确。" : "判断失误。") +
+      ' <span class="delta">推理值 '+(ans.right?"+5":"−3")+"</span><br>"+
+      esc(ans.right ? j.good : j.bad)+"</div>";
+  }
+  html += "</div>";
+  return html;
+}
+function finalHtml(){
+  if(state.ending){
+    var e = ENDINGS[state.ending];
+    var html = '<div class="ending-badge"><span class="stamp">'+esc(e.name)+"</span></div>";
+    html += "<p>"+esc(e.text)+"</p>";
+    html += '<div class="stat-line">推理值 '+state.score+" · 判断正确 "+state.correct+" / 12<br>结局已记录，章节回放已解锁。</div>";
+    html += '<div class="reveal"><h4>真 相 复 盘</h4><ol>';
+    REVEAL.forEach(function(r){ html += "<li>"+esc(r)+"</li>"; });
+    html += "</ol></div>";
+    html += '<div class="cover-btns" style="margin-top:22px">'+
+      '<button class="btn primary" id="replayChaptersBtn">章节回放</button>'+
+      '<button class="btn" id="restartBtn">重新开始</button>'+
+      '<button class="btn" id="backCoverBtn">回到封面</button></div>';
+    return html;
+  }
+  var html = '<div class="judge"><div class="tag">最 终 指 认</div><h3>三问答全，才能定罪。</h3>';
+  [["who","一问 · 谁干的"],["how","二问 · 怎么干的"],["why","三问 · 为什么"]].forEach(function(g){
+    var f = FINAL[g[0]];
+    html += '<div class="final-group"><h4>'+g[1]+"</h4>";
+    html += '<p style="text-indent:0;margin:0 0 10px;font-size:17px">'+esc(f.q)+"</p>";
+    f.options.forEach(function(opt,i){
+      var cls = "opt" + (state.finalPick[g[0]]===i ? " picked" : "");
+      html += '<button class="'+cls+'" data-final="'+g[0]+'" data-opt="'+i+'"><span class="k">'+String.fromCharCode(65+i)+"</span>"+esc(opt)+"</button>";
+    });
+    html += "</div>";
+  });
+  html += "</div>";
+  return html;
+}
+function bindStoryButtons(node){
+  var opts = document.querySelectorAll("#story [data-opt]");
+  opts.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = parseInt(btn.getAttribute("data-opt"),10);
+      if(node.final){
+        state.finalPick[btn.getAttribute("data-final")] = i;
+        save(); render(); return;
+      }
+      if(state.answered[state.node]) return;
+      if(node.order){
+        var pos = orderPick.indexOf(i);
+        if(pos>=0) orderPick.splice(pos,1);
+        else if(orderPick.length < node.order.items.length) orderPick.push(i);
+        render(); return;
+      }
+      answerJudge(node.judge, i===node.judge.correct, i);
+    });
+  });
+  var reset = $("orderReset"), submit = $("orderSubmit");
+  if(reset) reset.addEventListener("click", function(){ orderPick=[]; render(); });
+  if(submit) submit.addEventListener("click", function(){
+    var right = orderPick.join(",") === node.order.answer.join(",");
+    answerJudge(node.order, right, orderPick.slice());
+  });
+  var rc = $("replayChaptersBtn"), rs = $("restartBtn"), bc = $("backCoverBtn");
+  if(rc) rc.addEventListener("click", function(){ openChapters(); });
+  if(rs) rs.addEventListener("click", function(){ startFresh(); });
+  if(bc) bc.addEventListener("click", function(){ renderCover(); });
+}
+function answerJudge(j, right, pick){
+  state.answered[state.node] = {right:right, pick:pick};
+  if(right){ state.score = Math.min(100, state.score+5); state.correct++; }
+  else state.score = Math.max(0, state.score-3);
+  if(j.clues) addUnique(state.clues, j.clues);
+  orderPick = [];
+  save(); render();
+}
+function enterNode(idx){
+  state.node = idx; state.para = 0; orderPick = [];
+  var node = NODES[idx];
+  applyNodeUnlocks(node);
+  if(node.ch && !state.checkpoints[node.ch]) state.checkpoints[node.ch] = snapshot();
+  save(); render();
+}
+function advance(){
+  var node = NODES[state.node];
+  if(node.ch && state.para < node.paras.length-1){
+    state.para++; save(); render(); return;
+  }
+  if(node.final){
+    if(state.ending){ renderCover(); return; }
+    var whoOk = state.finalPick.who === FINAL.who.correct;
+    var howOk = state.finalPick.how === FINAL.how.correct;
+    var whyOk = state.finalPick.why === FINAL.why.correct;
+    if(whoOk && howOk && whyOk) state.ending = state.score>=80 ? "true" : "costly";
+    else if(whoOk) state.ending = "escape";
+    else state.ending = "wrong";
+    state.finished = true;
+    addUnique(state.endings, [state.ending]);
+    save(); render(); return;
+  }
+  if(state.node < NODES.length-1) enterNode(state.node+1);
+}
+function startFresh(){
+  var keepEndings = state.endings||[], keepFont = state.font||18, keepFinished = state.finished;
+  state = freshState();
+  state.endings = keepEndings; state.font = keepFont; state.finished = keepFinished;
+  applyNodeUnlocks(NODES[0]);
+  state.checkpoints[1] = snapshot();
+  save(); showGame();
+}
+
+/* ================= 线索本 / 章节 ================= */
+var sheetMode = "notebook", sheetTab = "clues";
+function openSheet(){ $("modal").classList.add("on"); renderSheet(); }
+function closeSheet(){ $("modal").classList.remove("on"); }
+function renderSheet(){
+  var body = $("sheetBody");
+  if(sheetMode === "chapters"){
+    $("sheetTitle").textContent = "章节回放";
+    $("sheetTabs").style.display = "none";
+    if(!state.finished){
+      body.innerHTML = '<div class="empty">读完整个故事后，章节回放将解锁。<br>现在，先把这一夜走完。</div>';
+      return;
+    }
+    var html = "";
+    NODES.forEach(function(n,i){
+      if(n.ch) html += '<button class="chapter-item" data-chapter="'+n.ch+'" data-node="'+i+'"><span class="no">第 '+n.ch+' 章</span><span>'+esc(n.title)+"</span></button>";
+    });
+    body.innerHTML = html;
+    body.querySelectorAll("[data-chapter]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var ch = btn.getAttribute("data-chapter");
+        var cp = state.checkpoints[ch];
+        var keepEndings = state.endings, keepFont = state.font;
+        if(cp){
+          var s = JSON.parse(JSON.stringify(cp));
+          state.node=s.node; state.score=s.score; state.correct=s.correct;
+          state.answered=s.answered; state.clues=s.clues; state.people=s.people; state.timeline=s.timeline;
+        } else {
+          state.node = parseInt(btn.getAttribute("data-node"),10);
+          state.score=40; state.correct=0; state.answered={}; state.clues=[]; state.people=[]; state.timeline=[];
+          for(var i=0;i<=state.node;i++) applyNodeUnlocks(NODES[i]);
+        }
+        state.para=0; state.finalPick={}; state.ending=null; state.finished=true;
+        state.endings=keepEndings; state.font=keepFont;
+        closeSheet(); save(); showGame();
+      });
+    });
+    return;
+  }
+  if(sheetMode === "font"){
+    $("sheetTitle").textContent = "阅读设置";
+    $("sheetTabs").style.display = "none";
+    body.innerHTML = '<div class="font-row"><span>字号</span>'+
+      '<button class="btn" data-font="16">小</button>'+
+      '<button class="btn" data-font="18">中</button>'+
+      '<button class="btn" data-font="20">大</button></div>'+
+      '<p style="color:var(--muted);font-size:14.5px;line-height:1.9">当前字号 '+state.font+'px。进度会自动保存，关掉页面也能继续读。</p>';
+    body.querySelectorAll("[data-font]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state.font = parseInt(btn.getAttribute("data-font"),10);
+        document.documentElement.style.setProperty("--fs", state.font+"px");
+        save(); renderSheet();
+      });
+    });
+    return;
+  }
+  $("sheetTitle").textContent = "线索本";
+  $("sheetTabs").style.display = "flex";
+  document.querySelectorAll("#sheetTabs .tab").forEach(function(t){
+    t.classList.toggle("on", t.getAttribute("data-tab")===sheetTab);
+  });
+  var html = "";
+  if(sheetTab === "clues"){
+    if(!state.clues.length) html = '<div class="empty">还没有记录到线索，继续读下去。</div>';
+    state.clues.forEach(function(id){
+      var c = CLUES[id]; if(!c) return;
+      html += '<div class="clue-item"><b>'+esc(c.t)+"</b><p>"+esc(c.d)+"</p></div>";
+    });
+  } else if(sheetTab === "people"){
+    if(!state.people.length) html = '<div class="empty">还没有遇到任何人。</div>';
+    state.people.forEach(function(id){
+      var p = PEOPLE[id]; if(!p) return;
+      html += '<div class="person-item"><b>'+esc(p.name)+'</b> <span class="role">'+esc(p.role)+"</span><p>"+esc(p.desc)+"</p></div>";
+    });
+  } else {
+    if(!state.timeline.length) html = '<div class="empty">时间线还是空的。</div>';
+    var tl = state.timeline.slice().sort(function(a,b){ return a[0]<b[0]?-1:1; });
+    tl.forEach(function(t){
+      html += '<div class="tl-item"><span class="t">'+esc(t[0])+"</span><span>"+esc(t[1])+"</span></div>";
+    });
+  }
+  body.innerHTML = html;
+}
+function openChapters(){ sheetMode="chapters"; openSheet(); }
+
+/* ================= 事件 ================= */
+$("startBtn").addEventListener("click", startFresh);
+$("continueCoverBtn").addEventListener("click", showGame);
+$("chaptersCoverBtn").addEventListener("click", openChapters);
+$("continueBtn").addEventListener("click", advance);
+$("noteBtn").addEventListener("click", function(){ sheetMode="notebook"; openSheet(); });
+$("fontBtn").addEventListener("click", function(){ sheetMode="font"; openSheet(); });
+$("sheetClose").addEventListener("click", closeSheet);
+$("modal").addEventListener("click", function(e){ if(e.target===this) closeSheet(); });
+document.querySelectorAll("#sheetTabs .tab").forEach(function(t){
+  t.addEventListener("click", function(){ sheetTab=t.getAttribute("data-tab"); renderSheet(); });
+});
+renderCover();
+</script>
+<a href="../../" style="position:fixed;top:10px;left:10px;z-index:9999;background:rgba(0,0,0,.55);color:#fff;text-decoration:none;font-size:12px;padding:6px 12px;border-radius:999px;font-family:system-ui">← 游戏角落</a></body>
+</html>
