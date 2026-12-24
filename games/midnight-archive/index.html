@@ -754,8 +754,8 @@
       },
       {
         title: "第三阶段：还原作案轨迹",
-        prompt: "陈福生死咬不放：“21:20 我只是去外面检查外墙渗水，根本没上过三楼！”",
-        hint: "出示能够直接戳穿其“没上三楼”谎言的鞋印或日志记录。",
+        prompt: "陈福生死咬不放：“21:20 我只是去外面检查外墙渗水，回来后一直在三楼维修区，没进过档案室！”",
+        hint: "出示能够直接戳穿其“没进过档案室”谎言的鞋印或日志记录。",
         accept: ["E22", "E23"],
         dialogue: [
           { s: "你", t: "21:20 你穿42码胶鞋外出，三楼走廊留下了沾着红泥和枯松针的同款胶鞋印；21:50 林建国更亲眼看见你从三楼方向下来！" },
@@ -770,7 +770,7 @@
         dialogue: [
           { s: "你", t: "录音带和私人日记全都在这里！1988年是你违规私接老化线路引发火灾，顾明远准备午夜公开原始检修单，把直接刑事责任全推给你——所以你杀了他！" },
           { s: "陈福生", t: "（彻底崩溃，低头哑声）……他答应过我！那条线路是我接的，当年顾明远说只要把事情压下来，大家都能继续过日子。可他准备把所有责任都推给我……我不想一个人替所有人坐牢。我拿了桌上的镇纸，锁上门，把东西藏进工具箱……" },
-          { s: "林念", t: "你当年救过我，对吗？……你救了我，却也帮他们把我从这个世界上抹掉了。" }
+          { s: "林念", t: "你当年也在场，对吗？……你们把我从这个世界上抹掉了。" }
         ]
       }
     ];
@@ -1702,7 +1702,7 @@
       const totalScore = Math.min(115, quizScore + chainScore + e29Score + idBonus);
 
       const coreEvidenceReady = ["E01", "E05", "E08", "E10", "E11", "E12", "E13", "E25", "E28", "E22", "E23"].every(hasEv) && state.flags.linjg_witness;
-      const killerAndCaseRight = correctMap.killer && correctMap.locked && correctMap.weapon;
+      const killerAndCaseRight = correctMap.killer && correctMap.locked;
       const allNineRight = Object.values(correctMap).every(Boolean);
       const identitySolved = correctMap.identity && correctMap.victim1988 && correctMap.letter7 && hasEv("E27") && hasEv("E15") && hasEv("E17");
       const hiddenUnlocked = hasEv("H01") && hasEv("H02") && hasEv("H03") && state.solvedChains.includes("chain_hidden");
@@ -1795,7 +1795,7 @@
             <div class="p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#0d131c]">
               <div class="flex flex-wrap gap-2 text-xs text-slate-300">
                 <span class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700">10大场景 · 4幅暗黑实景</span>
-                <span class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700">7处物证解谜机关</span>
+                <span class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700">8处物证解谜机关</span>
                 <span class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700">证物出示审讯</span>
                 <span class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700">4种多结局</span>
               </div>
