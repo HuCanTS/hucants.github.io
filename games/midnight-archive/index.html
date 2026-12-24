@@ -115,12 +115,15 @@
   <div class="noir-vignette"></div>
 
   <div id="app" class="relative z-10 min-h-screen flex flex-col"></div>
+  <div id="saveWarning" hidden role="alert" style="position:fixed;bottom:0;left:0;right:0;z-index:60;background:#7f1d1d;color:white;padding:9px 16px;text-align:center;font-size:13px">存档无法写入，当前进度仅保留在本次会话，请勿关闭页面。</div>
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
   <div id="breakOverlay" class="fixed inset-0 z-50 pointer-events-none hidden items-center justify-center"></div>
 
   <div id="modalBackdrop" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
     <div id="modalContent" class="noir-panel rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll animate-fade"></div>
   </div>
+
+  <footer id="homeFooter" class="relative z-10 px-4 py-4 text-center"><a href="../../" class="inline-block rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-xs text-slate-300 hover:text-amber-200">← 游戏角落</a></footer>
 
   <script>
     // =========================================================
@@ -311,7 +314,7 @@
       },
       {
         id: 7, title: "第七封信", to: "给一个已经死去的人",
-        body: "如果你还活着，这封信本来应该在十年前就交给你。\n当年大家都说你已经死在那场火里。\n档案上写了你的名字，报告里也确认了你的结局。\n但我知道，那并不是真相。\n\n十年前，我们为了保住疗养院，做了一个谁都无法回头的决定。\n有人被留在了火里，有人被抹去了名字。\n如果你今晚就在这里，请记住：\n真正死去的人，并不是你。\n\n——顾明远"
+        body: "如果你还活着，这封信本来应该在十年前就交给你。\n当年大家都说你已经死在那场火里。\n内部档案上写了你的名字，把你登记成了死亡。\n但我知道，那并不是真相。\n\n十年前，我们为了保住疗养院，做了一个谁都无法回头的决定。\n有人被留在了火里，有人被抹去了名字。\n如果你今晚就在这里，请记住：\n真正死去的人，并不是你。\n\n——顾明远"
       }
     ];
 
@@ -522,7 +525,7 @@
             ]
           },
           {
-            id: "ljg_b2", accept: ["E23", "E22"], label: "核实21:20后三楼人员动向",
+            id: "ljg_b2", accept: ["E23", "E22"], reqEvs: ["E23", "E22"], label: "核实21:20后三楼人员动向",
             setsFlag: "linjg_witness",
             lines: [
               { s: "你", t: "日志显示陈福生 21:20 穿胶鞋外出，三楼走廊也留下了同款红泥鞋印——你在二三楼附近，之后见过他吗？" },
@@ -549,7 +552,7 @@
             ]
           },
           {
-            id: "suman_b2", accept: ["E24", "E09"], label: "核对22:00亮灯时间误区",
+            id: "suman_b2", accept: ["E24", "E09"], reqEvs: ["E24", "E09"], label: "核对22:00亮灯时间误区",
             lines: [
               { s: "你", t: "医生初检判断死亡早于 22:15，而配电记录也显示 22:00 亮灯只代表开关未关，不能证明顾明远当时还活着。" },
               { s: "苏曼", t: "……原来如此，我当时只是从楼下远远看到窗户亮着，确实没有听到他的声音。" }
@@ -595,7 +598,7 @@
         rejectLine: "许知夏翻了翻采访本：“这条线索很有意思，不过和我手上追踪的1988年旧病区受害者记录还对不上。”",
         breaks: [
           {
-            id: "xu_b1", accept: ["E14", "E16"], label: "核对1988年火灾合影与另一名女孩",
+            id: "xu_b1", accept: ["E14", "E16"], reqEvs: ["E14", "E16"], label: "核对1988年火灾合影与另一名女孩",
             lines: [
               { s: "你", t: "林小满确实死于火灾，但合影（E14）里的另一名女孩沈雨桐，在正式记录里却找不到任何死亡证明。" },
               { s: "许知夏", t: "我见过这张合影！当年大家都说沈雨桐也死了，可我查遍外部档案也没见过她的死亡证明——如果她还活着，也许今晚就在这座楼里！" }
@@ -626,7 +629,7 @@
           {
             id: "ln_b2", accept: ["E17", "E03"], label: "以更正档案与第七封信确认身份",
             setsFlag: "linnian_identity_confirmed",
-            reqEv: "E27",
+            reqEvs: ["E02","E03","E14","E15","E16","E17","E27"],
             lines: [
               { s: "你", t: "合影、旧病历、左腕疤痕、被人为篡改的《身份更正档案》以及第七封信背面的编号全部对应——你就是十年前被救出却被登记为“死亡”的沈雨桐。" },
               { s: "林念", t: "（眼眶微红，握紧了那枚旧银锁）原来……当年真正留在大火里的不是我，而是和我住在一起的林小满……谢谢你替我找回了这个名字。" }
@@ -736,7 +739,7 @@
         title: "第一阶段：击破密室谎言",
         prompt: "陈福生：“档案室的门是从里面反锁的，我说过没有备用钥匙——谁知道门锁是不是坏了？”",
         hint: "出示能直接证明档案室存在备用钥匙并藏于其工具箱的决定性物证。",
-        accept: ["E28", "E11", "E05"],
+        accept: ["E28"], related: {E11:"登记簿证明曾领钥匙，还需要找到实物。", E05:"门锁结构只能说明可以从外部锁闭。", E12:"工具登记表说明保管关系，还需要找到实际藏匿物。"},
         dialogue: [
           { s: "你", t: "门锁没有坏。档案室是老式双面钥匙锁，你曾签字领走备用钥匙却未归还，而那把钥匙就藏在你3号工具箱的假底板暗格里！" },
           { s: "陈福生", t: "（额角渗汗）……钥匙在箱子里，不代表是我杀了人！" }
@@ -746,7 +749,7 @@
         title: "第二阶段：锁定藏匿凶器",
         prompt: "陈福生强作镇定：“我只是维修工，身上干干净净，你凭什么说我动过手？”",
         hint: "出示与顾明远头部3厘米规则直角创口吻合、且被藏在3号工具箱内的关键物证。",
-        accept: ["E10", "E08", "E01"],
+        accept: ["E10"], related: {E08:"摆件缺失还不能证明它就是凶器。", E01:"伤口形状是重要线索，还需要找到吻合的实物。", E06:"纤维待比对，还需要查明实际凶器。"},
         dialogue: [
           { s: "你", t: "顾明远头部约3厘米的规则直角伤口与铜制镇纸边角高度相符，而这块原本摆在档案室书桌上的镇纸，却被你用油污抹布包起来藏进了3号工具箱！" },
           { s: "陈福生", t: "维修人员拿过东西很正常……你凭什么说我案发时进过三楼档案室？" }
@@ -755,17 +758,17 @@
       {
         title: "第三阶段：还原作案轨迹",
         prompt: "陈福生死咬不放：“21:20 我只是去外面检查外墙渗水，回来后一直在三楼维修区，没进过档案室！”",
-        hint: "出示能够直接戳穿其“没进过档案室”谎言的鞋印或日志记录。",
+        hint: "结合鞋印、日志和已取得的目击证词，还原案发时段的行踪。",
         accept: ["E22", "E23"],
         dialogue: [
-          { s: "你", t: "21:20 你穿42码胶鞋外出，三楼走廊留下了沾着红泥和枯松针的同款胶鞋印；21:50 林建国更亲眼看见你从三楼方向下来！" },
+          { s: "你", t: "21:20 你穿42码胶鞋外出，三楼走廊至档案室门口留下了同款胶鞋印；21:50 林建国亲眼看见你从三楼方向下来。结合初检死亡时间、你保管的钥匙和镇纸，这条路线显然需要解释。" },
           { s: "林建国", t: "我确实看见过他。" }
         ]
       },
       {
         title: "第四阶段：击碎心理防线",
         prompt: "陈福生脸色惨白，仍做最后挣扎：“我和顾院长共事十几年，我有什么理由要杀他？！”",
-        hint: "出示揭露1988年违规改线及午夜公开责任归属的录音带或日记。",
+        hint: "结合录音带和私人日记，核实违规改线及午夜公开责任归属。",
         accept: ["E13", "E25"],
         dialogue: [
           { s: "你", t: "录音带和私人日记全都在这里！1988年是你违规私接老化线路引发火灾，顾明远准备午夜公开原始检修单，把直接刑事责任全推给你——所以你杀了他！" },
@@ -779,9 +782,36 @@
     // 3. GAME STATE
     // =========================================================
     const SAVE_KEY = "midnight_archive_v2_save";
+    const SAVE_VERSION = 3;
+    const chainEvidence = ids => [...new Set(DEDUCTION_CHAINS.filter(c => ids.includes(c.id)).flatMap(c => c.required))];
+    const CORE_EVIDENCE = chainEvidence(["chain_locked", "chain_weapon", "chain_opportunity", "chain_motive"]);
+    const IDENTITY_EVIDENCE = chainEvidence(["chain_identity", "chain_letter"]);
+    const HIDDEN_EVIDENCE = [...new Set([...chainEvidence(["chain_hidden"]), "H02", "H03"])];
+    const MAX_QUIZ = FINAL_QUESTIONS.length * 10;
+    const MAX_CHAIN = DEDUCTION_CHAINS.reduce((sum, c) => sum + c.bonus, 0);
+    const MAX_EXTRA = 15;
+    const MAX_CONFRONT = 5;
+    const MAX_SCORE = MAX_QUIZ + MAX_CHAIN + MAX_EXTRA + MAX_CONFRONT;
+    const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+    const knownEv = id => typeof id === "string" && Object.hasOwn(EVIDENCE_DB, id);
+    const escapeText = text => String(text).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function investigationStatus(s = state) {
+      const missing = ids => ids.filter(id => !s.evidence.includes(id));
+      const missingCore = missing(CORE_EVIDENCE);
+      const missingIdentity = missing(IDENTITY_EVIDENCE);
+      const missingHidden = missing(HIDDEN_EVIDENCE);
+      const missingWitness = !s.flags.linjg_witness;
+      const hiddenChainReady = s.solvedChains.includes("chain_hidden");
+      return { missingCore, missingIdentity, missingHidden, missingWitness, hiddenChainReady,
+        coreReady: !missingCore.length && !missingWitness,
+        identityReady: !missingIdentity.length,
+        hiddenReady: !missingHidden.length && hiddenChainReady };
+    }
 
     function createInitialState() {
       return {
+        version: SAVE_VERSION,
+        wallScrapes: 0,
         screen: "title", // title | prologue | play | deduction | confrontation | ending
         prologueIdx: 0,
         tab: "explore", // explore | interrogate | evidence | chains | timeline
@@ -801,6 +831,7 @@
         confrontStep: 0,
         confrontHP: 3,
         confrontPickedEv: null,
+        confrontPresented: [],
         endingResult: null,
         log: ["00:30 — 暴雨夜调查开始。请仔细勘查三楼档案室各处细部，并与院内六人展开审讯。"]
       };
@@ -808,15 +839,138 @@
 
     let state = createInitialState();
 
+    let saveProblem = false;
+    let saveNotice = "";
+    let lastSaveWarning = 0;
+    function setSaveProblem(value) {
+      saveProblem = value;
+      const el = document.getElementById("saveWarning");
+      el.hidden = !value;
+      if (value && Date.now() - lastSaveWarning > 4000) {
+        lastSaveWarning = Date.now();
+        showToast("存档写入失败，当前进度仅保留在本次会话，请勿关闭页面。", "crimson");
+      }
+    }
     function saveGame() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); setSaveProblem(false); }
+      catch (e) { setSaveProblem(true); }
     }
 
-    function loadSavedGame() {
+    function normalizeSave(raw) {
+      if (!isRecord(raw) || (Number.isInteger(raw.version) && raw.version > SAVE_VERSION)) return null;
+      const next = createInitialState();
+      const list = (value, filter) => Array.isArray(value) ? [...new Set(value.filter(filter))] : [];
+      const obj = value => isRecord(value) ? value : {};
+      const choose = (value, allowed, fallback) => allowed.includes(value) ? value : fallback;
+      const integer = (v, min, max, fallback) => Number.isInteger(v) && v >= min && v <= max ? v : fallback;
+      next.screen = choose(raw.screen, ["title","prologue","play","deduction","confrontation","ending"], "play");
+      next.tab = choose(raw.tab, ["explore","interrogate","evidence","chains","timeline"], "explore");
+      next.currentLoc = choose(raw.currentLoc, LOCATIONS.map(l => l.id), "A");
+      next.currentChar = choose(raw.currentChar, CHARACTERS.map(c => c.id), "linjg");
+      next.evidenceCat = choose(raw.evidenceCat, ["all","scene","identity","motive","hidden"], "all");
+      next.prologueIdx = integer(raw.prologueIdx, 0, PROLOGUE_STEPS.length - 1, 0);
+      next.evidence = list(raw.evidence, knownEv);
+      const owns = id => next.evidence.includes(id);
+      for (const loc of LOCATIONS) for (const o of loc.objects) {
+        if ((Number.isInteger(obj(raw.inspected)[o.id]) && raw.inspected[o.id] > 0) ||
+            (o.grants?.length && o.grants.every(owns))) next.inspected[o.id] = 1;
+      }
+      const puzzleEv = {A03:"E03", A04:"E04", B01:"E13", H03:"E25", O02:"H01", O03:"E14", F02:"E17"};
+      for (const [id, ev] of Object.entries(puzzleEv)) {
+        if (owns(ev)) next.inspected[id] = 1; else delete next.inspected[id];
+      }
+      if (owns("E10") || owns("E28")) next.inspected.C02 = owns("E28") ? 2 : 1;
+      else delete next.inspected.C02;
+      next.wallScrapes = owns("H01") ? 3 : integer(raw.wallScrapes, 0, 2, 0);
+      for (const c of CHARACTERS) {
+        if (obj(raw.talkedBase)[c.id] === true) next.talkedBase[c.id] = true;
+        const entries = list(obj(raw.brokenBreaks)[c.id], id => {
+          const br = c.breaks.find(b => b.id === id);
+          return br && br.accept.some(owns) && (br.reqEvs || []).every(owns) && (!br.grants || br.grants.every(owns));
+        });
+        if (entries.length) next.brokenBreaks[c.id] = entries;
+        for (const br of c.breaks) if (br.setsFlag && entries.includes(br.id)) next.flags[br.setsFlag] = true;
+      }
+      next.solvedChains = list(raw.solvedChains, id => {
+        const c = DEDUCTION_CHAINS.find(x => x.id === id);
+        return c && c.required.every(owns) && (!c.reqFlag || next.flags[c.reqFlag]);
+      });
+      next.activeChainId = choose(raw.activeChainId, DEDUCTION_CHAINS.map(c => c.id), "chain_locked");
+      next.chainSelection = list(raw.chainSelection, owns);
+      next.selectedPresentEv = owns(raw.selectedPresentEv) ? raw.selectedPresentEv : null;
+      for (const [i, q] of FINAL_QUESTIONS.entries()) {
+        const a = obj(raw.answers)[i];
+        if (Number.isInteger(a) && a >= 0 && a < q.options.length) next.answers[i] = a;
+      }
+      if (Array.isArray(raw.log)) next.log = raw.log.filter(l => typeof l === "string").slice(0,35).map(l => l.slice(0,500));
+      if (!next.flags.linnian_identity_confirmed) next.log = next.log.filter(l => !l.includes("林念确认自己就是"));
+      if (!next.flags.linjg_witness) next.log = next.log.filter(l => !l.includes("取得关键目击证词"));
+      const hasAll = FINAL_QUESTIONS.every((_, i) => Object.hasOwn(next.answers, i));
+      if (["confrontation","ending"].includes(next.screen)) {
+        const step = integer(raw.confrontStep, 0, CONFRONTATION_STAGES.length - 1, -1);
+        const hp = integer(raw.confrontHP, 0, 3, -1);
+        const result = hasAll ? deductionResult(next) : null;
+        const presented = step < 0 ? [] : list(raw.confrontPresented, id => owns(id) && CONFRONTATION_STAGES[step].accept.includes(id));
+        const earlier = step >= 0 && CONFRONTATION_STAGES.slice(0,step).every((_,i) => obj(raw.flags)["confront_shown_"+i] === true);
+        const currentShown = step >= 0 && CONFRONTATION_STAGES[step].accept.every(id => presented.includes(id));
+        const validStage = step >= 0 && hp >= 0 && earlier && (currentShown === (obj(raw.flags)["confront_shown_"+step] === true));
+        const validConfront = result && result.endingType !== "wrong" && validStage && hp > 0;
+        const validEnd = result && (result.endingType === "wrong" ||
+          (validStage && (hp === 0 || (step === CONFRONTATION_STAGES.length - 1 && currentShown && hp > 0))));
+        if (raw.version === SAVE_VERSION && ((next.screen === "confrontation" && validConfront) || (next.screen === "ending" && validEnd))) {
+          next.endingResult = result;
+          if (validStage) {
+            next.confrontStep = step; next.confrontHP = hp; next.confrontPresented = presented;
+            for(let i=0;i<step;i++) next.flags["confront_shown_"+i] = true;
+            if (currentShown) next.flags["confront_shown_"+step] = true;
+            next.confrontPickedEv = owns(raw.confrontPickedEv) && !presented.includes(raw.confrontPickedEv) ? raw.confrontPickedEv : null;
+          }
+          if (next.screen === "ending" && result.endingType !== "wrong") {
+            if (hp === 0) result.endingType = "wrong";
+            else awardConfrontScore(next);
+          }
+        } else {
+          next.screen = "play";
+          saveNotice = "存档已适配新版规则。线索和答题已保留，请重新提交最终推理。";
+        }
+      }
+      if (!saveNotice && raw.version !== SAVE_VERSION) saveNotice = "旧存档已适配新版规则，已保留有效调查进度。";
+      return next;
+    }
+    // The raw save remains intact until the player explicitly continues or starts over.
+    function readSave() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) { return null; }
+        if (raw === null) return {exists:false, data:null};
+        try {
+          saveNotice = "";
+          const data = normalizeSave(JSON.parse(raw));
+          return {exists:true, data, notice:saveNotice};
+        } catch (e) { return {exists:true,data:null}; }
+      } catch (e) { return {exists:false,data:null,unavailable:true}; }
+    }
+    function confirmNewGame() {
+      const saved = readSave();
+      const start = () => {
+        closeModal(false); AudioEngine.startRain(); AudioEngine.click();
+        state = createInitialState(); state.screen = "prologue";
+        saveGame(); render(); window.scrollTo(0,0);
+      };
+      if (state.screen === "title" && !saved.exists && !saved.unavailable) return start();
+      openModal(`
+        <div class="p-6">
+          <h3 class="font-serif-sc text-xl font-bold text-amber-100 mb-2">开始新的调查？</h3>
+          <p class="text-sm text-slate-300 mb-5">新调查会覆盖当前存档。取消可保留已有进度。</p>
+          <div class="flex justify-end gap-2">
+            <button id="cancelNew" class="px-4 py-2 rounded-lg bg-slate-800 text-sm">取消</button>
+            <button id="confirmNew" class="px-5 py-2 rounded-lg bg-red-700 text-white text-sm font-bold">确认开始新局</button>
+          </div>
+        </div>`);
+      document.getElementById("cancelNew").onclick = () => closeModal(false);
+      document.getElementById("confirmNew").onclick = start;
+    }
+    function returnToInvestigation() {
+      AudioEngine.click(); state.screen = "play"; saveGame(); render(); window.scrollTo(0,0);
     }
 
     function hasEv(id) { return state.evidence.includes(id); }
@@ -856,30 +1010,43 @@
 
     // Spoiler-free optional hint (only shown when user clicks "线索提示")
     function getSmartHint() {
-      if (!hasEv("E02")) return "建议先在【三楼档案室】勘查书桌上的七封信（A02）与尸体周边（A01）。";
-      if (!hasEv("E03")) return "检查【三楼档案室】A03 第七封信封，试试翻转并用光线细看右下角。";
-      if (!hasEv("E09")) return "去【人物审讯】找周启明医生，了解 00:15 破门后的初步体表检查。";
-      if (!hasEv("E11")) return "档案室门锁与钥匙的去向仍有疑点，去【值班室】检查钥匙柜与登记台账吧。";
-      if (hasEv("E11") && !hasEv("E12")) return "钥匙登记簿的备注提到了3号工具箱，去【值班室】核对维修工具登记表（V02）。";
-      if (!hasEv("E10")) return "档案室书桌上少了一件摆件，去【三楼走廊】仔细翻查 3号工具箱（C02）里的每件物品。";
-      if (hasEv("E11") && hasEv("E12") && !hasEv("E28")) return "维修工具登记表显示3号工具箱底板有改装夹层，返回【三楼走廊】拆检 C02 底部铆钉！";
-      if (!hasEv("E23") || !hasEv("E22")) return "排查案发当晚【三楼走廊】的地面痕迹与【值班室】日志，核对 21:00 后的人员动向。";
-      if (hasEv("E23") && !state.flags.linjg_witness) return "你已拿到值班日志残片（E23），去【人物审讯】向当晚在二三楼附近的人出示 E23 核实行踪吧。";
-      if (!hasEv("E13")) return "【地下室】还留有老式磁带录音机（B01），去播放并快进听听里面录了什么。";
-      if (!hasEv("E21")) return "去【院长卧室】翻看床头柜旧信（H01），注意信中提到的关键年份。";
-      if (!hasEv("E25")) return "院长卧室书桌下层抽屉（H03）挂着四位密码锁，结合 H01 旧信提示的数字试着解开它。";
-      if (!hasEv("E15")) return "旧病区火灾仍有诸多疑点，去【旧病房】翻查十年前遗留的相框（O03）与旧病历（O04）。";
-      if (hasEv("E15") && !hasEv("E27")) return "旧病历（E15）记录了具体的身体特征与随身物品，去【人物审讯】向林念出示 E15 当面核实吧。";
-      if (hasEv("E15") && hasEv("E16") && !hasEv("E17")) return "记下旧病历（E15）中的四位病历编号，去【档案库】F02 检索柜调出《身份更正档案》。";
-      if (!hasEv("E29")) return "去【大厅】L03 查看林念的来访记录与附带信件。";
-      if (!hasEv("H01") || !hasEv("E26")) return "主线证据已相当齐全！想探索隐藏线索，试着刮开【旧病房】墙角白灰（O02）并查阅【副院长办公室】报告草稿（D02）。";
-      if (hasEv("H01") && hasEv("E25") && hasEv("E26") && !state.solvedChains.includes("chain_hidden")) {
-        return "你已集齐三项隐秘线索，前往【线索关联】补全隐藏推理链以获取启封依据。";
-      }
-      if (state.solvedChains.includes("chain_hidden") && !hasEv("H02")) {
-        return "档案库 F04 加密档案夹已可启封，去【档案库】查看吧。";
-      }
-      return "核心证据与隐藏档案均已齐备！你可以在【线索关联】补全推理链加分，或点击右上角【最终推理】指认真凶！";
+      const status = investigationStatus();
+      const tips = {
+        E01:"在三楼档案室 A01 勘查尸体与头部创口。",
+        E05:"在三楼档案室 A05 检查门锁结构。",
+        E06:"在三楼档案室 A06 检查地毯擦痕与纤维。",
+        E08:"在三楼档案室 A08 核对书桌摆件清单。",
+        E11:"去值班室 V01 检查钥匙柜与登记簿。",
+        E12:"去值班室 V02 核对维修工具登记表。",
+        E10:"去三楼走廊 C02 检查3号工具箱上层的物品。",
+        E28:"根据值班室两份登记记录，返回 C02 检查工具箱底板的铆钉。",
+        E09:"去人物审讯找周启明医生，了解破门后的初步检查。",
+        E22:"去三楼走廊 C01 勘查地面水迹。",
+        E23:"去值班室 V03 检查管理员日志与胶鞋。",
+        E13:"去地下室 B01 播放磁带，再快进听取争执片段。",
+        E25:hasEv("E21") ? "根据床头柜旧信的年份提示，尝试开启院长卧室 H03 抽屉。" : "去院长卧室 H01 翻看旧信，寻找 H03 抽屉的密码提示。",
+        E02:"在三楼档案室 A02 勘查七封信，并阅读信件正文。",
+        E03:"检查 A03 第七封信封，尝试翻转并用光线观察右下角。",
+        E14:"去旧病房 O03 翻看旧照片背面的标注。",
+        E15:"去旧病房 O04 查阅旧患者病历。",
+        E16:"去旧病房 O05 核对死亡记录。",
+        E17:"记下旧病历 E15 的编号，到档案库 F02 检索。",
+        E27:"去人物审讯向林念出示 E15，当面核实旧病历上的特征。",
+        H01:"到旧病房 O02 刮开墙角白灰，寻找隐秘线索。",
+        E26:"到副院长办公室 D02 比对事故报告草稿。"
+      };
+      const order = ["E01","E05","E06","E08","E09","E11","E12","E10","E28","E22","E23","E13","E25"];
+      const core = order.find(id => status.missingCore.includes(id));
+      if (core) return tips[core];
+      if (status.missingWitness) return "结合 E22 和 E23，向林建国出示管理员日志或鞋印，核实21:20后的目击证词。";
+      const identity = ["E02","E03","E14","E15","E16","E17","E27"].find(id => status.missingIdentity.includes(id));
+      if (identity) return "主案证据已齐备，仍需补全身世与信件证据：" + tips[identity];
+      const hidden = ["H01","E26"].find(id => status.missingHidden.includes(id));
+      if (hidden) return "主线证据已齐备，可进入最终推理。若想探索隐藏结局：" + tips[hidden];
+      if (!status.hiddenChainReady) return "主线证据已齐备。若想探索隐藏结局，请前往线索关联补全隐藏推理链。";
+      if (!status.hiddenReady) return "档案库 F04 加密档案夹已可启封，去档案库查看吧。";
+      if (!hasEv("E29")) return "核心证据与隐藏档案均已齐备！可选：去大厅 L03 查阅来访记录与邀请信以获取调查加分，或进入最终推理。";
+      return "核心证据与隐藏档案均已齐备！可补全推理链加分，或点击最终推理指认真凶。";
     }
 
     // =========================================================
@@ -926,10 +1093,12 @@
       b.classList.add("flex");
     }
 
-    function closeModal() {
+    function closeModal(refresh = true) {
       const b = document.getElementById("modalBackdrop");
+      const wasOpen = !b.classList.contains("hidden");
       b.classList.add("hidden");
       b.classList.remove("flex");
+      if (wasOpen && refresh) render();
     }
 
     document.getElementById("modalBackdrop").addEventListener("click", (e) => {
@@ -986,7 +1155,7 @@
             </div>
           </div>
         `);
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         document.getElementById("btnFlipEnv").onclick = () => { AudioEngine.paper(); flipped = !flipped; draw(); };
         const btnLight = document.getElementById("btnLightEnv");
         if (btnLight) btnLight.onclick = () => {
@@ -996,7 +1165,7 @@
           draw();
         };
         const btnDone = document.getElementById("btnDoneEnv");
-        if (btnDone) btnDone.onclick = () => { closeModal(); render(); };
+        if (btnDone) btnDone.onclick = () => { closeModal(); };
       }
       draw();
     }
@@ -1031,7 +1200,7 @@
             </div>
           </div>
         `);
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         const b1 = document.getElementById("btnOpenClock");
         if (b1) b1.onclick = () => {
           opened = true;
@@ -1040,7 +1209,7 @@
           draw();
         };
         const b2 = document.getElementById("btnDoneClock");
-        if (b2) b2.onclick = () => { closeModal(); render(); };
+        if (b2) b2.onclick = () => { closeModal(); };
       }
       draw();
     }
@@ -1113,7 +1282,7 @@
           </div>
         `);
 
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         document.getElementById("tabTop").onclick = () => { AudioEngine.click(); stageView = "top"; draw(); };
         document.getElementById("tabBot").onclick = () => { AudioEngine.click(); stageView = "bottom"; draw(); };
 
@@ -1186,7 +1355,7 @@
             </div>
           </div>
         `);
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         const pBtn = document.getElementById("btnPlayTape");
         if (pBtn) pBtn.onclick = () => { AudioEngine.click(); pos = 1; draw(); };
         const ffBtn = document.getElementById("btnFFTape");
@@ -1197,7 +1366,7 @@
           draw();
         };
         const dBtn = document.getElementById("btnDoneTape");
-        if (dBtn) dBtn.onclick = () => { closeModal(); render(); };
+        if (dBtn) dBtn.onclick = () => { closeModal(); };
       }
       draw();
     }
@@ -1247,7 +1416,7 @@
             </div>
           </div>
         `);
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         document.querySelectorAll("[data-num]").forEach(b => {
           b.onclick = () => {
             AudioEngine.click();
@@ -1274,7 +1443,7 @@
     }
 
     function openWallScrapePuzzle() {
-      let scrapes = hasEv("H01") ? 3 : 0;
+      let scrapes = hasEv("H01") ? 3 : state.wallScrapes;
       function draw() {
         openModal(`
           <div class="p-5 sm:p-6">
@@ -1297,16 +1466,17 @@
             </div>
           </div>
         `);
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         document.getElementById("wallBox").onclick = () => {
           if (scrapes < 3) {
             AudioEngine.paper();
             scrapes++;
+            state.wallScrapes = scrapes;
             if (scrapes === 3) {
               state.inspected["O02"] = 1;
               AudioEngine.secret();
               addEvidence(["H01"]);
-            }
+            } else saveGame();
             draw();
           }
         };
@@ -1349,7 +1519,7 @@
             </div>
           </div>
         `);
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         document.getElementById("btnFlipPhoto").onclick = () => {
           AudioEngine.paper();
           flipped = !flipped;
@@ -1409,12 +1579,12 @@
             </div>
           </div>
         `);
-        document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
+        document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
         const inp = document.getElementById("archiveCodeInput");
         inp.focus();
-        inp.oninput = (e) => { code = e.target.value.replace(/\D/g, "").slice(0, 4); };
+        inp.oninput = (e) => { code = e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); };
         document.getElementById("btnSearchArchive").onclick = () => {
-          const val = inp.value.trim();
+          const val = inp.value.replace(/\D/g, "").slice(0,4);
           if (val === "0716") {
             state.inspected["F02"] = 1;
             AudioEngine.secret();
@@ -1489,8 +1659,8 @@
           </div>
         </div>
       `);
-      document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
-      document.getElementById("btnOkModal").onclick = () => { closeModal(); render(); };
+      document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
+      document.getElementById("btnOkModal").onclick = () => { closeModal(); };
       const rl = document.getElementById("btnReadLettersNow");
       if (rl) rl.onclick = () => { closeModal(); openLettersModal(0); };
       render();
@@ -1579,7 +1749,7 @@
     function handlePresentToSuspect(charId) {
       const ch = CHARACTERS.find(c => c.id === charId);
       const evId = state.selectedPresentEv;
-      if (!ch || !evId) {
+      if (!ch || !hasEv(evId)) {
         AudioEngine.alert();
         showToast("请先从下方证据袋选中一项证物，再点击出示！", "crimson");
         return;
@@ -1595,9 +1765,10 @@
         return;
       }
 
-      if (match.reqEv && !hasEv(match.reqEv)) {
+      const missing = (match.reqEvs || []).filter(id => !hasEv(id));
+      if (missing.length) {
         AudioEngine.alert();
-        showToast("似乎还缺少一项当面核实的物理特征线索，先出示旧病历核对本人特征吧！", "crimson");
+        showToast("还需补充：" + missing.map(id => EVIDENCE_DB[id].name).join("、") + "。", "crimson");
         return;
       }
 
@@ -1623,8 +1794,8 @@
       }
       state.selectedPresentEv = null;
       saveGame();
-      setTimeout(() => showDialogueModal(ch, `证词击破 · ${match.label}`, match.lines), isNew ? 420 : 0);
       render();
+      showDialogueModal(ch, `证词击破 · ${match.label}`, match.lines);
     }
 
     function showDialogueModal(ch, heading, lines) {
@@ -1647,8 +1818,8 @@
           <button id="doneTalkBtn" class="w-full py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-sm">记录证词</button>
         </div>
       `);
-      document.getElementById("closeModalBtn").onclick = () => { closeModal(); render(); };
-      document.getElementById("doneTalkBtn").onclick = () => { closeModal(); render(); };
+      document.getElementById("closeModalBtn").onclick = () => { closeModal(); };
+      document.getElementById("doneTalkBtn").onclick = () => { closeModal(); };
     }
 
     // =========================================================
@@ -1663,7 +1834,7 @@
         return showToast(chain.reqFlagHint, "crimson");
       }
       const selected = new Set(state.chainSelection);
-      const ok = chain.required.every(id => selected.has(id)) && selected.size === chain.required.length;
+      const ok = chain.required.every(id => selected.has(id) && hasEv(id)) && selected.size === chain.required.length;
       if (ok) {
         state.solvedChains.push(chain.id);
         state.chainSelection = [];
@@ -1678,103 +1849,83 @@
       }
     }
 
-    function evaluateDeductionAndProceed() {
-      const answeredCount = Object.keys(state.answers).length;
-      if (answeredCount < FINAL_QUESTIONS.length) {
-        AudioEngine.alert();
-        return showToast(`还有 ${FINAL_QUESTIONS.length - answeredCount} 道题未作答，请全部完成后提交！`, "crimson");
-      }
-
-      let quizScore = 0;
-      const correctMap = {};
-      FINAL_QUESTIONS.forEach((q, idx) => {
-        const ok = state.answers[idx] === q.ans;
-        correctMap[q.key] = ok;
-        if (ok) quizScore += 10;
-      });
-
-      const chainScore = state.solvedChains.reduce((acc, cid) => {
-        const c = DEDUCTION_CHAINS.find(x => x.id === cid);
-        return acc + (c ? c.bonus : 0);
-      }, 0);
-      const e29Score = hasEv("E29") ? 5 : 0;
-      const idBonus = (correctMap.identity && correctMap.victim1988 && correctMap.letter7 && hasEv("E27")) ? 10 : 0;
-      const totalScore = Math.min(115, quizScore + chainScore + e29Score + idBonus);
-
-      const coreEvidenceReady = ["E01", "E05", "E08", "E10", "E11", "E12", "E13", "E25", "E28", "E22", "E23"].every(hasEv) && state.flags.linjg_witness;
-      const killerAndCaseRight = correctMap.killer && correctMap.locked;
+    function deductionResult(s) {
+      const status = investigationStatus(s);
+      const correctMap = Object.fromEntries(FINAL_QUESTIONS.map((q,i) => [q.key, s.answers[i] === q.ans]));
+      const quizScore = Object.values(correctMap).filter(Boolean).length * 10;
+      const chainScore = DEDUCTION_CHAINS.filter(c => s.solvedChains.includes(c.id)).reduce((sum,c) => sum + c.bonus, 0);
+      const identityAnswers = correctMap.identity && correctMap.victim1988 && correctMap.letter7;
+      const identitySolved = status.identityReady && identityAnswers;
+      const identityKnown = identitySolved || (status.identityReady && !!s.flags.linnian_identity_confirmed);
+      const extraScore = (s.evidence.includes("E29") ? 5 : 0) + (identitySolved ? 10 : 0);
       const allNineRight = Object.values(correctMap).every(Boolean);
-      const identitySolved = correctMap.identity && correctMap.victim1988 && correctMap.letter7 && hasEv("E27") && hasEv("E15") && hasEv("E17");
-      const hiddenUnlocked = hasEv("H01") && hasEv("H02") && hasEv("H03") && state.solvedChains.includes("chain_hidden");
-
       let endingType = "wrong";
-      if (!correctMap.killer || !correctMap.locked || !coreEvidenceReady) {
-        endingType = "wrong";
-      } else if (allNineRight && identitySolved && hiddenUnlocked) {
-        endingType = "hidden";
-      } else if (allNineRight && identitySolved) {
-        endingType = "true";
-      } else if (killerAndCaseRight) {
-        endingType = "partial";
+      if (status.coreReady && correctMap.killer && correctMap.locked) {
+        endingType = allNineRight && identitySolved ? (status.hiddenReady ? "hidden" : "true") : "partial";
       }
+      return { endingType, totalScore:quizScore + chainScore + extraScore, quizScore, chainScore, extraScore, confrontScore:0,
+        correctMap, coreEvidenceReady:status.coreReady, identitySolved, identityKnown, missingIdentity:status.missingIdentity };
+    }
+    function awardConfrontScore(s) {
+      if (!s.endingResult || s.endingResult.endingType === "wrong") return;
+      const res = s.endingResult;
+      res.confrontScore = (s.confrontHP - 1) * 2 + 1;
+      res.totalScore = res.quizScore + res.chainScore + res.extraScore + res.confrontScore;
+    }
 
-      state.endingResult = { endingType, totalScore, quizScore, chainScore, correctMap, coreEvidenceReady };
-
-      if (endingType !== "wrong") {
-        state.screen = "confrontation";
-        state.confrontStep = 0;
-        state.confrontHP = 3;
-        state.confrontPickedEv = null;
-        delete state.flags.confront_shown_0;
-        delete state.flags.confront_shown_1;
-        delete state.flags.confront_shown_2;
-        delete state.flags.confront_shown_3;
-        AudioEngine.secret();
-      } else {
-        state.screen = "ending";
+    function evaluateDeductionAndProceed() {
+      const unanswered = FINAL_QUESTIONS.filter((q,i) => !Number.isInteger(state.answers[i]) || state.answers[i] < 0 || state.answers[i] >= q.options.length);
+      if (unanswered.length) {
         AudioEngine.alert();
+        return showToast(`还有 ${unanswered.length} 道题未作答，请全部完成后提交！`, "crimson");
       }
-      saveGame();
-      render();
+      state.endingResult = deductionResult(state);
+      state.confrontStep = 0; state.confrontHP = 3;
+      state.confrontPickedEv = null; state.confrontPresented = [];
+      CONFRONTATION_STAGES.forEach((_,i) => delete state.flags["confront_shown_"+i]);
+      if (state.endingResult.endingType !== "wrong") {
+        state.screen = "confrontation"; AudioEngine.secret();
+      } else {
+        state.screen = "ending"; AudioEngine.alert();
+      }
+      saveGame(); render(); window.scrollTo(0,0);
     }
 
     function handleConfrontSubmit() {
       const stage = CONFRONTATION_STAGES[state.confrontStep];
       const picked = state.confrontPickedEv;
-      if (!picked) {
-        AudioEngine.alert();
-        return showToast("请先从下方证据袋选择一件反驳证物！", "crimson");
-      }
+      if (!stage || !hasEv(picked) || state.confrontPresented.includes(picked) || state.flags["confront_shown_"+state.confrontStep]) return;
+      state.confrontPickedEv = null;
       if (stage.accept.includes(picked)) {
-        AudioEngine.objection();
-        flashBreakBanner("异议成立！");
-        state.flags[`confront_shown_${state.confrontStep}`] = true;
-        state.confrontPickedEv = null;
-        saveGame();
-        render();
+        state.confrontPresented.push(picked);
+        if (stage.accept.every(id => state.confrontPresented.includes(id))) {
+          AudioEngine.objection(); flashBreakBanner("异议成立！");
+          state.flags["confront_shown_"+state.confrontStep] = true;
+        } else {
+          showToast("已记录这项有效物证，还需另一件相互印证的证据。", "green");
+        }
+      } else if (stage.related && Object.hasOwn(stage.related,picked)) {
+        showToast(stage.related[picked], "amber");
       } else {
         AudioEngine.alert();
         state.confrontHP = Math.max(0, state.confrontHP - 1);
-        const card = document.getElementById("confrontCard");
-        if (card) { card.classList.remove("animate-shake"); void card.offsetWidth; card.classList.add("animate-shake"); }
         if (state.confrontHP <= 0) {
-          state.endingResult.endingType = "wrong";
-          state.screen = "ending";
+          state.endingResult.endingType = "wrong"; state.screen = "ending";
           showToast("出示失误过多，对质主导权彻底丧失……", "crimson");
         } else {
-          showToast(`陈福生冷笑反驳：“${picked} 根本证明不了这点！”（剩余信心 ${state.confrontHP}/3）`, "crimson");
+          showToast(`这件证物无法反驳当前陈述。剩余信心 ${state.confrontHP}/3，请重新选择。`, "crimson");
         }
-        saveGame();
-        render();
       }
+      saveGame();
+      if (state.screen === "confrontation") renderPreservingList("[data-cpick]"); else { render(); window.scrollTo(0,0); }
     }
 
     // =========================================================
     // 8. RENDERERS
     // =========================================================
     function renderTitle() {
-      const saved = loadSavedGame();
-      const hasSave = saved && saved.screen !== "title";
+      const saved = readSave();
+      const hasSave = saved.data && saved.data.screen !== "title";
       return `
         <div class="min-h-screen flex items-center justify-center p-4 sm:p-8">
           <div class="w-full max-w-4xl noir-panel rounded-2xl overflow-hidden shadow-2xl animate-fade">
@@ -1792,6 +1943,8 @@
                 </p>
               </div>
             </div>
+            ${saved.exists && !saved.data ? '<div class="px-6 py-3 text-sm text-amber-200 bg-amber-950/40">现有存档无法读取，原档仍保留。开启新局需要确认。</div>' : ""}
+            ${saved.unavailable ? '<div class="px-6 py-3 text-sm text-amber-200 bg-amber-950/40">当前浏览器限制存档访问，请注意保存风险。</div>' : ""}
             <div class="p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#0d131c]">
               <div class="flex flex-wrap gap-2 text-xs text-slate-300">
                 <span class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700">10大场景 · 4幅暗黑实景</span>
@@ -1846,6 +1999,7 @@
           <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
               <span class="font-serif-sc text-lg sm:text-xl font-bold text-amber-300 tracking-wide">午夜档案</span>
+              <a href="../../" data-home-link class="rounded-md px-2 py-1 border border-slate-700 text-xs text-slate-300 hover:text-amber-200">游戏角落</a>
               <span class="px-2 py-0.5 rounded bg-slate-800 border border-amber-500/30 font-mono text-xs text-amber-200">${getDisplayTime()}</span>
               <span class="hidden md:inline text-xs text-slate-400">主线线索 ${mainEvCount}/29 · 隐藏 ${hiddenEvCount}/3 · 推理链 ${state.solvedChains.length}/7</span>
             </div>
@@ -1871,6 +2025,10 @@
       `;
     }
 
+    function isObjectComplete(o) {
+      if (o.id === "C02") return hasEv("E10") && hasEv("E28");
+      return !!state.inspected[o.id];
+    }
     function renderExploreTab() {
       const loc = LOCATIONS.find(l => l.id === state.currentLoc) || LOCATIONS[0];
       return `
@@ -1881,7 +2039,7 @@
               ${LOCATIONS.map(l => {
                 const active = l.id === loc.id;
                 const totalObjs = l.objects.length;
-                const doneObjs = l.objects.filter(o => state.inspected[o.id]).length;
+                const doneObjs = l.objects.filter(isObjectComplete).length;
                 return `
                   <button data-loc="${l.id}" class="text-left px-3 py-2 rounded-lg border transition ${active ? 'bg-amber-600/20 border-amber-500/60 text-amber-100' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-600'}">
                     <div class="flex items-center justify-between">
@@ -1902,7 +2060,7 @@
                   <img src="${loc.img}" alt="${loc.name}" class="w-full h-full object-cover">
                   <div class="absolute inset-0 bg-gradient-to-t from-[#0f1620] via-transparent to-black/30 pointer-events-none"></div>
                   ${loc.objects.filter(o => o.x && o.y).map(o => {
-                    const done = !!state.inspected[o.id];
+                    const done = isObjectComplete(o);
                     const c02Alert = o.id === "C02" && hasEv("E10") && !hasEv("E28") && hasEv("E11") && hasEv("E12");
                     return `
                       <button data-inspect="${loc.id}:${o.id}" style="left:${o.x}%; top:${o.y}%;" title="${o.name}" class="hotspot-pin ${done && !c02Alert ? 'done bg-emerald-900/80 border-emerald-400/80 text-emerald-100' : c02Alert ? 'bg-red-700/90 border-red-300 text-white' : 'bg-amber-600/85 border-amber-200 text-slate-950'} px-2 py-0.5 rounded-full border text-[11px] font-bold shadow-lg whitespace-nowrap hover:scale-110 z-20">
@@ -1925,13 +2083,18 @@
                 <p class="text-sm text-slate-300 leading-relaxed mb-4">${loc.desc}</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   ${loc.objects.map(o => {
-                    let badge = state.inspected[o.id]
+                    let badge = isObjectComplete(o)
                       ? `<span class="text-[11px] px-2 py-0.5 rounded bg-emerald-900/60 text-emerald-300">已勘查</span>`
                       : o.puzzle
                         ? `<span class="text-[11px] px-2 py-0.5 rounded bg-amber-600/30 border border-amber-500/40 text-amber-200">需细部解谜</span>`
                         : `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300">待调查</span>`;
                     if (o.id === "C02" && hasEv("E10") && !hasEv("E28") && hasEv("E11") && hasEv("E12")) {
                       badge = `<span class="text-[11px] px-2 py-0.5 rounded bg-red-800/85 text-red-100 animate-pulse">可拆检假底板！</span>`;
+                    }
+                    if (o.id === "C02" && hasEv("E28") && !hasEv("E10")) {
+                      badge = `<span class="text-[11px] px-2 py-0.5 rounded bg-amber-600/30 text-amber-200">上层仍待勘查</span>`;
+                    } else if (o.id === "C02" && hasEv("E10") && !hasEv("E28") && !(hasEv("E11") && hasEv("E12"))) {
+                      badge = `<span class="text-[11px] px-2 py-0.5 rounded bg-amber-600/30 text-amber-200">尚有细部待查</span>`;
                     }
                     if (o.reqChain && !state.solvedChains.includes(o.reqChain)) {
                       badge = `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">已封存</span>`;
@@ -1954,7 +2117,7 @@
             <div class="noir-panel rounded-xl p-4">
               <div class="text-xs font-semibold text-amber-400/80 uppercase tracking-wider mb-2">最新调查记录</div>
               <div class="space-y-1.5 max-h-24 overflow-y-auto custom-scroll text-xs text-slate-300">
-                ${state.log.slice(0, 6).map(line => `<div class="border-l-2 border-amber-500/40 pl-2.5 py-0.5">${line}</div>`).join("")}
+                ${state.log.slice(0, 6).map(line => `<div class="border-l-2 border-amber-500/40 pl-2.5 py-0.5">${escapeText(line)}</div>`).join("")}
               </div>
             </div>
           </section>
@@ -2171,7 +2334,7 @@
         { time: "21:00", title: "顾明远独自上三楼", desc: "顾明远宣布上三楼档案室整理1988年旧档，要求午夜前勿扰。", shown: true, tag: "已知" },
         { time: "21:20", title: "外出检查记录（返回时间缺失）", desc: "值班室日志记录陈福生穿42码胶鞋外出检查外墙渗水与线路，但未写返回时间。", shown: hasEv("E23"), tag: "关键" },
         { time: "21:50", title: "三楼楼梯口目击", desc: "林建国从二楼望向楼梯口，目击陈福生从三楼方向急匆匆下来，似拎着工具箱。", shown: !!state.flags.linjg_witness, tag: "关键" },
-        { time: "22:00", title: "三楼档案室亮灯", desc: "苏曼称22:00见到三楼亮灯；配电记录显示亮灯只说明开关未关，不能证明顾明远当时仍存活。", shown: hasEv("E24") || !!state.talkedBase["suman"], tag: "误导" },
+        { time: "22:00", title: "三楼档案室亮灯", desc: [state.talkedBase["suman"] ? "苏曼称22:00见到三楼亮灯。" : "22:00有人见到三楼档案室亮灯。", hasEv("E24") ? "配电记录显示亮灯只说明开关未关，不能证明顾明远当时仍存活。" : "仍需核查配电记录。"].join(""), shown: hasEv("E24") || !!state.talkedBase["suman"], tag: "误导" },
         { time: "22:15前", title: "初步死亡时间上限", desc: "周启明00:15体表初检判断：顾明远死亡时间至少超过两小时（早于22:15）。", shown: hasEv("E09"), tag: "关键" },
         { time: "22:17", title: "档案室墙钟停摆", desc: "挂钟停在22:17，但机芯老化卡死，不能作为死亡时间依据。", shown: hasEv("E04"), tag: "误导" },
         { time: "22:30–23:15", title: "暴雨短时停电", desc: "全院供电中断45分钟。", shown: true, tag: "已知" },
@@ -2207,7 +2370,8 @@
     }
 
     function renderDeductionScreen() {
-      const missingCore = ["E01", "E05", "E08", "E10", "E11", "E12", "E13", "E25", "E28", "E22", "E23"].filter(id => !hasEv(id));
+      const status = investigationStatus();
+      const {missingCore, missingIdentity, missingWitness} = status;
       return `
         <div class="min-h-screen flex flex-col">
           <header class="sticky top-0 z-30 bg-[#0b1118]/95 border-b border-amber-500/20 px-4 py-3">
@@ -2221,16 +2385,20 @@
           </header>
 
           <main class="max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-4">
-            ${missingCore.length > 0 || !state.flags.linjg_witness ? `
+            ${!status.coreReady ? `
               <div class="p-4 rounded-xl bg-amber-950/40 border border-amber-500/40 text-xs sm:text-sm text-amber-200">
-                <strong>调查提醒：</strong>你的核心证据链尚不完整${missingCore.length ? `（还缺 ${missingCore.length} 项关键证据）` : ""}${!state.flags.linjg_witness ? "（尚缺少关键时间段的目击证词）" : ""}。此时强行提交可能无法在最终对质中击溃真凶，建议先返回补齐证据。
+                <strong>调查提醒：</strong>你的核心证据链尚不完整${missingCore.length ? `（还缺 ${missingCore.length} 项关键证据）` : ""}${missingWitness ? "（尚缺少关键时间段的目击证词）" : ""}。此时提交无法进入最终对质，建议先返回补齐证据。
               </div>
             ` : `
               <div class="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs sm:text-sm text-emerald-200">
-                ✓ 你的核心破案证据链已完备！请冷静作答以下九道推理题，揭开全部真相。
+                ✓ 你的核心破案证据链已完备！请冷静作答以下九道推理题。
               </div>
             `}
 
+            <div class="p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-xs sm:text-sm text-slate-200">
+              身世与第七封信：${status.identityReady ? "证据齐备" : `还缺 ${missingIdentity.length} 项证物，暂不能取得完整真相结局`}。
+              隐藏档案：${status.hiddenReady ? "已齐备" : "尚未集齐（不影响普通真结局）"}。
+            </div>
             ${FINAL_QUESTIONS.map((q, qIdx) => `
               <div class="noir-panel rounded-xl p-4 sm:p-5">
                 <div class="font-serif-sc font-bold text-base text-amber-100 mb-3">${q.q}</div>
@@ -2279,7 +2447,7 @@
 
               ${shown ? `
                 <div class="space-y-3 animate-fade">
-                  ${stage.dialogue.map(d => `
+                  ${stage.dialogue.filter(d => d.s !== "林念" || state.endingResult.identityKnown).map(d => `
                     <div class="p-4 rounded-xl ${d.s === '你' ? 'bg-amber-950/35 border border-amber-500/35' : d.s === '陈福生' ? 'bg-red-950/35 border border-red-500/35' : 'bg-slate-900 border border-slate-700'}">
                       <div class="text-xs font-bold ${d.s === '你' ? 'text-amber-300' : d.s === '陈福生' ? 'text-red-300' : 'text-sky-300'} mb-1">${d.s}</div>
                       <div class="text-sm sm:text-base text-slate-100 leading-relaxed">${d.t}</div>
@@ -2292,21 +2460,22 @@
                   </button>
                 </div>
               ` : `
-                <div class="text-xs text-amber-300/90">从下方证据袋中选出一件最致命的反驳证物，点击「异议！出示证物」：</div>
+                <div class="text-xs text-amber-300/90">请出示能够直接反驳当前陈述的证物${stage.accept.length > 1 ? "，需两件证物相互印证" : ""}。（已出示 ${state.confrontPresented.length}/${stage.accept.length}）<br>选择证物后点击「异议！出示证物」。</div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto custom-scroll pr-1">
                   ${state.evidence.map(id => {
                     const ev = EVIDENCE_DB[id];
                     const picked = state.confrontPickedEv === id;
+                    const used = state.confrontPresented.includes(id);
                     return `
-                      <button data-cpick="${id}" class="text-left p-2.5 rounded-lg border text-xs transition ${picked ? 'bg-red-900/50 border-red-400 text-amber-100' : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500'}">
+                      <button data-cpick="${id}" ${used ? "disabled" : ""} class="text-left p-2.5 rounded-lg border text-xs transition ${used ? 'border-emerald-600 bg-emerald-950/40 text-emerald-200' : picked ? 'bg-red-900/50 border-red-400 text-amber-100' : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500'}">
                         <div class="font-mono font-bold text-amber-300">${ev.id}</div>
-                        <div class="truncate mt-0.5">${ev.name}</div>
+                        <div class="truncate mt-0.5">${ev.name}${used ? " · 已出示" : ""}</div>
                       </button>
                     `;
                   }).join("")}
                 </div>
                 <div class="pt-1 flex justify-end">
-                  <button id="btnShowConfrontEv" class="px-7 py-3 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold text-sm shadow-lg transition">
+                  <button id="btnShowConfrontEv" ${state.confrontPickedEv ? "" : "disabled"} class="px-7 py-3 rounded-lg bg-red-700 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg transition">
                     异议！出示证物
                   </button>
                 </div>
@@ -2318,7 +2487,7 @@
     }
 
     function renderEnding() {
-      const res = state.endingResult || { endingType: "wrong", totalScore: 0, quizScore: 0, chainScore: 0 };
+      const res = state.endingResult || { endingType: "wrong", totalScore: 0, quizScore: 0, chainScore: 0, extraScore:0, confrontScore:0 };
       const endings = {
         hidden: {
           tag: "隐藏结局 · 完整真相", color: "text-purple-300", border: "border-purple-500/45",
@@ -2332,13 +2501,16 @@
         },
         partial: {
           tag: "部分结局 · 留有余波", color: "text-sky-300", border: "border-sky-500/45",
-          title: "《凶手落网，身份未明》",
-          body: "07:00 警方抵达，陈福生因密室备用钥匙与镇纸等重大嫌疑被控制，顾明远遇害案取得关键突破。但由于1988年火灾身份档案尚未完全拼齐，林念望着桌上那封写给“已死之人”的第七封信，依然无法确认自己究竟是谁。\n\n“凶手已经找到，但被抹去的名字仍然没有回来。”"
+          title: res.identityKnown ? "《凶手落网，推理待校正》" : "《凶手落网，身世待确认》",
+          body: "07:00 警方抵达，陈福生因密室备用钥匙与镇纸等重大嫌疑被控制，顾明远遇害案取得关键突破。\n\n" +
+            (res.identityKnown ? "林念已经确认了自己的真实身份。但终审部分结论仍待校正，请回到调查复核相关答案。"
+              : res.missingIdentity?.length ? "1988年火灾身世与第七封信的证据仍不完整，完整档案尚待调查。"
+              : "身份相关物证已集齐，但终审仍有未能正确对应的推理，请重新梳理身份和收件人。")
         },
         wrong: {
           tag: "错误结局 · 迷雾未散", color: "text-red-300", border: "border-red-500/45",
           title: "《被误导的真相》",
-          body: "由于最终指认错误、核心证据链未能闭合或对质失误，你在 05:30 的对质中没能压倒真凶。众人陷入争执，真正的凶手借机洗脱了当下嫌疑。07:00 警方接管现场后案件因关键指向混乱而陷入漫长僵局，档案室灯光熄灭，第七封信静静留在桌面上。\n\n“有些真相，并不是不存在，而是没有人找到它。”"
+          body: "由于最终指认错误、核心证据链未能闭合或对质失误，你未能在终审中完成对真凶的有效指认。众人陷入争执，真正的凶手借机洗脱了当下嫌疑。07:00 警方接管现场后案件因关键指向混乱而陷入漫长僵局，档案室灯光熄灭，第七封信静静留在桌面上。\n\n“有些真相，并不是不存在，而是没有人找到它。”"
         }
       };
       const ed = endings[res.endingType] || endings.wrong;
@@ -2356,24 +2528,32 @@
             </div>
             <div class="p-6 sm:p-8 space-y-5">
               <p class="font-serif-sc text-base sm:text-lg text-slate-200 leading-relaxed whitespace-pre-line">${ed.body}</p>
-              <div class="grid grid-cols-3 gap-3 p-4 rounded-xl bg-slate-900/90 border border-slate-700 text-center">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-xl bg-slate-900/90 border border-slate-700 text-center">
                 <div>
                   <div class="text-xs text-slate-400">综合破案评分</div>
-                  <div class="font-mono text-2xl font-bold text-amber-300 mt-1">${res.totalScore} / 115</div>
+                  <div class="font-mono text-2xl font-bold text-amber-300 mt-1">${res.totalScore} / ${MAX_SCORE}</div>
                 </div>
                 <div>
                   <div class="text-xs text-slate-400">终局推理得分</div>
-                  <div class="font-mono text-2xl font-bold text-slate-100 mt-1">${res.quizScore} / 90</div>
+                  <div class="font-mono text-2xl font-bold text-slate-100 mt-1">${res.quizScore} / ${MAX_QUIZ}</div>
                 </div>
                 <div>
                   <div class="text-xs text-slate-400">推理链加分</div>
-                  <div class="font-mono text-2xl font-bold text-emerald-300 mt-1">+${res.chainScore}</div>
+                  <div class="font-mono text-2xl font-bold text-emerald-300 mt-1">${res.chainScore} / ${MAX_CHAIN}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-400">调查与身份</div>
+                  <div class="font-mono text-2xl font-bold text-emerald-300 mt-1">${res.extraScore} / ${MAX_EXTRA}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-400">最终对质</div>
+                  <div class="font-mono text-2xl font-bold text-emerald-300 mt-1">${res.confrontScore} / ${MAX_CONFRONT}</div>
                 </div>
               </div>
               <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400 space-y-1">
                 <div class="font-bold text-slate-300 mb-1">07:00 警方与法医接管说明</div>
-                <div>• 警方已封存铜制镇纸、档案室备用钥匙、3号工具箱、七封信及旧病区档案。</div>
-                <div>• 镇纸可疑污渍血型检验、灰白短发毛发鉴定、地毯纤维比对、伤口精确形态分析与法医死亡时间估算均已移交市局法医中心。</div>
+                <div>• 警方接管现场与已取得的物证，未取得的物证仍需进一步核查。</div>
+                <div>• 可疑痕迹检验、伤口形态分析与死亡时间估算交由市局法医中心继续调查。</div>
               </div>
               <div class="flex flex-wrap justify-end gap-3">
                 <button id="btnReturnInvestigate" class="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 text-sm font-medium">回到调查继续补全</button>
@@ -2388,14 +2568,29 @@
     // =========================================================
     // 9. MAIN RENDER & EVENT BINDING
     // =========================================================
+    function renderPreservingList(selector) {
+      const top = document.querySelector(selector)?.parentElement.scrollTop || 0;
+      const y = window.scrollY;
+      render();
+      const list = document.querySelector(selector)?.parentElement;
+      if (list) list.scrollTop = top;
+      window.scrollTo(0,y);
+    }
     function render() {
       const app = document.getElementById("app");
+      const footer = document.getElementById("homeFooter");
+      if (footer) footer.hidden = state.screen === "play";
       if (state.screen === "title") {
         app.innerHTML = renderTitle();
         const btnStart = document.getElementById("btnStartNew");
-        if (btnStart) btnStart.onclick = () => { AudioEngine.startRain(); AudioEngine.click(); state = createInitialState(); state.screen = "prologue"; saveGame(); render(); };
+        if (btnStart) btnStart.onclick = confirmNewGame;
         const btnCont = document.getElementById("btnContinue");
-        if (btnCont) btnCont.onclick = () => { AudioEngine.startRain(); AudioEngine.click(); const s = loadSavedGame(); if (s) state = s; render(); };
+        if (btnCont) btnCont.onclick = () => {
+          const saved = readSave();
+          if (!saved.data) return showToast("存档无法读取，原档已保留。", "crimson");
+          AudioEngine.startRain(); AudioEngine.click(); state = saved.data;
+          saveGame(); render(); if (saved.notice) showToast(saved.notice, "amber");
+        };
         return;
       }
 
@@ -2413,8 +2608,8 @@
 
       if (state.screen === "deduction") {
         app.innerHTML = renderDeductionScreen();
-        document.getElementById("btnBackPlay").onclick = () => { AudioEngine.click(); state.screen = "play"; render(); };
-        document.getElementById("btnBackPlayBottom").onclick = () => { AudioEngine.click(); state.screen = "play"; render(); };
+        document.getElementById("btnBackPlay").onclick = returnToInvestigation;
+        document.getElementById("btnBackPlayBottom").onclick = returnToInvestigation;
         document.getElementById("btnSubmitDeduction").onclick = evaluateDeductionAndProceed;
         document.querySelectorAll("[data-qans]").forEach(btn => {
           btn.onclick = () => {
@@ -2430,24 +2625,25 @@
       if (state.screen === "confrontation") {
         app.innerHTML = renderConfrontation();
         document.querySelectorAll("[data-cpick]").forEach(btn => {
-          btn.onclick = () => { AudioEngine.click(); state.confrontPickedEv = btn.getAttribute("data-cpick"); render(); };
+          btn.onclick = () => { AudioEngine.click(); state.confrontPickedEv = btn.getAttribute("data-cpick"); saveGame(); renderPreservingList("[data-cpick]"); };
         });
         const btnShow = document.getElementById("btnShowConfrontEv");
         if (btnShow) btnShow.onclick = handleConfrontSubmit;
         const btnNext = document.getElementById("btnNextConfront");
         if (btnNext) btnNext.onclick = () => {
           AudioEngine.click();
-          if (state.confrontStep >= CONFRONTATION_STAGES.length - 1) state.screen = "ending";
-          else state.confrontStep++;
-          saveGame(); render();
+          if (state.confrontStep >= CONFRONTATION_STAGES.length - 1) {
+            awardConfrontScore(state); state.screen = "ending";
+          } else { state.confrontStep++; state.confrontPresented = []; state.confrontPickedEv = null; }
+          saveGame(); render(); window.scrollTo(0,0);
         };
         return;
       }
 
       if (state.screen === "ending") {
         app.innerHTML = renderEnding();
-        document.getElementById("btnReturnInvestigate").onclick = () => { AudioEngine.click(); state.screen = "play"; saveGame(); render(); };
-        document.getElementById("btnRestartAll").onclick = () => { AudioEngine.click(); state = createInitialState(); state.screen = "prologue"; saveGame(); render(); };
+        document.getElementById("btnReturnInvestigate").onclick = returnToInvestigation;
+        document.getElementById("btnRestartAll").onclick = confirmNewGame;
         return;
       }
 
@@ -2469,7 +2665,7 @@
       // Top bar events
       document.getElementById("btnHint").onclick = () => { AudioEngine.click(); showToast("调查提示：" + getSmartHint(), "amber"); };
       document.getElementById("btnMute").onclick = () => { AudioEngine.toggleMute(); render(); };
-      document.getElementById("btnGoDeduction").onclick = () => { AudioEngine.click(); state.screen = "deduction"; saveGame(); render(); };
+      document.getElementById("btnGoDeduction").onclick = () => { AudioEngine.click(); state.screen = "deduction"; saveGame(); render(); window.scrollTo(0,0); };
       document.getElementById("btnReset").onclick = () => {
         AudioEngine.click();
         openModal(`
@@ -2484,9 +2680,10 @@
         `);
         document.getElementById("cancelReset").onclick = () => closeModal();
         document.getElementById("confirmReset").onclick = () => {
-          try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+          try { localStorage.removeItem(SAVE_KEY); setSaveProblem(false); }
+          catch (e) { setSaveProblem(true); closeModal(); return; }
           state = createInitialState();
-          closeModal(); render();
+          closeModal(); window.scrollTo(0,0);
         };
       };
 
@@ -2507,7 +2704,7 @@
       const btnPresent = document.getElementById("btnPresentEv");
       if (btnPresent) btnPresent.onclick = () => handlePresentToSuspect(state.currentChar);
       document.querySelectorAll("[data-presentpick]").forEach(btn => {
-        btn.onclick = () => { AudioEngine.click(); state.selectedPresentEv = btn.getAttribute("data-presentpick"); render(); };
+        btn.onclick = () => { AudioEngine.click(); state.selectedPresentEv = btn.getAttribute("data-presentpick"); saveGame(); renderPreservingList("[data-presentpick]"); };
       });
       document.querySelectorAll("[data-replaybreak]").forEach(btn => {
         btn.onclick = () => {
@@ -2518,7 +2715,7 @@
         };
       });
       document.querySelectorAll("[data-evcat]").forEach(btn => {
-        btn.onclick = () => { AudioEngine.click(); state.evidenceCat = btn.getAttribute("data-evcat"); render(); };
+        btn.onclick = () => { AudioEngine.click(); state.evidenceCat = btn.getAttribute("data-evcat"); saveGame(); render(); };
       });
       document.querySelectorAll("[data-evopen]").forEach(btn => {
         btn.onclick = () => openEvidenceModal(btn.getAttribute("data-evopen"));
@@ -2526,7 +2723,7 @@
       const btnReadBar = document.getElementById("btnReadLettersBar");
       if (btnReadBar) btnReadBar.onclick = () => openLettersModal(0);
       document.querySelectorAll("[data-chain]").forEach(btn => {
-        btn.onclick = () => { AudioEngine.click(); state.activeChainId = btn.getAttribute("data-chain"); state.chainSelection = []; render(); };
+        btn.onclick = () => { AudioEngine.click(); state.activeChainId = btn.getAttribute("data-chain"); state.chainSelection = []; saveGame(); render(); };
       });
       document.querySelectorAll("[data-pickev]").forEach(btn => {
         btn.onclick = () => {
@@ -2534,16 +2731,16 @@
           const id = btn.getAttribute("data-pickev");
           if (state.chainSelection.includes(id)) state.chainSelection = state.chainSelection.filter(x => x !== id);
           else state.chainSelection.push(id);
-          render();
+          saveGame(); renderPreservingList("[data-pickev]");
         };
       });
       const btnVerify = document.getElementById("btnVerifyChain");
       if (btnVerify) btnVerify.onclick = handleVerifyChain;
       const btnClear = document.getElementById("btnClearChain");
-      if (btnClear) btnClear.onclick = () => { AudioEngine.click(); state.chainSelection = []; render(); };
+      if (btnClear) btnClear.onclick = () => { AudioEngine.click(); state.chainSelection = []; saveGame(); render(); };
     }
 
     render();
   </script>
-<a href="../../" style="position:fixed;top:10px;left:10px;z-index:9999;background:rgba(0,0,0,.55);color:#fff;text-decoration:none;font-size:12px;padding:6px 12px;border-radius:999px;font-family:system-ui">← 游戏角落</a></body>
+</body>
 </html>
